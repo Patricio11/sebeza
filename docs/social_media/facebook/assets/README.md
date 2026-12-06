@@ -50,6 +50,12 @@ Red appears nowhere else on a graphic except the stripe, unless the card is a wa
 | `post-25-youth.png` | 1080x1350 | Post 25: youth unemployment card. |
 | `post-26-question.png` | 1080x1350 | Post 26: the community question (dark). |
 | `post-30-promise.png` | 1080x1350 | Post 30: the promise checklist. |
+| `post-31-interview-question.png` | 1080x1350 | Post 31: interview question of the week (dark). A weekly series: one new manifest entry per question. Same file for IG. |
+| `post-32-more-skills.png` | 1080x1350 | Post 32: "You have more skills than your CV says." Same file for IG. |
+| `post-33-honest-numbers.png` | 1080x1350 | Post 33: "Honest numbers, or no numbers." (dark). Same file for IG. |
+| `post-34-not-a-queue.png` | 1080x1350 | Post 34: "Not a number in a queue. A few steps from ready." Same file for IG. |
+| `post-35-show-what-you-did.png` | 1080x1350 | Post 35: "Show what you did", list card. Same file for IG. |
+| `post-36-ai-drafts.png` | 1080x1350 | Post 36: "AI drafts. A person approves." (dark). Same file for IG. |
 
 Posts 1080x1350 (4:5 portrait) on purpose: it is the tallest ratio Facebook shows
 uncropped in feed, so the cards take maximum screen space on a phone.

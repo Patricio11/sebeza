@@ -429,7 +429,7 @@ We're building the platform we wish existed. Thanks for being here early. 🇿�
 
 ---
 
-## 🟢 THE DECEMBER 2026 SET (the rebuilt Career compass; drafts, cards not minted yet)
+## 🟢 THE DECEMBER 2026 SET (the rebuilt Career compass; captions drafted, cards minted 2026-12-06)
 
 > **Gate for this whole set:** post these only after role routes are switched on in production,
 > so every caption describes something a follower can open. No sign-up CTA, same as always.
@@ -449,6 +449,7 @@ Answer it in your head first. Then check yourself. A good answer covers:
 
 How would you answer? Tell us below. 👇
 **Card line:** `Your till is R50 short. What do you do?`
+**Visual:** `assets/post-31-interview-question.png` (minted 2026-12-06; dark question card. For each new week, copy the manifest entry in `assets/src/render.mjs`, change the question and the file name, and render). Same file for IG.
 **Why this one:** it is useful to someone who never opens Sebenza, and it invites comments
 without asking anyone to sign up. The questions come straight from the compass's Quick check
 (`lib/blueprints/practice.ts`: 54 ready questions across 27 skills), so the series can run
@@ -470,6 +471,7 @@ So we built a button for it. When Sebenza suggests a skill you already use at wo
 
 You are more skilled than your CV says. 💚
 **Card line:** `You have more skills than your CV says.`
+**Visual:** `assets/post-32-more-skills.png` (minted 2026-12-06; light quote card). Same file for IG.
 **Tags:** #Sebenza #SebenzaSA #SkillsDevelopment #Mzansi
 
 ---
@@ -486,6 +488,7 @@ That means some screens are quieter today than they were last month. Good. We wo
 
 Honest numbers or no numbers. 🇿🇦
 **Card line:** `Honest numbers, or no numbers.`
+**Visual:** `assets/post-33-honest-numbers.png` (minted 2026-12-06; dark quote card). Same file for IG.
 **Tags:** #Sebenza #BuildInPublic #SAtech #Mzansi
 
 ---
@@ -500,6 +503,7 @@ Now it opens with something you can actually change: *"You cover 3 of 4 core ski
 
 You are not a number in a queue. You are a few steps from ready. 🤝
 **Card line:** `Not a number in a queue. A few steps from ready.`
+**Visual:** `assets/post-34-not-a-queue.png` (minted 2026-12-06; light quote card). Same file for IG.
 **Tags:** #Sebenza #SebenzaSA #Dignity #JobSeekersSA
 
 ---
@@ -517,6 +521,7 @@ Employers hire people who can show what they did. A certificate is one way. A cl
 
 The core skills on the Sebenza Career compass each come with a line like this. Because not everyone can afford the course.
 **Card line:** `No certificate? Show what you did.`
+**Visual:** `assets/post-35-show-what-you-did.png` (minted 2026-12-06; list card of the four examples in the caption). Same file for IG.
 **Tags:** #Sebenza #JobSeekersSA #CVTips #Mzansi
 
 ---
@@ -531,6 +536,7 @@ So nothing an AI drafted reaches you until a person has checked it is real.
 
 Slower? Yes. Worth it? Every time.
 **Card line:** `AI drafts. A person approves.`
+**Visual:** `assets/post-36-ai-drafts.png` (minted 2026-12-06; dark quote card). Same file for IG.
 **Tags:** #Sebenza #BuildInPublic #ResponsibleAI #SAtech
 
 ---

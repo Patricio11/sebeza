@@ -223,6 +223,49 @@ const CARDS = [
     headline: "A small South African company with one belief: this country's talent deserves to be <em>seen</em>.",
     sub: "Built quietly, line by line, on nights and weekends. No hype. No shortcuts.",
   },
+  // ---- December 2026 set (posts 31 to 36): the rebuilt Career compass ----
+  {
+    template: "quote.html", out: "post-31-interview-question.png", w: 1080, h: 1350,
+    theme: "dark", size: 112, eyebrow: "Interview question of the week",
+    headline: "Your till is<br><em>R50 short</em>.<br>What do you do?",
+    sub: "Answer it in your head first. Then check yourself in the caption.",
+  },
+  {
+    template: "quote.html", out: "post-32-more-skills.png", w: 1080, h: 1350,
+    theme: "light", size: 112, eyebrow: "I already have this",
+    headline: "You have <em>more skills</em> than your CV says.",
+    sub: "Counted a float. Balanced a till. Calmed an angry customer. Those are skills. Put them on your profile in one tap.",
+  },
+  {
+    template: "quote.html", out: "post-33-honest-numbers.png", w: 1080, h: 1350,
+    theme: "dark", size: 124, eyebrow: "Behind the build",
+    headline: "Honest numbers, or <em>no numbers</em>.",
+    sub: "We deleted our own sample data. A search only counts as employer demand when a verified employer made it.",
+  },
+  {
+    template: "quote.html", out: "post-34-not-a-queue.png", w: 1080, h: 1350,
+    theme: "light", size: 104, eyebrow: "Dignity",
+    headline: "Not a number in a queue. A few steps from <em>ready</em>.",
+    sub: "The Career compass opens with what you can change, then one next step.",
+  },
+  {
+    template: "list.html", out: "post-35-show-what-you-did.png", w: 1080, h: 1350,
+    theme: "light", marker: "dot", size: 88, itemSize: 34, eyebrow: "No certificate?",
+    headline: "<em>Show</em> what you did.",
+    items: [
+      { lead: "Customer service.", body: "One true story about a customer you turned around." },
+      { lead: "Cash handling.", body: "&ldquo;I balanced a till of R__ a day for __&nbsp;months.&rdquo;" },
+      { lead: "Excel.", body: "A sheet you built, with the names removed." },
+      { lead: "Problem solving.", body: "One problem, what you tried, what worked." },
+    ],
+    sub: "A certificate is one way to prove a skill. A clear, true example is another.",
+  },
+  {
+    template: "quote.html", out: "post-36-ai-drafts.png", w: 1080, h: 1350,
+    theme: "dark", size: 128, eyebrow: "A rule we build by",
+    headline: "AI drafts. A <em>person</em> approves.",
+    sub: "Nothing an AI suggested reaches you until a human has checked it is real.",
+  },
 ];
 
 const browser = await chromium.launch();
