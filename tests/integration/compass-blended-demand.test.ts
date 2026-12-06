@@ -40,9 +40,13 @@ beforeAll(async () => {
 
   const [user] = await db.select({ id: schema.appUser.id }).from(schema.appUser).limit(1);
   const [org] = await db.select({ id: schema.organizations.id }).from(schema.organizations).limit(1);
+  // The vacancy must be for the SEEKER'S OWN profession: since
+  // 2026-12-06 the compass only recommends demand that is relevant to
+  // the seeker's work (see "an unrelated profession's demand" below).
   const [prof] = await db
     .select({ slug: schema.professions.slug })
     .from(schema.professions)
+    .where(eq(schema.professions.label, row.profession))
     .limit(1);
   if (!user || !org || !prof) throw new Error("seed rows missing");
 
@@ -112,6 +116,22 @@ describe("blended compass demand", () => {
     expect(rec, "vacancy/placement-only skill must be recommended").toBeTruthy();
     // 1 vacancy × 1.5 + 20 placements × 2.0 = 41.5 → ROUND → 42.
     expect(rec?.demandSignal?.searches).toBe(42);
+  });
+});
+
+describe("relevance (2026-12-06)", () => {
+  test("an unrelated profession's demand is not recommended", async () => {
+    // A chef must not be told to learn the software vacancy's skill,
+    // however much demand it carries.
+    const compass = await getCompassForProfile({
+      handle: "does-not-exist",
+      profession: "Chef",
+      province: me.province,
+      topSkills: [],
+    } as unknown as PublicProfile);
+    expect(compass.recommendations.find((r) => r.skill.slug === SKILL)).toBeUndefined();
+    // And nothing claims to be adjacent on zero shared skills.
+    expect(compass.adjacentProfessions.every((a) => a.overlap > 0)).toBe(true);
   });
 });
 

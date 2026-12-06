@@ -25,7 +25,12 @@ import "server-only";
 import { canonicalProvinceLabel } from "@/lib/geo/canonical";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { SKILLS, PROFESSIONS, PROVINCES } from "@/lib/mock/taxonomy";
+import {
+  SKILLS,
+  PROFESSIONS,
+  PROVINCES,
+  PROFESSION_SKILLS_MAP,
+} from "@/lib/mock/taxonomy";
 import {
   type CompassSnapshot,
   type SkillRecommendation,
@@ -54,6 +59,8 @@ import type { PublicProfile, TaxonomyEntry } from "@/lib/mock/types";
 import { DEMAND_WINDOW_DAYS, demandDetail } from "@/lib/seeker/demand-copy";
 
 const MAX_RECOMMENDATIONS = 6;
+/** Demand rows fetched before the relevance filter trims them. */
+const DEMAND_CANDIDATES = 60;
 const MAX_LEARNING_PATHS = 4;
 const MAX_ADJACENT = 3;
 const OVERLAP_THRESHOLD = 0.4;
@@ -187,8 +194,62 @@ export async function getCompassForProfile(
       FROM skill_match
       WHERE (search_hits + vacancy_hits + placement_hits) > 0
       ORDER BY (search_hits * 1.0 + vacancy_hits * 1.5 + placement_hits * 2.0) DESC, matches ASC
-      LIMIT ${MAX_RECOMMENDATIONS}
+      LIMIT ${DEMAND_CANDIDATES}
     `),
+  );
+
+  // ── 1b. Relevance (2026-12-06) ───────────────────────────────────────────
+  // The demand list above is the platform's hottest skills for EVERYONE.
+  // Unfiltered, a cashier with an empty profile was told to learn UI
+  // design, TypeScript and Node.js. A demand skill is recommended only
+  // when it plausibly belongs to this seeker's work:
+  //   - it is in the role blueprint for their profession (read whatever
+  //     the blueprint FLAG says: the flag gates the route UI, not this);
+  //   - it is in the profession's suggested-skills map;
+  //   - a vacancy for their profession has asked for it;
+  //   - someone else in the same profession already lists it; or
+  //   - it is a transferable "professional" skill (communication,
+  //     customer service, Excel), useful in any role.
+  const relevanceSlug = await professionSlugForLabel(profile.profession);
+  const relevant = new Set<string>();
+  if (relevanceSlug) {
+    const { rows: bp } = await getBlueprintRows(relevanceSlug);
+    for (const r of bp) relevant.add(r.skillSlug);
+    for (const slug of PROFESSION_SKILLS_MAP[relevanceSlug] ?? []) {
+      relevant.add(slug);
+    }
+    // What employers have actually asked for on vacancies for this very
+    // profession is the strongest relevance signal there is.
+    const vacancySkillRows = unwrap<{ skill: string }>(
+      await db.execute(sql`
+        SELECT DISTINCT skill
+        FROM vacancies v, unnest(v.skill_slugs) AS skill
+        WHERE v.profession_slug = ${relevanceSlug}
+      `),
+    );
+    for (const r of vacancySkillRows) relevant.add(r.skill);
+  }
+  const liveSkillRows = unwrap<{
+    slug: string;
+    label: string;
+    category: string | null;
+  }>(await db.execute(sql`SELECT slug, label, category FROM skills`));
+  for (const r of liveSkillRows) {
+    if (r.category === "professional") relevant.add(r.slug);
+  }
+  const sameProfessionRows = unwrap<{ skill_slug: string }>(
+    await db.execute(sql`
+      SELECT DISTINCT ps.skill_slug
+      FROM profile_skills ps
+      JOIN profiles p ON p.id = ps.profile_id
+      WHERE p.deleted_at IS NULL
+        AND p.handle <> ${profile.handle}
+        AND LOWER(p.profession) = LOWER(${profile.profession})
+    `),
+  );
+  for (const r of sameProfessionRows) relevant.add(r.skill_slug);
+  const relevantDemandRows = demandRows.filter((r) =>
+    relevant.has(r.skill_slug),
   );
 
   // ── 2. Skills common among "top-ranked" peers (same profession + province)
@@ -257,7 +318,7 @@ export async function getCompassForProfile(
   const seen = new Set<string>();
   const recommendations: SkillRecommendation[] = [];
 
-  for (const row of demandRows) {
+  for (const row of relevantDemandRows) {
     if (
       seen.has(row.skill_slug) ||
       recommendations.length >= MAX_RECOMMENDATIONS
@@ -407,6 +468,7 @@ export async function getCompassForProfile(
   const learningPaths: LearningPath[] = pickRelevantPaths(
     await listAllLearningPaths(),
     orderedRecommendations.map((r) => r.skill.slug),
+    new Map(liveSkillRows.map((r) => [r.slug, r.label.toLowerCase()])),
   );
 
   const cityDemand = cityDemandRows.map((r) => ({
@@ -492,6 +554,9 @@ async function loadAdjacentProfessions(
   const out: AdjacentProfession[] = [];
   for (const row of overlapRows) {
     if (row.profession_total === 0) continue;
+    // No shared skill = not adjacent. The old "keep at least one" rule
+    // showed a chef "Accountant, 0% overlap, 1 skill away" (2026-12-06).
+    if (row.common === 0) continue;
     const overlap = row.common / row.profession_total;
     if (overlap < OVERLAP_THRESHOLD && out.length >= 1) continue; // keep at least 1 even if below threshold
 
@@ -534,29 +599,29 @@ async function loadAdjacentProfessions(
 function pickRelevantPaths(
   catalog: LearningPath[],
   prioritySkillSlugs: string[],
+  /** LIVE taxonomy labels (lower-cased) by slug, never the mock constant. */
+  skillLabelBySlug: Map<string, string>,
 ): LearningPath[] {
-  if (prioritySkillSlugs.length === 0)
-    return catalog.slice(0, MAX_LEARNING_PATHS);
-  const skillLabelBySlug = new Map(
-    SKILLS.map((s) => [s.slug, s.label.toLowerCase()]),
-  );
   const priorityLabels = new Set(
     prioritySkillSlugs
       .map((s) => skillLabelBySlug.get(s))
       .filter((l): l is string => !!l),
   );
 
-  // Score each path by how many of its `unlocksSkills` overlap with priority.
-  const scored = catalog
+  // A path earns its place only if it teaches at least one skill this
+  // seeker is being pointed at. Before 2026-12-06 the list was padded
+  // with the top of the catalogue, so a cashier was offered a Cloud
+  // Engineer learnership and the Kubernetes docs.
+  return catalog
     .map((p) => ({
       path: p,
       score: p.unlocksSkills.filter((s) => priorityLabels.has(s.toLowerCase()))
         .length,
     }))
+    .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
-    .map((x) => x.path);
-
-  return scored.slice(0, MAX_LEARNING_PATHS);
+    .map((x) => x.path)
+    .slice(0, MAX_LEARNING_PATHS);
 }
 
 function titleCase(s: string): string {

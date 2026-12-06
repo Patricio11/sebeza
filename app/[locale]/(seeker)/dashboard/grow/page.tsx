@@ -633,7 +633,7 @@ export default async function CareerCompassPage({
       </section>
 
       {/* ───────────── Learning paths (flag-gated, dark by default) ───────────── */}
-      {learningPathsOn && (
+      {learningPathsOn && compass.learningPaths.length > 0 && (
         <section aria-labelledby="paths-h" className="mt-16">
           <header className="mb-5 flex items-baseline justify-between border-b-2 border-[color:var(--color-ink)] pb-2">
             <h2 id="paths-h" className="font-display text-2xl">
