@@ -75,7 +75,7 @@ test("The Climb surfaces the growth momentum + progress checkpoints when the fla
   page,
 }) => {
   await signInSeeker(page);
-  await page.goto("/en/dashboard/grow");
+  await page.goto("/en/dashboard/grow?tab=learning");
   await expect(page.locator("main")).toBeVisible();
 
   // The growth-momentum card (visible rank payoff)  eyebrow "Your growth".

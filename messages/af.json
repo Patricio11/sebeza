@@ -512,8 +512,8 @@
     },
     "grow": {
       "title": "Loopbaankompas",
-      "subtitle": "Jou persoonlike gids oor wat om volgende te leer. Dit lees waarvoor werkgewers naby jou werklik soek, vergelyk dit met die vaardighede op jou profiel, en wys die kortste pad om meer dikwels gevind te word.",
-      "eyebrow": "Vaardigheidsgroei · vraaggedrewe",
+      "subtitle": "Jou persoonlike gids oor wat om volgende te leer. Dit vergelyk wat jou rol nodig het met die vaardighede op jou profiel, en gee jou een duidelike volgende stap op 'n slag.",
+      "eyebrow": "Vaardigheidsgroei · een stap op 'n slag",
       "headline": "Leer {n, plural, =1 {# vaardigheid} other {# vaardighede}} → beweeg van #{from} na #{to} uit {total}",
       "headlineSub": "Geprojekteerde posisie in jou plaaslike poel: {pool}",
       "headlineHold": "Leer {n, plural, =1 {# vaardigheid} other {# vaardighede}} → behou #{from} uit {total} en word meer gevind",
@@ -523,7 +523,7 @@
       "headlineSubOnly": "Jy is tans die enigste {pool} op Sebenza. Posisie skuif soos ander aansluit.",
       "headlineSubNoRank": "Jou plaaslike poel: {pool}",
       "recommendationsTitle": "Aanbevole vaardighede",
-      "recommendationsSub": "Gekies uit die grootste gapings tussen wat werkgewers soek en wat hulle kry.",
+      "recommendationsSub": "Wat hierdie rol nodig het wat nog nie op jou profiel is nie. Tik op 'n vaardigheid om te sien hoekom, en merk dit af as jy dit reeds het.",
       "reason": {
         "demand_high": "Hoë vraag · lae aanbod",
         "common_among_top_ranked": "Algemeen aan die bopunt van jou poel",
@@ -537,7 +537,7 @@
       "rankIfLearned": "As jy dit byvoeg: posisie → #{projected} in {pool}",
       "openProfileEditor": "Voeg by my profiel →",
       "seeRecommendations": "Kyk wat om te leer ↓",
-      "recommendationsEmpty": "Geen gapings om nou te sluit nie: jou profiel dek reeds waarna werkgewers naby jou soek. Kom terug soos die vraag verander.",
+      "recommendationsEmpty": "Niks om nou by te voeg nie: jou profiel dek wat hierdie rol nodig het. Kom terug wanneer werkgewers naby jou begin aanstel.",
       "adjacentEmpty": "Nog geen aangrensende rolle nie. Hulle verskyn sodra jou vaardighede met 'n ander beroep se kern oorvleuel.",
       "cityDemandEmpty": "Nog geen plaaslike vraagsein vir jou provinsie nie. Ons wys nasionale vraag hierbo totdat werkgewers naby jou begin soek.",
       "rankHolds": "Posisie bly",
@@ -552,8 +552,8 @@
       "adjacentSub": "Rolle waarmee jou huidige vaardighede oorvleuel, gewoonlik een of twee vaardighede ver.",
       "overlap": "{percent}% vaardigheidsoorvleueling",
       "missing": "Ontbreek",
-      "cityDemandTitle": "Waarna werkgewers in jou provinsie soek",
-      "cityDemandSub": "Waar die gaping die grootste is, oortref vraag die aanbod. Die vaardighede wat jou naby jou laat uitstaan. Tik op 'n vaardigheid om te sien wie nog daarvoor in jou provinsie gelys is.",
+      "cityDemandTitle": "Waarna geverifieerde werkgewers in jou provinsie soek",
+      "cityDemandSub": "Onlangse soektogte deur geverifieerde werkgewers, langs hoeveel mense in jou provinsie die vaardigheid lys. Tik op 'n vaardigheid om te sien wie gelys is.",
       "cityDemandColSkill": "Vaardigheid",
       "cityDemandColSearches": "Soektogte",
       "cityDemandColMatches": "Resultate",
@@ -585,30 +585,80 @@
         "supplementarySub": "Gapings wat byna elke CS- / rekeningkunde-gegradueerde na hul eerste rol saamdra. Alles gratis.",
         "openToToggle": "Oop vir",
         "openToInternships": "Internskappe",
-        "openToGraduateProgrammes": "Gegradueerde-programme"
+        "openToGraduateProgrammes": "Gegradueerde-programme",
+        "showMoreProgrammes": "{n, plural, =1 {Wys nog # program} other {Wys nog # programme}}",
+        "foldCurriculum": "Jou program teenoor die mark",
+        "foldJourney": "Jou studiereis"
       },
       "how": {
         "title": "Hoe jou kompas werk",
-        "step1": "Ons hou dop waarvoor werkgewers in jou omgewing soek en aanstel, intyds.",
-        "step2": "Ons vergelyk daardie aanvraag met die vaardighede reeds op jou profiel.",
-        "step3": "Jy kry 'n kort lys: watter vaardighede om volgende te leer, hoekom hulle naby jou saak maak, en gratis of bekostigbare SA-maniere om hulle te leer (SETA, TVET, aanlyn).",
-        "step3NoPaths": "Jy kry 'n kort lys: watter vaardighede om volgende te leer, en hoekom elkeen saak maak vir werkgewers naby jou."
+        "step1": "Ons begin by wat jou rol nodig het: die kernvaardighede, wat werkgewers verwag, en die roetes na die volgende vlak.",
+        "step2": "Ons vergelyk dit met die vaardighede op jou profiel. Soektogte en aanstellings deur geverifieerde werkgewers verfyn dit soos hulle inkom.",
+        "step3": "Jy kry een volgende stap op 'n slag: watter vaardigheid, hoekom dit saak maak, hoe om dit te bewys, en gratis of bekostigbare SA-maniere om dit te leer (SETA, TVET, aanlyn).",
+        "step3NoPaths": "Jy kry een volgende stap op 'n slag: watter vaardigheid, hoekom dit saak maak, en hoe om dit te bewys."
       },
-      "nationalBasis": "Daar is nog nie genoeg werkgewer-aktiwiteit in jou provinsie nie, so jou kompas gebruik tans nasionale patrone. Dit lokaliseer outomaties soos werkgewers naby jou aansluit.",
+      "nationalBasis": "Werkgewer-aktiwiteit naby jou is nog min, so jou kompas is gebou op wat jou rol nodig het. Soektogte en aanstellings deur geverifieerde werkgewers word outomaties bygevoeg.",
       "headlineCovered": "Jou kern is gedek. Niks dringend om nou te leer nie.",
       "headlineNextLevel": "Jou kern is gedek → volgende vlak: {skills}",
       "proveIt": "Bewys dit:",
       "route": {
         "eyebrow": "Jou roete",
         "title": "Jou roete as {profession}",
-        "sub": "Hoe hierdie rol op Sebenza lyk: die kern wat almal het, wat werkgewers verwag, en die roetes na die volgende vlak. Regmerkies is vaardighede wat reeds op jou profiel is.",
+        "sub": "Die kern wat almal het, wat werkgewers verwag, en die roetes na die volgende vlak. Tik op 'n vaardigheid om te sien hoe om dit te bewys, of merk dit af as jy dit reeds het.",
         "core": "Kern",
         "expected": "Verwag",
         "next": "Volgende vlak",
         "start": "Begin hierdie roete",
         "starting": "Voeg by…",
         "started": "Op jou lys",
-        "honest": "Roetes kom uit Sebenza se rolbloudrukke, nagegaan deur ons span, en uit waarna werkgewers naby jou soek. 'n Getal langs 'n vaardigheid is hoeveel werkgewersoektogte dit onlangs genoem het."
+        "honest": "Roetes kom uit Sebenza se rolbloudrukke, nagegaan deur ons span. 'n Getal langs 'n vaardigheid is hoeveel onlangse soektogte deur geverifieerde werkgewers dit genoem het.",
+        "levelDone": "Vlak voltooi",
+        "ringLabel": "{level}: {covered} van {total} vaardighede"
+      },
+      "cityDemandRow": "{searches} soektogte · {matches} gelys",
+      "tabs": {
+        "label": "Kompas-afdelings",
+        "next": "Volgende stap",
+        "route": "Jou roete",
+        "skills": "Vaardighede om by te voeg",
+        "learning": "My leerwerk",
+        "opportunities": "Geleenthede"
+      },
+      "ready": {
+        "eyebrow": "Jou gereedheid",
+        "core": "Jy dek {covered} van {total} kernvaardighede vir {profession}",
+        "coreDone": "Kern voltooi. Nou {covered} van {total} vaardighede wat werkgewers van 'n {profession} verwag",
+        "allDone": "Kern- en verwagte vaardighede gedek. Kies 'n volgendevlak-roete.",
+        "noRoute": "{n, plural, =0 {Jou profiel dek wat 'n {profession} nodig het} =1 {# vaardigheid om by te voeg as {profession}} other {# vaardighede om by te voeg as {profession}}}",
+        "rank": "#{rank} van {total} in {pool}",
+        "sub": "Merk af wat jy reeds het, en leer dan die res een stap op 'n slag.",
+        "subNoRoute": "Een stap op 'n slag. Merk af wat jy reeds het.",
+        "ringLabel": "{covered} van {total} vaardighede op hierdie vlak"
+      },
+      "week": {
+        "title": "Hierdie week",
+        "progress": "{done} van {goal} leerstappe",
+        "done": "Weekdoel bereik",
+        "streak": "{weeks, plural, =1 {# week na mekaar} other {# weke na mekaar}}",
+        "hint": "'n Stap is om 'n vaardigheid by jou leerlys te voeg, dit te begin, of dit klaar te maak."
+      },
+      "step": {
+        "eyebrow": "Jou volgende stap",
+        "how": "Hoe om dit te leer",
+        "howNone": "Ons het nog nie 'n kursus vir hierdie vaardigheid nagegaan nie. Voeg dit by jou lys en bou dit by die werk, saam met 'n mentor of met gratis materiaal.",
+        "howHelp": "Hoe om 'n goeie kursus te vind",
+        "prove": "Hoe om dit te bewys",
+        "have": "Ek het dit reeds",
+        "having": "Voeg by…",
+        "had": "By jou profiel gevoeg",
+        "hadHint": "Gestoor op vlak 3 van 5. Jy kan die vlak op jou profiel verander.",
+        "practice": "Oefen onderhoudvrae",
+        "then": "Daarna",
+        "seeRoute": "Sien jou volle roete",
+        "seeAll": "Sien alle vaardighede om by te voeg",
+        "requires": "Benodig eers: {skills}",
+        "vacancyGap": "Uit 'n onlangse rol waarby jy gepas is",
+        "vacancyAsked": "Die rol het {skills} gevra. Hulle is hieronder gemerk."
       }
     },
     "cv": {

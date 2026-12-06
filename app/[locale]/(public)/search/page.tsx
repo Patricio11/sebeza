@@ -129,6 +129,28 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
     openTo: parseOpenTo(asString(sp.open_to)),
   };
 
+  // 2026-12-06: attribute the search to the viewer's organisation when
+  // they are a VERIFIED employer. Two effects: seekers who blocked that
+  // org drop out of its results (the filter existed but nothing ever set
+  // it), and the search_events row carries the org, which is the only
+  // thing that lets the Compass call a search "employer demand".
+  const viewer = await getSessionUser();
+  if (viewer?.role === "employer") {
+    const [org] = await getDb()
+      .select({
+        id: schemaDb.organizations.id,
+        verification: schemaDb.organizations.verification,
+      })
+      .from(schemaDb.organizationMembers)
+      .innerJoin(
+        schemaDb.organizations,
+        eq(schemaDb.organizationMembers.organizationId, schemaDb.organizations.id),
+      )
+      .where(eq(schemaDb.organizationMembers.userId, viewer.id))
+      .limit(1);
+    if (org?.verification === "verified") filters.callerOrgId = org.id;
+  }
+
   const result = await dataProvider.searchProfiles(filters);
   const t = await getTranslations("search");
 

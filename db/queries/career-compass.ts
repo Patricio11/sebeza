@@ -21,6 +21,7 @@
  * catalog is the right thing.
  */
 
+import { DEFAULT_PROVE_IT } from "@/lib/blueprints/catalogue";
 import "server-only";
 import { canonicalProvinceLabel } from "@/lib/geo/canonical";
 import { sql } from "drizzle-orm";
@@ -144,6 +145,10 @@ export async function getCompassForProfile(
           AND length(terms) >= 2
           -- 2026-08-19: crawler-fetched URL-template junk.
           AND terms !~ '[{}\<>]'
+          -- 2026-12-06: only searches run by a verified employer are
+          -- employer demand. The search box is public, and most of what
+          -- it records is visitors and job seekers looking for work.
+          AND actor_org_id IS NOT NULL
           AND at >= now() - (${DEMAND_WINDOW_DAYS} || ' days')::interval
         GROUP BY LOWER(terms)
       ),
@@ -293,6 +298,15 @@ export async function getCompassForProfile(
           -- 2026-08-19: suppress crawler-fetched URL-template junk
           -- (the {search_term_string} placeholder) already in the table.
           AND terms !~ '[{}\\<>]'
+          -- 2026-12-06: the heading says "employers" and "your province",
+          -- so the rows must be both. Before this the searches were
+          -- everyone's, nationwide, set against LOCAL supply.
+          AND actor_org_id IS NOT NULL
+          AND at >= now() - (${DEMAND_WINDOW_DAYS} || ' days')::interval
+          AND (
+            LOWER(COALESCE(filters->>'province', '')) = LOWER(${profile.province})
+            OR LOWER(COALESCE(filters->>'province', '')) = ${provinceSlug ?? ""}
+          )
         GROUP BY LOWER(terms)
       ),
       local_supply AS (
@@ -385,9 +399,14 @@ export async function getCompassForProfile(
           ]),
         );
         // Skills the taxonomy no longer has cannot be recommended honestly.
-        const usable = blueprintRows.filter((r) =>
-          labelBySlug.has(r.skillSlug),
-        );
+        // An admin's own "prove it" line wins; otherwise the shared
+        // per-skill default, so a DB-backed blueprint is never blank.
+        const usable = blueprintRows
+          .filter((r) => labelBySlug.has(r.skillSlug))
+          .map((r) => ({
+            ...r,
+            proveIt: r.proveIt ?? DEFAULT_PROVE_IT[r.skillSlug] ?? null,
+          }));
         const engineInput = {
           rows: usable,
           ownedSlugs,
@@ -471,12 +490,16 @@ export async function getCompassForProfile(
     new Map(liveSkillRows.map((r) => [r.slug, r.label.toLowerCase()])),
   );
 
-  const cityDemand = cityDemandRows.map((r) => ({
-    skill: titleCase(r.skill),
-    searches: r.searches,
-    matches: r.matches,
-    gap: Math.max(0, r.gap),
-  }));
+  // Rows with no employer search are just a list of who lives here,
+  // not demand: drop them, and the page hides the section when empty.
+  const cityDemand = cityDemandRows
+    .filter((r) => r.searches > 0)
+    .map((r) => ({
+      skill: titleCase(r.skill),
+      searches: r.searches,
+      matches: r.matches,
+      gap: Math.max(0, r.gap),
+    }));
 
   return {
     headline: {

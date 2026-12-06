@@ -14,6 +14,9 @@ import postgres from "postgres";
 const SEED_PASSWORD = "sebenza-dev-2026";
 const SEEKER_EMAIL = "andile-z@example.co.za";
 const FLAG = "feature_flag_living_catalog";
+// The Learning paths section itself ships dark since 2026-08-26, so the
+// review control can only be exercised with BOTH flags on.
+const PATHS_FLAG = "feature_flag_learning_paths";
 
 let sql: ReturnType<typeof postgres> | null = null;
 
@@ -32,13 +35,18 @@ test.afterAll(async () => {
   // Restore the seed: drop any reviews the test created + zero the roll-ups.
   await sql`DELETE FROM learning_path_reviews`;
   await sql`UPDATE learning_paths SET review_count = 0, recommend_count = 0`;
-  await sql`DELETE FROM platform_settings WHERE key = ${FLAG}`;
+  await sql`DELETE FROM platform_settings WHERE key IN (${FLAG}, ${PATHS_FLAG})`;
   await sql.end();
   sql = null;
 });
 
 async function setFlag(on: boolean): Promise<void> {
   if (!sql) throw new Error("sql not ready");
+  await sql`
+    INSERT INTO platform_settings (key, value)
+    VALUES (${PATHS_FLAG}, 'true'::jsonb)
+    ON CONFLICT (key) DO UPDATE SET value = 'true'::jsonb, updated_at = now()
+  `;
   if (on) {
     await sql`
       INSERT INTO platform_settings (key, value)
@@ -73,7 +81,7 @@ test("flag ON: a path can be reviewed and the submission is confirmed", async ({
 }) => {
   await setFlag(true);
   await signInSeeker(page);
-  await page.goto("/en/dashboard/grow");
+  await page.goto("/en/dashboard/grow?tab=learning");
 
   const prompt = page.getByText("Took this path?").first();
   await expect(prompt).toBeVisible();
@@ -82,6 +90,6 @@ test("flag ON: a path can be reviewed and the submission is confirmed", async ({
   await page.getByRole("button", { name: /^Recommend$/ }).first().click();
 
   await expect(
-    page.getByText(/Thanks .* feedback helps other seekers/i).first(),
+    page.getByText(/Thanks.* feedback helps other seekers/i).first(),
   ).toBeVisible({ timeout: 15_000 });
 });

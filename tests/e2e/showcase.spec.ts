@@ -47,7 +47,9 @@ test("student flagship: dashboard + career compass + REAL student lane", async (
   await expect(page.locator("main")).toBeVisible();
   await shoot(page, testInfo, "02-seeker-dashboard");
 
-  await page.goto("/en/dashboard/grow");
+  // 2026-12-06: the compass is tabbed; the student lane lives under
+  // Opportunities and the destinations table opens on tap.
+  await page.goto("/en/dashboard/grow?tab=opportunities");
   await expect(page.locator("main")).toBeVisible();
   await shoot(page, testInfo, "03-career-compass");
 
@@ -56,6 +58,9 @@ test("student flagship: dashboard + career compass + REAL student lane", async (
   await expect(
     page.getByRole("heading", { name: /Where BSc Computer Science graduates go/i }),
   ).toBeVisible();
+  await page
+    .getByRole("heading", { name: /Where BSc Computer Science graduates go/i })
+    .click();
   await expect(page.getByText("Software developer").first()).toBeVisible();
   // Live programme listings from the graduate_programmes table.
   await expect(

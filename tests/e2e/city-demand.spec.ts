@@ -77,7 +77,7 @@ test("flag ON: the city hotspots card renders for a consenting metro seeker", as
 }) => {
   await setFlag(true);
   await signInSeeker(page);
-  await page.goto("/en/dashboard/grow");
+  await page.goto("/en/dashboard/grow?tab=opportunities");
   await scrollToBottom(page);
 
   const card = page.getByRole("region", { name: /Your city.s hotspots/ });

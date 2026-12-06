@@ -228,6 +228,47 @@
     }
   }
 
+  /* Career compass (2026-12-06). The readiness ring draws itself once
+     and then glides between values; a completed level and a just-added
+     skill pop once; a tab panel and an opened row ease in. Nothing
+     loops, and the reduced-motion rule below zeroes all of it. */
+  @keyframes compass-ring {
+    from {
+      stroke-dashoffset: var(--ring-c);
+    }
+  }
+  .compass-ring {
+    animation: compass-ring 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes compass-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .compass-pop {
+    animation: compass-pop 0.35s ease-out;
+  }
+  .compass-panel:not([hidden]) {
+    animation: sebenza-rise 0.22s ease-out;
+  }
+  details[open] > .compass-reveal {
+    animation: sebenza-rise 0.2s ease-out;
+  }
+  /* Sections inside a tab bring their own top margin from the days of
+     one long page; the first one must sit flush under the tab bar. */
+  .compass-stack > :first-child {
+    margin-top: 0;
+  }
+
   @keyframes sebenza-fade-in {
     from {
       opacity: 0;

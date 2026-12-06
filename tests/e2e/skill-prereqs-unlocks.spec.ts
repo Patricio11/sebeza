@@ -83,7 +83,7 @@ test("flag ON: the Unlocks-next card surfaces the unlocked skill", async ({
 }) => {
   await setFlag(true);
   await signInSeeker(page);
-  await page.goto("/en/dashboard/grow");
+  await page.goto("/en/dashboard/grow?tab=learning");
 
   const card = page.getByRole("region", { name: "Unlocks next" });
   await expect(card).toBeVisible();

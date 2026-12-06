@@ -135,7 +135,7 @@ test("student arc: Career Compass student lane renders for a cohort member", asy
   await signIn(page, "wits-bsc-cs-2026-08@example.co.za");
   await page.waitForURL(/\/dashboard/, { timeout: 30_000 });
 
-  await page.goto("/en/dashboard/grow");
+  await page.goto("/en/dashboard/grow?tab=opportunities");
   await expect(page.locator("main")).toBeVisible();
   // The student lane anchors on the academic record (BSc Computer
   // Science @ Wits in the seed)  programme name proves the lane is up.

@@ -510,8 +510,8 @@
     },
     "grow": {
       "title": "Ikhampasi yomsebenzi",
-      "subtitle": "Umhlahlandlela wakho wokuthi ufunde ini ngokulandelayo. Ubheka lokho abaqashi abaseduze kwakho abakufunayo ngempela, akuqhathanise namakhono asevele kwiphrofayela yakho, bese ukukhombisa indlela emfushane yokutholakala kaningi.",
-      "eyebrow": "Ukukhula kwamakhono · kuholwa yisidingo",
+      "subtitle": "Umhlahlandlela wakho wokuthi ufunde ini ngokulandelayo. Uqhathanisa lokho umsebenzi wakho okudingayo namakhono asephrofayeleni yakho, bese ukunika isinyathelo esisodwa esicacile ngesikhathi.",
+      "eyebrow": "Ukukhula kwamakhono · isinyathelo ngesinyathelo",
       "headline": "Funda {n, plural, =1 {ikhono elingu-#} other {amakhono angu-#}} → suka ku-#{from} uye ku-#{to} kwaba-{total}",
       "headlineSub": "Indawo ehlosiwe ohlwini lwendawo yakho: {pool}",
       "headlineHold": "Funda {n, plural, =1 {ikhono elingu-#} other {amakhono angu-#}} → gcina i-#{from} kwaba-{total} futhi utholakale kaningi",
@@ -521,7 +521,7 @@
       "headlineSubOnly": "Nguwe wedwa {pool} ku-Sebenza njengamanje. Izinga liyashintsha uma abanye bejoyina.",
       "headlineSubNoRank": "Iqembu lendawo yakho: {pool}",
       "recommendationsTitle": "Amakhono anconyiwe",
-      "recommendationsSub": "Akhethwe emikhawulweni emikhulu phakathi kwalokho abaqashi abakuseshayo nalokho abakutholayo.",
+      "recommendationsSub": "Lokho lo msebenzi okudingayo okungakabi kwiphrofayela yakho. Thepha ikhono ubone ukuthi kungani, bese ulimaka uma usunalo.",
       "reason": {
         "demand_high": "Isidingo esiphezulu · ukutholakala okuphansi",
         "common_among_top_ranked": "Kuvamile phezulu ohlwini lwakho",
@@ -535,7 +535,7 @@
       "rankIfLearned": "Uma ungeza lokhu: indawo → #{projected} ku-{pool}",
       "openProfileEditor": "Engeza kwiphrofayela yami →",
       "seeRecommendations": "Bona okufanele ukufunde ↓",
-      "recommendationsEmpty": "Azikho izikhala zokuvala okwamanje: iphrofayela yakho isivele imboze lokho abaqashi abaseduze nawe abakufunayo. Buyela uma isidingo sishintsha.",
+      "recommendationsEmpty": "Akukho okungangezwa okwamanje: iphrofayela yakho imboza lokho lo msebenzi okudingayo. Buyela uma abaqashi beqala ukuqasha eduze kwakho.",
       "adjacentEmpty": "Azikho izindima eziseduze okwamanje. Zivela uma amakhono akho ehambisana namakhono omunye umsebenzi.",
       "cityDemandEmpty": "Asikho isibonakaliso sesidingo sendawo yesifundazwe sakho okwamanje. Sikhombisa isidingo sikazwelonke ngenhla kuze kube abaqashi abaseduze nawe baqale ukusesha.",
       "rankHolds": "Izinga lihlala",
@@ -550,8 +550,8 @@
       "adjacentSub": "Izikhundla amakhono akho ahlangana nazo, ngokuvamile ngekhono elilodwa noma amabili.",
       "overlap": "{percent}% wokuhlangana kwamakhono",
       "missing": "Okushodayo",
-      "cityDemandTitle": "Abaqashi abakuseshayo esifundazweni sakho",
-      "cityDemandSub": "Lapho umkhawulo umkhulu khona, isidingo sidlula ukutholakala. Amakhono akwenza uqhame eduze kwakho. Thepha ikhono ubone ukuthi obani abanye abasohlwini lwalo esifundazweni sakho.",
+      "cityDemandTitle": "Lokho abaqashi abaqinisekisiwe abakuseshayo esifundazweni sakho",
+      "cityDemandSub": "Ukusesha kwakamuva kwabaqashi abaqinisekisiwe, eceleni kwenani labantu esifundazweni sakho abanalelo khono. Thepha ikhono ubone ukuthi obani abasohlwini.",
       "cityDemandColSkill": "Ikhono",
       "cityDemandColSearches": "Ukusesha",
       "cityDemandColMatches": "Ukutholakala",
@@ -583,30 +583,80 @@
         "supplementarySub": "Amagebe acishe wonke umphothuli we-CS / we-accounting angena nawo esikhundleni sokuqala. Konke kumahhala.",
         "openToToggle": "Uvulekele",
         "openToInternships": "Ama-internship",
-        "openToGraduateProgrammes": "Izinhlelo zabaphothule"
+        "openToGraduateProgrammes": "Izinhlelo zabaphothule",
+        "showMoreProgrammes": "{n, plural, =1 {Bonisa uhlelo olu-# olunye} other {Bonisa izinhlelo ezingu-# ezinye}}",
+        "foldCurriculum": "Uhlelo lwakho uma luqhathaniswa nemakethe",
+        "foldJourney": "Uhambo lwakho lokufunda"
       },
       "how": {
         "title": "Isebenza kanjani ikhampasi yakho",
-        "step1": "Sibheka lokho abaqashi endaweni yakho abakusesha nabakuqashayo, ngesikhathi sangempela.",
-        "step2": "Sikuqhathanisa nesidingo samakhono asevele kwiphrofayela yakho.",
-        "step3": "Uthola uhlu olufushane: yimaphi amakhono okufanele uwafunde ngokulandelayo, kungani ebalulekile eduze kwakho, nezindlela zase-South Africa zamahhala noma ezingabizi zokuwafunda (SETA, TVET, online).",
-        "step3NoPaths": "Uthola uhlu olufushane: yimaphi amakhono okufanele uwafunde ngokulandelayo, nokuthi ngalinye libaluleke ngani kubaqashi abaseduze kwakho."
+        "step1": "Siqala ngalokho umsebenzi wakho okudingayo: amakhono ayisisekelo, lokho abaqashi abakulindele, nezindlela eziya ezingeni elilandelayo.",
+        "step2": "Sikuqhathanisa namakhono asephrofayeleni yakho. Ukusesha nokuqasha kwabaqashi abaqinisekisiwe kuyakucija njengoba kufika.",
+        "step3": "Uthola isinyathelo esisodwa ngesikhathi: yiliphi ikhono, kungani libalulekile, ulifakazela kanjani, nezindlela zase-South Africa zamahhala noma ezingabizi zokulifunda (SETA, TVET, online).",
+        "step3NoPaths": "Uthola isinyathelo esisodwa ngesikhathi: yiliphi ikhono, kungani libalulekile, nokuthi ulifakazela kanjani."
       },
-      "nationalBasis": "Akukabi nomsebenzi owanele wabaqashi esifundazweni sakho okwamanje, ngakho ikhampasi yakho isebenzisa amaphethini kazwelonke. Izozenzela eyendawo ngokuzenzakalela njengoba abaqashi abaseduze kwakho bejoyina.",
+      "nationalBasis": "Umsebenzi wabaqashi eduze kwakho usemncane, ngakho ikhampasi yakho yakhelwe kulokho umsebenzi wakho okudingayo. Ukusesha nokuqasha kwabaqashi abaqinisekisiwe kuyengezwa ngokuzenzakalela.",
       "headlineCovered": "Amakhono akho ayisisekelo agcwele. Akukho okuphuthumayo okufanele ukufunde manje.",
       "headlineNextLevel": "Amakhono akho ayisisekelo agcwele → izinga elilandelayo: {skills}",
       "proveIt": "Kufakazele:",
       "route": {
         "eyebrow": "Indlela yakho",
         "title": "Indlela yakho njengo-{profession}",
-        "sub": "Lokho lo msebenzi obukeka njakho ku-Sebenza: isisekelo wonke umuntu anaso, lokho abaqashi abakulindele, nezindlela ezikuyisa ezingeni elilandelayo. Amaphawu okuqinisekisa ngamakhono asevele kwiphrofayela yakho.",
+        "sub": "Isisekelo wonke umuntu anaso, lokho abaqashi abakulindele, nezindlela eziya ezingeni elilandelayo. Thepha ikhono ubone ukuthi ulifakazela kanjani, noma ulimake uma usunalo.",
         "core": "Isisekelo",
         "expected": "Okulindelekile",
         "next": "Izinga elilandelayo",
         "start": "Qala le ndlela",
         "starting": "Iyafaka…",
         "started": "Kuhlwini lwakho",
-        "honest": "Izindlela zivela kumapulani emisebenzi e-Sebenza, abuyekezwe yithimba lethu, nakulokho abaqashi abaseduze nawe abakusesha. Inombolo eseduze nekhono ingukuthi zingaki izinsesho zabaqashi ezilikhulumile muva nje."
+        "honest": "Izindlela zivela kumapulani emisebenzi e-Sebenza, abuyekezwe yithimba lethu. Inombolo eseduze nekhono ingukuthi kungaki ukusesha kwakamuva kwabaqashi abaqinisekisiwe okulikhulumile.",
+        "levelDone": "Izinga seliphelile",
+        "ringLabel": "{level}: amakhono angu-{covered} kwangu-{total}"
+      },
+      "cityDemandRow": "{searches} ukusesha · {matches} abasohlwini",
+      "tabs": {
+        "label": "Izigaba zekhampasi",
+        "next": "Isinyathelo esilandelayo",
+        "route": "Indlela yakho",
+        "skills": "Amakhono okungezwa",
+        "learning": "Engikufundayo",
+        "opportunities": "Amathuba"
+      },
+      "ready": {
+        "eyebrow": "Ukulungela kwakho",
+        "core": "Unamakhono ayisisekelo angu-{covered} kwangu-{total} e-{profession}",
+        "coreDone": "Isisekelo siphelele. Manje: amakhono angu-{covered} kwangu-{total} abaqashi abawalindele ku-{profession}",
+        "allDone": "Amakhono ayisisekelo nalindelekile aphelele. Khetha indlela yezinga elilandelayo.",
+        "noRoute": "{n, plural, =0 {Iphrofayela yakho imboza lokho okudingwa ngu-{profession}} =1 {Ikhono elingu-# ongalengeza njengo-{profession}} other {Amakhono angu-# ongawengeza njengo-{profession}}}",
+        "rank": "#{rank} kwabangu-{total} ku-{pool}",
+        "sub": "Maka lokho osunakho, bese ufunda okusele isinyathelo ngesinyathelo.",
+        "subNoRoute": "Isinyathelo ngesinyathelo. Maka noma yini osunayo.",
+        "ringLabel": "Amakhono angu-{covered} kwangu-{total} kuleli zinga"
+      },
+      "week": {
+        "title": "Kuleli sonto",
+        "progress": "Izinyathelo zokufunda ezingu-{done} kwezingu-{goal}",
+        "done": "Umgomo wesonto ufinyelelwe",
+        "streak": "{weeks, plural, =1 {Isonto elingu-# lilandelana} other {Amasonto angu-# elandelana}}",
+        "hint": "Isinyathelo ukungeza ikhono ohlwini lwakho lokufunda, ukuliqala, noma ukuliqeda."
+      },
+      "step": {
+        "eyebrow": "Isinyathelo sakho esilandelayo",
+        "how": "Ungalifunda kanjani",
+        "howNone": "Asikabuyekezi isifundo saleli khono okwamanje. Lengeze ohlwini lwakho bese ulakha emsebenzini, nomeluleki, noma ngezinto zamahhala.",
+        "howHelp": "Ungasithola kanjani isifundo esihle",
+        "prove": "Ungalifakazela kanjani",
+        "have": "Sengivele nginalo",
+        "having": "Kuyangezwa…",
+        "had": "Kungezwe kwiphrofayela yakho",
+        "hadHint": "Kulondolozwe ezingeni 3 kwangu-5. Ungalishintsha izinga kwiphrofayela yakho.",
+        "practice": "Zijwayeze imibuzo yenhlolokhono",
+        "then": "Emva kwalokho",
+        "seeRoute": "Bona indlela yakho ephelele",
+        "seeAll": "Bona wonke amakhono okungezwa",
+        "requires": "Kudinga kuqala: {skills}",
+        "vacancyGap": "Okuvela emsebenzini wakamuva owawufaniswe nawo",
+        "vacancyAsked": "Umsebenzi ubufuna {skills}. Kumakiwe ngezansi."
       }
     },
     "cv": {

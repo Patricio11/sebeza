@@ -446,6 +446,128 @@ export const NEW_SKILLS: NewSkill[] = [
   },
 ];
 
+/**
+ * 2026-12-06: a plain way to SHOW a skill, per skill, for the roles real
+ * seekers on Sebenza hold (cashier, admin clerk, retail, help desk,
+ * cleaner, driver, security and so on). A role spec can still override
+ * it with its own line. Every line asks for something a person can do
+ * with a phone and their own work history: no paid course, no laptop.
+ */
+export const DEFAULT_PROVE_IT: Record<string, string> = {
+  "pos-systems":
+    "Name the till system you used (for example the brand or the shop it was in) in your work experience, and how long you used it.",
+  "cash-handling":
+    "Say in your work experience how you cashed up at the end of a shift and that your till balanced. A supervisor who can confirm it is the best reference.",
+  "customer-service":
+    "Describe one time you solved a customer's problem, in two lines, under the job where it happened.",
+  "time-management":
+    "Give one real example: shifts you never missed, or a deadline you met with several tasks at once.",
+  "upselling":
+    "Give a number if you have one: add-on items sold per shift, or a target you reached.",
+  "communication":
+    "Write your profile summary clearly and in full sentences. It is the first proof an employer reads.",
+  "ms-office":
+    "List what you can actually do: type a letter in Word, build a table in Excel, send a calendar invite in Outlook.",
+  "data-capture":
+    "State your typing speed and accuracy (a free online typing test gives both) and what you captured: invoices, forms, stock.",
+  "records-filing":
+    "Describe a filing system you kept, paper or digital, and how quickly someone else could find a document in it.",
+  "telephone-etiquette":
+    "Say how many calls a day you handled and what kind: bookings, complaints, orders.",
+  "merchandising":
+    "Take a photo of a shelf or display you set up and add it to Work and projects on your profile.",
+  "stock-take":
+    "Say how often you counted stock, how many lines, and what you did when the count did not match the system.",
+  "git":
+    "Put one project on GitHub with a clear commit history and add the link to Work and projects.",
+  "javascript":
+    "Build one small working thing (a calculator, a to-do list, a quiz), host it free, and add the link to your profile.",
+  "sql":
+    "Write five queries against a free sample database, including one join and one group by, and share them in a repository.",
+  "problem-solving":
+    "Describe one problem you fixed: what was wrong, what you tried, what worked.",
+  "rest-apis":
+    "Build a small app that reads from a free public API and shows the result, then add the link to your profile.",
+  "testing":
+    "Add automated tests to one of your projects and say in the README how to run them.",
+  "html-css":
+    "Build one page that works on a phone and on a computer, host it free, and add the link.",
+  "agile":
+    "Say which team you worked in, how long a sprint was, and what your part in it was.",
+  "ticketing-systems":
+    "Name the ticket system you used and roughly how many tickets you closed in a week.",
+  "windows-admin":
+    "List tasks you have done yourself: set up a user, reset a password, installed Windows, joined a PC to a network.",
+  "networking-basics":
+    "Explain in two lines how you fixed one real connection problem: what you checked first and what the fault was.",
+  "hygiene-standards":
+    "Name the cleaning schedule or checklist you worked to and the kind of site: clinic, kitchen, office, school.",
+  "housekeeping-standards":
+    "Say how many rooms or how large an area you kept, and who checked your work.",
+  "teamwork":
+    "Name the size of the team you worked in and one thing you did that helped the others.",
+  "site-safety":
+    "List any safety induction or training you completed, with the year, and the protective gear you are used to.",
+  "sales":
+    "Give a number: a monthly target and how close you came, or how many customers you signed in a month.",
+  "negotiation":
+    "Describe one deal or price you negotiated and what both sides ended up with.",
+  "crm":
+    "Name the customer system you used and what you recorded in it every day.",
+  "hr-admin":
+    "List the HR paperwork you have handled yourself: contracts, leave records, onboarding files.",
+  "recruitment":
+    "Say how many roles you helped fill and which steps were yours: adverts, screening, interviews, references.",
+  "labour-law":
+    "Name a case you supported, without names: a disciplinary hearing, a CCMA referral, a retrenchment consultation.",
+  "payroll":
+    "Say how many employees you ran payroll for, how often, and on which system.",
+  "conflict-resolution":
+    "Describe one dispute you helped settle and what the outcome was, without naming anyone.",
+  "inventory-management":
+    "Say how many stock lines you managed and what you did to keep shrinkage or stock-outs down.",
+  "warehouse-systems":
+    "Name the warehouse or scanning system you used and what you did on it: receiving, picking, dispatch.",
+  "excel":
+    "Build one sheet that does something real (a budget, a stock list with totals, a roster) and say which formulas it uses.",
+  "reporting":
+    "Describe a report you produced regularly: what it showed, who read it, and how often.",
+  "code-08-licence":
+    "Add your licence code and the year you got it. Say whether you have a PrDP and when it expires.",
+  "defensive-driving":
+    "State your years of driving without an accident, and any advanced or defensive driving course with its year.",
+  "route-planning":
+    "Describe your usual routes: the area, how many drops a day, and the app or method you used to plan them.",
+  "vehicle-inspection":
+    "Say which pre-trip checks you do every day and what you did the last time you found a fault.",
+  "psira-grade-c":
+    "Add your PSIRA grade and registration year under qualifications. Employers check the number before an interview.",
+  "access-control":
+    "Describe the site you controlled: how many people a day and what system or register you used.",
+  "incident-reporting":
+    "Say how you write up an incident: what goes in the occurrence book and who you report to.",
+  "first-aid":
+    "Add the first aid level, the training provider and the expiry date under qualifications.",
+  "load-securing":
+    "Describe the loads you have secured and the method: straps, nets, pallets, tarpaulins.",
+  "bookkeeping-skill":
+    "Say which books you kept (cashbook, debtors, creditors) and up to which point: trial balance or management accounts.",
+  "sage-pastel":
+    "Name the Sage or Pastel version you used and what you did in it: invoicing, reconciliations, month end.",
+  "vat-returns":
+    "Say how many VAT201 returns you prepared and whether you submitted them on eFiling yourself.",
+  "crop-handling":
+    "Name the crops you have worked with and the tasks: planting, spraying, harvesting, packing.",
+  "hand-power-tools":
+    "List the tools you can use safely on your own, and one job you completed with them.",
+  "livestock-care":
+    "Say which animals you looked after, how many, and what your daily routine was.",
+  "elderly-care":
+    "Describe the care you gave: who for, how long, and the daily tasks. A family or agency reference carries a lot of weight.",
+  "leadership":
+    "Say how many people reported to you, for how long, and one result your team reached.",
+};
+
 type Spec = {
   core: string[];
   expected: string[];
@@ -1505,7 +1627,8 @@ export const STARTER_BLUEPRINTS: BlueprintRow[] = Object.entries(SPECS).flatMap(
         skillSlug,
         tier,
         track,
-        proveIt: spec.proveIt?.[skillSlug] ?? null,
+        proveIt:
+          spec.proveIt?.[skillSlug] ?? DEFAULT_PROVE_IT[skillSlug] ?? null,
       });
     spec.core.forEach((s) => push(s, "core", null));
     spec.expected.forEach((s) => push(s, "expected", null));

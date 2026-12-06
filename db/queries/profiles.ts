@@ -641,7 +641,11 @@ export async function searchProfilesQuery(
         terms: termIsReal ? eventTerm : null,
         filters: filters as unknown as Record<string, unknown>,
         resultCount: profiles.length,
-        actorOrgId: null, // set in Phase 5 when employer reveal flow lands
+        // 2026-12-06: WHO searched is what makes a search "employer
+        // demand". Anonymous visitors and job seekers use this box too
+        // ("pep mabeskraal", "receptionist learnership"), so only rows
+        // carrying a verified employer's org count as demand downstream.
+        actorOrgId: filters.callerOrgId ?? null,
       });
     }
   } catch {

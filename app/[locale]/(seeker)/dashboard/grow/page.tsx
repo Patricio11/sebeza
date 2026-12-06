@@ -1,19 +1,29 @@
+import type { ReactNode } from "react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { DashboardMasthead } from "@/components/layout/DashboardMasthead";
-import { Button } from "@/components/ui/Button";
 import { getMyProfile } from "@/lib/profile/me";
 import { CompassReadCard } from "@/components/feature/seeker/CompassReadCard";
 import { RouteMap } from "@/components/feature/seeker/RouteMap";
+import {
+  CompassTabs,
+  CompassTabJump,
+} from "@/components/feature/seeker/compass/CompassTabs";
+import {
+  NextStepCard,
+  StepRow,
+  WeekGoal,
+} from "@/components/feature/seeker/compass/NextStep";
+import { ReadinessRing } from "@/components/feature/seeker/compass/ReadinessRing";
+import {
+  computeWeeklyProgress,
+  stepsFromLearningItem,
+} from "@/lib/seeker/weekly-progress";
 import { getCompassForProfile } from "@/db/queries/career-compass";
 import { rankInPoolQuery } from "@/db/queries/analytics";
 import { SKILLS } from "@/lib/mock/taxonomy";
-import {
-  listMyLearningItems,
-  listRecentAbandonReasonsBySkill,
-} from "@/lib/seeker/learning";
-import { COST_ACCESS_ABANDON_REASONS } from "@/lib/seeker/learning-types";
+import { listMyLearningItems } from "@/lib/seeker/learning";
 import { MyLearningSection } from "@/components/feature/seeker/learning/MyLearningSection";
 import { UnlockedNextCard } from "@/components/feature/seeker/learning/UnlockedNextCard";
 import { getUnlockedNextSkills } from "@/db/queries/skill-prereqs";
@@ -23,7 +33,6 @@ import { getSessionUser } from "@/lib/auth/guard";
 import type { GrowthMomentum } from "@/components/feature/seeker/learning/GrowthMomentumCard";
 import { getSetting } from "@/lib/admin/settings";
 import { canonicalProvinceLabel } from "@/lib/geo/canonical";
-import { AcceptRecommendationButton } from "@/components/feature/seeker/learning/AcceptRecommendationButton";
 import { OpenLearningPathButton } from "@/components/feature/seeker/learning/OpenLearningPathButton";
 import { PathReviewControl } from "@/components/feature/seeker/learning/PathReviewControl";
 import { AdjacentProfessionSwitch } from "@/components/feature/seeker/learning/AdjacentProfessionSwitch";
@@ -32,7 +41,6 @@ import { RecommendedEmployersCard } from "@/components/feature/seeker/Recommende
 import { GetWorkReadyCard } from "@/components/feature/seeker/GetWorkReadyCard";
 import { topEmployersByProfessionProvince } from "@/db/queries/employer-leaderboard";
 import { listMyFollows } from "@/lib/seeker/follows";
-import { LazySection } from "@/components/ui/LazySection";
 import {
   demandVsCurriculumQuery,
   moduleSkillsForStudent,
@@ -43,10 +51,8 @@ import { StudentProgressionTimeline } from "@/components/feature/analytics/Stude
 import {
   PROVIDER_LABEL,
   COST_LABEL,
-  type GrowthReason,
   type LearningCost,
   type LearningProviderKind,
-  type SkillRecommendation,
   type LearningPath,
   type AdjacentProfession,
 } from "@/lib/mock/growth";
@@ -63,9 +69,6 @@ import {
 // table + real confirmed placements + the real curriculum-vs-demand signal).
 import { buildStudentSnapshot } from "@/db/queries/student-lane";
 import {
-  Compass,
-  TrendingUp,
-  ArrowUpRight,
   GraduationCap,
   Globe2,
   Sparkles,
@@ -82,10 +85,10 @@ export default async function CareerCompassPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ missing?: string }>;
+  searchParams: Promise<{ missing?: string; tab?: string }>;
 }) {
   const { locale } = await params;
-  const { missing: missingParam } = await searchParams;
+  const { missing: missingParam, tab: tabParam } = await searchParams;
   setRequestLocale(locale);
 
   // Phase 9.11 ─ deep-link awareness. The vacancy-outcome notification
@@ -144,28 +147,20 @@ export default async function CareerCompassPage({
     ? loadStudentProgressionTimeline(me.profileId)
     : Promise.resolve(null);
 
-  const [
-    rawCompass,
-    rank,
-    myLearning,
-    recentAbandons,
-    curriculum,
-    studentSkills,
-    progression,
-  ] = await Promise.all([
-    getCompassForProfile(me),
-    rankInPoolQuery({
-      handle: me.handle,
-      profession: me.profession,
-      province: me.province,
-      projectedSkillBoost: 2,
-    }),
-    listMyLearningItems(),
-    listRecentAbandonReasonsBySkill(),
-    curriculumPromise,
-    studentSkillsPromise,
-    progressionPromise,
-  ]);
+  const [rawCompass, rank, myLearning, curriculum, studentSkills, progression] =
+    await Promise.all([
+      getCompassForProfile(me),
+      rankInPoolQuery({
+        handle: me.handle,
+        profession: me.profession,
+        province: me.province,
+        projectedSkillBoost: 2,
+      }),
+      listMyLearningItems(),
+      curriculumPromise,
+      studentSkillsPromise,
+      progressionPromise,
+    ]);
   // Phase 9.12  D3 + Accept-button awareness. The compass needs to know:
   //  - which recommendations are already on the seeker's active learning
   //    list (so the Accept button renders as a quiet "On your list" pill)
@@ -180,11 +175,6 @@ export default async function CareerCompassPage({
           i.state === "in_progress",
       )
       .map((i) => i.skillSlug),
-  );
-  const costAccessAbandonedSkills = new Set(
-    Array.from(recentAbandons.entries())
-      .filter(([, reason]) => COST_ACCESS_ABANDON_REASONS.has(reason))
-      .map(([slug]) => slug),
   );
   const compass = rank
     ? {
@@ -292,284 +282,199 @@ export default async function CareerCompassPage({
     };
   }
 
-  // 2026-08-27 (founder): "move from #1 to #1" is not a move. Say only
-  // what is true for this seeker: move, hold, already #1, alone in the
-  // pool, or no rank at all. See docs/GEO_LABEL_CANONICAL_PLAN.md.
+  // 2026-12-06: readiness replaces rank as the headline. With a pool of
+  // one or two people "#1 of 1" means nothing; "you cover 2 of 3 core
+  // skills" is true for everyone and tells them what to do. Rank comes
+  // back as a secondary line once a pool is big enough to mean something.
+  const MIN_RANK_POOL = 10;
   const poolTotal = rank?.poolTotal ?? 0;
-  // Role blueprints: when the core is covered the headline says so and
-  // names the next level instead of counting skills toward a rank.
+  const rankMeaningful = !!rank && poolTotal >= MIN_RANK_POOL;
   const routeMap = compass.routeMap ?? null;
-  const coreMissing = routeMap
-    ? routeMap.core.length - routeMap.coreCovered
-    : null;
-  const nextLevelNames = compass.recommendations
-    .filter(
-      (r) => r.reason === "role_next_level" || r.reason === "role_expected",
-    )
-    .slice(0, 3)
-    .map((r) => r.skill.label);
-  const coveredKey =
-    routeMap && coreMissing === 0
-      ? nextLevelNames.length > 0
-        ? "headlineNextLevel"
-        : "headlineCovered"
-      : null;
-  const headlineKey = coveredKey
-    ? coveredKey
-    : !rank
-      ? "headlineNoRank"
-      : poolTotal <= 1
-        ? "headlineOnly"
-        : compass.headline.currentRank === 1 &&
+  const coreTotal = routeMap?.core.length ?? 0;
+  const expectedTotal = routeMap?.expected.length ?? 0;
+  const coreDone = !!routeMap && routeMap.coreCovered >= coreTotal;
+  const expectedDone = !!routeMap && routeMap.expectedCovered >= expectedTotal;
+  // The ring shows the level the seeker is working on right now.
+  const ring = !routeMap
+    ? null
+    : !coreDone
+      ? { covered: routeMap.coreCovered, total: coreTotal }
+      : !expectedDone
+        ? { covered: routeMap.expectedCovered, total: expectedTotal }
+        : { covered: 1, total: 1 };
+  const headline = !routeMap
+    ? rankMeaningful
+      ? t.rich(
+          compass.headline.currentRank === 1 &&
             compass.headline.projectedRank === 1
-          ? "headlineTop"
-          : compass.headline.currentRank === compass.headline.projectedRank
-            ? "headlineHold"
-            : "headline";
-  const headlineSubKey = !rank
-    ? "headlineSubNoRank"
-    : poolTotal <= 1
-      ? "headlineSubOnly"
-      : "headlineSub";
+            ? "headlineTop"
+            : compass.headline.currentRank === compass.headline.projectedRank
+              ? "headlineHold"
+              : "headline",
+          {
+            n: compass.headline.skillsNeeded,
+            from: compass.headline.currentRank,
+            to: compass.headline.projectedRank,
+            total: poolTotal,
+          },
+        )
+      : t("ready.noRoute", {
+          n: compass.recommendations.length,
+          profession: me.profession,
+        })
+    : !coreDone
+      ? t("ready.core", {
+          covered: routeMap.coreCovered,
+          total: coreTotal,
+          profession: me.profession,
+        })
+      : !expectedDone
+        ? t("ready.coreDone", {
+            covered: routeMap.expectedCovered,
+            total: expectedTotal,
+            profession: me.profession,
+          })
+        : t("ready.allDone", { profession: me.profession });
+  const headlineSub =
+    rankMeaningful && rank
+      ? t("ready.rank", {
+          rank: rank.rank,
+          total: poolTotal,
+          pool: rank.poolLabel,
+        })
+      : routeMap
+        ? t("ready.sub")
+        : t("ready.subNoRoute");
 
-  return (
-    <DashboardMasthead
-      role="seeker"
-      pageEyebrow={t("eyebrow")}
-      pageTitle={t("title")}
-      pageSubtitle={t("subtitle")}
-    >
-      {/* 2026-08  plain-language explainer (real-user feedback: "unclear
-          what is meant by career compass or its function"). Three steps,
-          always visible, above everything else on the page.
-          2026-09-10: step 3 promised SETA / TVET / online routes, which only
-          exist on the page when the learning-paths section is on. With the
-          flag dark the promise was not true, so the step says only what the
-          seeker actually gets. */}
-      <section
-        aria-label={t("how.title")}
-        className="mb-6 rounded-[var(--radius-md)] border-2 border-dashed border-[color:var(--color-ink)] bg-[color:var(--color-surface)] p-5"
-      >
-        <div className="text-[0.72rem] uppercase tracking-[0.22em] text-[color:var(--color-ink)]">
-          {t("how.title")}
-        </div>
-        <ol className="mt-3 grid gap-3 text-sm text-[color:var(--color-ink)] md:grid-cols-3">
-          {(
-            [
-              "step1",
-              "step2",
-              learningPathsOn ? "step3" : "step3NoPaths",
-            ] as const
-          ).map((step, i) => (
-            <li key={step} className="flex items-start gap-2.5">
-              <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-ink)] font-display text-xs text-[color:var(--color-paper)]">
-                {i + 1}
-              </span>
-              <span>{t(`how.${step}`)}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+  // Weekly goal + streak, from the seeker's own learning actions.
+  const week = computeWeeklyProgress(
+    myLearning.flatMap(stepsFromLearningItem),
+    new Date(),
+  );
 
-      {/* A2  honest basis label: national fallback until local signal. */}
-      {compass.demandBasis === "national" && (
-        <p className="mb-4 rounded-[var(--radius-sm)] border-l-2 border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] px-4 py-2.5 text-sm text-[color:var(--color-ink)]">
-          {t("nationalBasis")}
-        </p>
-      )}
+  const recs = compass.recommendations;
+  const nextRec = recs[0] ?? null;
+  const afterThat = recs.slice(1, 4);
+  // A reviewed course that teaches the next skill, when the catalogue has
+  // one. Never an invented link: no match, no course.
+  const nextPath =
+    learningPathsOn && nextRec
+      ? (compass.learningPaths.find((p) =>
+          p.unlocksSkills.some(
+            (s) => s.toLowerCase() === nextRec.skill.label.toLowerCase(),
+          ),
+        ) ?? null)
+      : null;
+  const TAB_IDS = ["next", "route", "learning", "opportunities"] as const;
+  const initialTab = TAB_IDS.includes(tabParam as (typeof TAB_IDS)[number])
+    ? (tabParam as string)
+    : "next";
 
-      {/* 2026-08-19  Coach's read (coach flag family; no free-text input). */}
-      {coachFlagOn && <CompassReadCard />}
-
-      {/* Phase 10.2  help deep-links (D6). */}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <HelpLink
-          role="seeker"
-          slug="career-compass-recommendations"
-          label="How recommendations work"
-        />
-        {learningPathsOn && (
-          <HelpLink
-            role="seeker"
-            slug="learning-paths-and-proficiency"
-            label="Learning paths"
-          />
-        )}
-        <HelpLink
-          role="seeker"
-          slug="finding-the-right-course"
-          label="Finding the right course"
-        />
-        <HelpLink
-          role="seeker"
-          slug="cost-and-free-alternatives"
-          label="Free alternatives"
-        />
-        <HelpLink
-          role="seeker"
-          slug="upgrading-to-verified"
-          label="Upgrading to verified"
-        />
-        <HelpLink
-          role="seeker"
-          slug="adjacent-roles-and-skill-gaps"
-          label="Adjacent roles"
-        />
-        <HelpLink
-          role="seeker"
-          slug="switching-profession"
-          label="Switching profession"
-        />
-        <HelpLink
-          role="seeker"
-          slug="discovering-employers"
-          label="Recommended employers"
-        />
-        <HelpLink
-          role="seeker"
-          slug="following-employers"
-          label="Following employers"
-        />
-        {/* Phase 13.7  student-only HelpLink. The article itself
-            is audience-gated in the help center; this chip only
-            surfaces for viewers who'd actually land on the
-            progression timeline section below. */}
-        {me.academic && (
-          <HelpLink
-            role="seeker"
-            slug="student-progression-tracker"
-            label="Progression timeline"
-          />
-        )}
-      </div>
-
-      {/* ───────────── Vacancy-outcome deep-link banner (Phase 9.11) ─────────────
-          Lands here when a seeker opens the in-app / email notification
-          about a vacancy that was filled with another candidate. The
-          banner restates the role's published gaps (never names or
-          attributes the hired person, D4 privacy invariant) and the
-          highlighted recommendations below give an actionable next step. */}
+  const nextPanel = (
+    <>
+      {/* Vacancy-outcome deep link (Phase 9.11): restates the role's
+          published gaps, never names or attributes the hired person. */}
       {missingLabels.length > 0 && (
         <section
-          aria-label="Vacancy outcome, growth focus"
-          className="mb-6 rounded-[var(--radius-md)] border-2 border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] p-5 md:p-6"
+          aria-label={t("step.vacancyGap")}
+          className="mb-5 rounded-[var(--radius-md)] border-2 border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] p-5"
         >
           <div className="flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-accent)]">
             <Target className="size-3.5" aria-hidden="true" />
-            From your recent vacancy outcome
+            {t("step.vacancyGap")}
           </div>
-          <h2 className="mt-2 font-display text-xl text-[color:var(--color-ink)] md:text-2xl">
-            The role asked for{" "}
-            <span className="italic">{missingLabels.join(", ")}</span>.
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
-            We&rsquo;ve highlighted these below in your recommendations and
-            learning paths. Closing one or two of them measurably moves your
-            rank in this pool.
+          <p className="mt-2 font-display text-xl text-[color:var(--color-ink)]">
+            {t("step.vacancyAsked", { skills: missingLabels.join(", ") })}
           </p>
         </section>
       )}
 
-      {/* ───────────── Headline anchor ───────────── */}
-      <section
-        aria-labelledby="anchor-h"
-        className="rounded-[var(--radius-md)] border-2 border-[color:var(--color-ink)] bg-[color:var(--color-paper)] p-6 md:p-10"
-      >
-        <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center md:gap-10">
-          <div
-            aria-hidden="true"
-            className="flex size-16 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-ink)]"
-          >
-            <Compass className="size-8" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
-              <TrendingUp className="size-3.5" aria-hidden="true" />
-              {t("eyebrow")}
-            </div>
-            <h2
-              id="anchor-h"
-              className="mt-2 font-display text-3xl leading-tight md:text-5xl"
-            >
-              {t.rich(headlineKey, {
-                n: compass.headline.skillsNeeded,
-                from: compass.headline.currentRank,
-                to: compass.headline.projectedRank,
-                total: poolTotal,
-                skills: nextLevelNames.join(", "),
-              })}
-            </h2>
-            <p className="mt-2 text-[color:var(--color-ink-soft)]">
-              {t(headlineSubKey, { pool: compass.headline.poolLabel })}
-            </p>
-            <div className="mt-5">
-              {/* 2026-08-27  the headline promises learning, so the CTA
-                  leads to the recommendations, not the profile editor. */}
-              <a
-                href="#rec-h"
-                className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-[color:var(--color-ink)] px-5 py-2.5 text-sm font-medium text-[color:var(--color-paper)]"
-              >
-                {t("seeRecommendations")}
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ───────────── Your route (role blueprints, flag-gated) ───────────── */}
-      {routeMap && <RouteMap data={routeMap} professionLabel={me.profession} />}
-
-      {/* ───────────── Student lane (only when academic record exists) ───────────── */}
-      {student && me.academic && (
-        <StudentLane
-          academic={me.academic}
-          snapshot={student}
-          locale={locale}
-          nfmt={nfmt}
-          t={tStudent}
+      {nextRec ? (
+        <NextStepCard
+          rec={nextRec}
+          onList={activeLearningSkills.has(nextRec.skill.slug)}
+          path={nextPath}
+          coachOn={coachFlagOn}
+          highlight={missingSet.has(nextRec.skill.slug)}
         />
-      )}
-
-      {/* ───────────── Phase 9.13  Curriculum vs market (student-side) ───────────── */}
-      {me.academic && curriculum && (
-        <section className="mt-10">
-          <ProgrammeVsMarketCard
-            data={curriculum}
-            locale={locale}
-            moduleSkills={studentSkills ?? undefined}
-          />
-        </section>
-      )}
-
-      {/* ───────────── Phase 13.4  Progression timeline (student-side) ───────────── */}
-      {me.academic && progression && (
-        <StudentProgressionTimeline
-          timeline={progression}
-          locale={locale}
-          allowEdit={true}
-        />
-      )}
-
-      {/* Phase 11.2.9  compact student-lane nudge on /dashboard/grow
-          itself. The non-student rendering of this page is otherwise
-          silent about the academic surface, one quiet line surfaces
-          the lane without dominating the page. */}
-      {!me.academic && (
-        <p className="mt-6">
-          <StudentLaneDiscoveryCallout hasAcademic={false} variant="compact" />
+      ) : (
+        <p className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-6 text-sm text-[color:var(--color-ink-soft)]">
+          {t("recommendationsEmpty")}
         </p>
       )}
 
-      {/* Phase 11.4.5  recommended employers card. Confirmed-hire
-          ranking with k=10 suppression. Silent when no orgs clear
-          the floor; otherwise lists the top 10 with one-tap Follow. */}
-      <RecommendedEmployersSection
-        profession={me.profession}
-        province={me.province}
-      />
+      {afterThat.length > 0 && (
+        <section aria-labelledby="after-h" className="mt-6">
+          <h2
+            id="after-h"
+            className="mb-3 text-[0.72rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]"
+          >
+            {t("step.then")}
+          </h2>
+          <ol className="grid gap-2">
+            {afterThat.map((rec) => (
+              <StepRow
+                key={rec.skill.slug}
+                rec={rec}
+                onList={activeLearningSkills.has(rec.skill.slug)}
+                highlight={missingSet.has(rec.skill.slug)}
+              />
+            ))}
+          </ol>
+          <CompassTabJump
+            to="route"
+            className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[color:var(--color-ink)] underline decoration-[color:var(--color-accent)] decoration-2 underline-offset-4"
+          >
+            {routeMap ? t("step.seeRoute") : t("step.seeAll")}
+          </CompassTabJump>
+        </section>
+      )}
 
-      {/* ───────────── My Learning (Phase 9.12 + 11.2.4/.5) ───────────── */}
-      {/* Phase 20.2  "Unlocks next" nudge (flag-gated), above the loop. */}
+      {/* Coach's read (coach flag family; no free-text input). */}
+      {coachFlagOn && (
+        <div className="mt-6">
+          <CompassReadCard />
+        </div>
+      )}
+    </>
+  );
+
+  const routePanel = routeMap ? (
+    <RouteMap
+      data={routeMap}
+      professionLabel={me.profession}
+      activeLearningSlugs={activeLearningSkills}
+    />
+  ) : (
+    <section aria-labelledby="rec-h">
+      <h2 id="rec-h" className="font-display text-2xl md:text-3xl">
+        {t("recommendationsTitle")}
+      </h2>
+      <p className="mb-5 mt-1.5 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
+        {t("recommendationsSub")}
+      </p>
+      {recs.length === 0 ? (
+        <p className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-6 text-sm text-[color:var(--color-ink-soft)]">
+          {t("recommendationsEmpty")}
+        </p>
+      ) : (
+        <ol className="grid gap-2">
+          {recs.map((rec) => (
+            <StepRow
+              key={rec.skill.slug}
+              rec={rec}
+              onList={activeLearningSkills.has(rec.skill.slug)}
+              highlight={missingSet.has(rec.skill.slug)}
+            />
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+
+  const learningPanel = (
+    <div className="compass-stack">
+      {/* Phase 20.2: "Unlocks next" nudge (flag-gated), above the loop. */}
       <UnlockedNextCard items={unlockedNext} />
 
       <MyLearningSection
@@ -582,68 +487,15 @@ export default async function CareerCompassPage({
         projectedRank={oneSkillRank}
       />
 
-      {/* Phase 15.3.2/.3  Get work-ready (compact), beside the learning
-          loop. Student lane gets the first-day + still-learning guides;
-          everyone gets a one-tap CV. */}
-      <div className="mt-8">
-        <GetWorkReadyCard
-          variant="compact"
-          context={{
-            hasPendingInvites: false,
-            isStudent: !!me.academic,
-            skillCount: me.topSkills.length,
-          }}
-        />
-      </div>
-
-      {/* ───────────── Recommendations ───────────── */}
-      <section aria-labelledby="rec-h" className="mt-12">
-        <header className="mb-5 flex items-baseline justify-between border-b-2 border-[color:var(--color-ink)] pb-2">
-          <h2 id="rec-h" className="font-display text-2xl">
-            {t("recommendationsTitle")}
-          </h2>
-          <span className="hidden text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)] md:inline">
-            Ranked by gap size
-          </span>
-        </header>
-        <p className="mb-6 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
-          {t("recommendationsSub")}
-        </p>
-        {compass.recommendations.length === 0 && (
-          <p className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-6 text-sm text-[color:var(--color-ink-soft)]">
-            {t("recommendationsEmpty")}
-          </p>
-        )}
-        <ol className="grid gap-4">
-          {compass.recommendations.map((rec, i) => (
-            <RecommendationItem
-              key={rec.skill.slug}
-              rec={rec}
-              ordinal={i + 1}
-              nfmt={nfmt}
-              t={t}
-              highlight={missingSet.has(rec.skill.slug)}
-              alreadyOnLearningList={activeLearningSkills.has(rec.skill.slug)}
-              costAccessAbandoned={costAccessAbandonedSkills.has(
-                rec.skill.slug,
-              )}
-            />
-          ))}
-        </ol>
-      </section>
-
-      {/* ───────────── Learning paths (flag-gated, dark by default) ───────────── */}
+      {/* Learning paths (flag-gated, dark by default). */}
       {learningPathsOn && compass.learningPaths.length > 0 && (
-        <section aria-labelledby="paths-h" className="mt-16">
-          <header className="mb-5 flex items-baseline justify-between border-b-2 border-[color:var(--color-ink)] pb-2">
+        <section aria-labelledby="paths-h" className="mt-10">
+          <header className="mb-4 border-b-2 border-[color:var(--color-ink)] pb-2">
             <h2 id="paths-h" className="font-display text-2xl">
               {t("pathsTitle")}
             </h2>
-            <span className="hidden text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)] md:inline">
-              Free first
-            </span>
           </header>
-          <p className="mb-6 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
+          <p className="mb-5 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
             {t("pathsSub")}
           </p>
           <ul className="grid gap-4 md:grid-cols-2">
@@ -659,43 +511,85 @@ export default async function CareerCompassPage({
         </section>
       )}
 
-      {/* ───────────── Adjacent professions ───────────── */}
-      <section aria-labelledby="adj-h" className="mt-16">
-        <header className="mb-5 flex items-baseline justify-between border-b-2 border-[color:var(--color-ink)] pb-2">
+      {/* Phase 15.3: Get work-ready (compact), beside the learning loop. */}
+      <div className="mt-8">
+        <GetWorkReadyCard
+          variant="compact"
+          context={{
+            hasPendingInvites: false,
+            isStudent: !!me.academic,
+            skillCount: me.topSkills.length,
+          }}
+        />
+      </div>
+    </div>
+  );
+
+  const opportunitiesPanel = (
+    <div className="compass-stack">
+      {/* Student lane (only when an academic record exists). */}
+      {student && me.academic && (
+        <StudentLane
+          academic={me.academic}
+          snapshot={student}
+          locale={locale}
+          nfmt={nfmt}
+          t={tStudent}
+        />
+      )}
+      {me.academic && curriculum && (
+        <Fold title={tStudent("foldCurriculum")}>
+          <ProgrammeVsMarketCard
+            data={curriculum}
+            locale={locale}
+            moduleSkills={studentSkills ?? undefined}
+          />
+        </Fold>
+      )}
+      {me.academic && progression && (
+        <Fold title={tStudent("foldJourney")}>
+          <StudentProgressionTimeline
+            timeline={progression}
+            locale={locale}
+            allowEdit={true}
+          />
+        </Fold>
+      )}
+
+      {/* Phase 11.4.5: recommended employers. Silent below the k floor. */}
+      <RecommendedEmployersSection
+        profession={me.profession}
+        province={me.province}
+      />
+
+      {/* Adjacent professions: absent, not an empty box, until there are some. */}
+      {compass.adjacentProfessions.length > 0 && (
+        <section aria-labelledby="adj-h" className="mt-10">
           <h2 id="adj-h" className="font-display text-2xl">
             {t("adjacentTitle")}
           </h2>
-          <span className="hidden text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)] md:inline">
-            One or two skills away
-          </span>
-        </header>
-        <p className="mb-6 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
-          {t("adjacentSub")}
-        </p>
-        {compass.adjacentProfessions.length === 0 && (
-          <p className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-6 text-sm text-[color:var(--color-ink-soft)]">
-            {t("adjacentEmpty")}
+          <p className="mb-5 mt-1.5 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
+            {t("adjacentSub")}
           </p>
-        )}
-        <ul className="grid gap-4 md:grid-cols-3">
-          {compass.adjacentProfessions.map((adj, i) => (
-            <AdjacentProfessionCard
-              key={i}
-              adj={adj}
-              t={t}
-              currentProfession={me.profession}
-            />
-          ))}
-        </ul>
-      </section>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {compass.adjacentProfessions.map((adj, i) => (
+              <AdjacentProfessionCard
+                key={i}
+                adj={adj}
+                t={t}
+                currentProfession={me.profession}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
 
-      {/* Phase 11.5.5  city-demand + downstream sections lazy-load
-          when the seeker scrolls within 600px. Above-fold rendering
-          stays untouched. */}
-      <LazySection placeholderClassName="min-h-[400px]" rootMargin="600px">
-        {/* ───────────── City demand ───────────── */}
-        <section aria-labelledby="city-h" className="mt-16">
-          <header className="mb-5 flex items-baseline justify-between border-b-2 border-[color:var(--color-ink)] pb-2">
+      {/* Province demand. Only verified-employer searches count, so the
+          section is simply absent until there are some: an empty table
+          under "what employers are searching for" told seekers nothing. */}
+      {compass.cityDemand.length > 0 && (
+        <section aria-labelledby="city-h" className="mt-10">
+          <header className="mb-4 flex items-baseline justify-between border-b-2 border-[color:var(--color-ink)] pb-2">
             <h2 id="city-h" className="font-display text-2xl">
               {t("cityDemandTitle")}
             </h2>
@@ -706,139 +600,37 @@ export default async function CareerCompassPage({
           <p className="mb-4 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
             {t("cityDemandSub")}
           </p>
-          {compass.cityDemand.length === 0 && (
-            <p className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-6 text-sm text-[color:var(--color-ink-soft)]">
-              {t("cityDemandEmpty")}
-            </p>
-          )}
-          {/* Desktop table */}
-          <div className="hidden overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] md:block">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b-2 border-[color:var(--color-ink)] text-left text-[0.7rem] uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)]">
-                  <th className="px-5 py-3 font-normal">
-                    {t("cityDemandColSkill")}
-                  </th>
-                  <th className="px-5 py-3 font-normal tabular text-right">
-                    {t("cityDemandColSearches")}
-                  </th>
-                  <th className="px-5 py-3 font-normal tabular text-right">
-                    {t("cityDemandColMatches")}
-                  </th>
-                  <th className="px-5 py-3 font-normal">
-                    {t("cityDemandColGap")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {compass.cityDemand.map((row, i) => {
-                  const ratio = row.gap / Math.max(row.searches, 1);
-                  const href = cityDemandSearchHref(row.skill, me.province);
-                  return (
-                    <tr
-                      key={i}
-                      className="border-t border-[color:var(--color-hairline)] transition-colors hover:bg-[color:var(--color-surface-sunk)]"
-                    >
-                      <td className="px-5 py-3">
-                        <Link
-                          href={href as never}
-                          className="text-[color:var(--color-ink)] hover:underline"
-                        >
-                          {row.skill}
-                        </Link>
-                      </td>
-                      <td className="px-5 py-3 tabular text-right">
-                        {nfmt.format(row.searches)}
-                      </td>
-                      <td className="px-5 py-3 tabular text-right text-[color:var(--color-ink-soft)]">
-                        {nfmt.format(row.matches)}
-                      </td>
-                      <td className="px-5 py-3">
-                        <div className="flex items-center justify-end gap-3">
-                          {/* Phase 11.5.6 + .11  hide the bar at very
-                            small viewports (≤ 480px) where it adds
-                            visual noise; add a visually-hidden span
-                            describing the gap ratio for screen
-                            readers (the bar itself is aria-hidden). */}
-                          <div
-                            className="hidden h-1.5 w-40 overflow-hidden rounded-full bg-[color:var(--color-surface-sunk)] sm:block"
-                            aria-hidden="true"
-                          >
-                            <div
-                              className="h-full bg-[color:var(--color-accent)]"
-                              style={{
-                                width: `${Math.min(100, Math.round(ratio * 100))}%`,
-                              }}
-                            />
-                          </div>
-                          <span className="sr-only">
-                            {Math.round(ratio * 100)}% gap
-                          </span>
-                          <span className="font-display tabular text-base text-[color:var(--color-ink)]">
-                            {nfmt.format(row.gap)}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile cards */}
-          <ul className="space-y-3 md:hidden">
+          <ul className="grid gap-2 md:grid-cols-2">
             {compass.cityDemand.map((row, i) => {
               const ratio = row.gap / Math.max(row.searches, 1);
-              const href = cityDemandSearchHref(row.skill, me.province);
               return (
                 <li
                   key={i}
-                  className="rounded-xl border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-4"
+                  className="rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-4"
                 >
                   <Link
-                    href={href as never}
+                    href={cityDemandSearchHref(row.skill, me.province) as never}
                     className="block text-[color:var(--color-ink)]"
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="text-sm font-medium">{row.skill}</span>
-                      <span className="font-display tabular text-2xl text-[color:var(--color-ink)]">
-                        {nfmt.format(row.gap)}
+                      <span className="text-xs tabular text-[color:var(--color-ink-soft)]">
+                        {t("cityDemandRow", {
+                          searches: nfmt.format(row.searches),
+                          matches: nfmt.format(row.matches),
+                        })}
                       </span>
                     </div>
-                    <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
-                      <div>
-                        <dt className="text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]">
-                          {t("cityDemandColSearches")}
-                        </dt>
-                        <dd className="tabular text-sm">
-                          {nfmt.format(row.searches)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]">
-                          {t("cityDemandColMatches")}
-                        </dt>
-                        <dd className="tabular text-sm text-[color:var(--color-ink-soft)]">
-                          {nfmt.format(row.matches)}
-                        </dd>
-                      </div>
-                    </dl>
-                    <div className="mt-3 flex items-center gap-2">
+                    <div
+                      className="mt-2 h-1.5 overflow-hidden rounded-full bg-[color:var(--color-surface-sunk)]"
+                      aria-hidden="true"
+                    >
                       <div
-                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-sunk)]"
-                        aria-hidden="true"
-                      >
-                        <div
-                          className="h-full bg-[color:var(--color-accent)]"
-                          style={{
-                            width: `${Math.min(100, Math.round(ratio * 100))}%`,
-                          }}
-                        />
-                      </div>
-                      <span className="text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]">
-                        {t("cityDemandColGap")}
-                      </span>
+                        className="h-full rounded-full bg-[color:var(--color-accent)]"
+                        style={{
+                          width: `${Math.min(100, Math.round(ratio * 100))}%`,
+                        }}
+                      />
                     </div>
                   </Link>
                 </li>
@@ -846,24 +638,188 @@ export default async function CareerCompassPage({
             })}
           </ul>
         </section>
+      )}
 
-        {/* ───────────── Honesty note ───────────── */}
-        <aside
-          aria-label={t("honestNote")}
-          className="mt-12 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-ink)] bg-[color:var(--color-surface-sunk)] p-6"
-        >
-          <div className="flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--color-ink)]">
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            {t("honestNote")}
+      {/* Phase 21.2: "Your city's hotspots" (gated query; null, hidden). */}
+      {cityDemand && <CityHotspotsCard data={cityDemand} />}
+
+      {!me.academic && (
+        <p className="mt-8">
+          <StudentLaneDiscoveryCallout hasAcademic={false} variant="compact" />
+        </p>
+      )}
+    </div>
+  );
+
+  return (
+    <DashboardMasthead
+      role="seeker"
+      pageEyebrow={t("eyebrow")}
+      pageTitle={t("title")}
+      pageSubtitle={t("subtitle")}
+    >
+      {/* ───────────── Readiness: one glance, always on screen ───────────── */}
+      <section
+        aria-labelledby="anchor-h"
+        className="mb-6 rounded-[var(--radius-md)] border-2 border-[color:var(--color-ink)] bg-[color:var(--color-paper)] p-5 md:p-6"
+      >
+        <div className="flex items-center gap-4 md:gap-6">
+          {ring && (
+            <ReadinessRing
+              covered={ring.covered}
+              total={ring.total}
+              size={88}
+              label={t("ready.ringLabel", {
+                covered: ring.covered,
+                total: ring.total,
+              })}
+            />
+          )}
+          <div className="min-w-0">
+            <div className="text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
+              {t("ready.eyebrow")}
+            </div>
+            <h2
+              id="anchor-h"
+              className="mt-1 font-display text-xl leading-snug md:text-3xl"
+            >
+              {headline}
+            </h2>
+            <p className="mt-1 text-sm text-[color:var(--color-ink-soft)]">
+              {headlineSub}
+            </p>
           </div>
-          <p className="mt-2 max-w-3xl text-sm text-[color:var(--color-ink-soft)]">
+        </div>
+        <div className="mt-4 border-t border-dashed border-[color:var(--color-hairline)] pt-3">
+          <WeekGoal week={week} />
+        </div>
+      </section>
+
+      <CompassTabs
+        label={t("tabs.label")}
+        initial={initialTab}
+        tabs={[
+          { id: "next", label: t("tabs.next"), panel: nextPanel },
+          {
+            id: "route",
+            label: routeMap ? t("tabs.route") : t("tabs.skills"),
+            panel: routePanel,
+          },
+          {
+            id: "learning",
+            label: t("tabs.learning"),
+            count: activeLearningSkills.size,
+            panel: learningPanel,
+          },
+          {
+            id: "opportunities",
+            label: t("tabs.opportunities"),
+            panel: opportunitiesPanel,
+          },
+        ]}
+      />
+
+      {/* How it works, the honesty note and the help links: one tap away
+          instead of three always-open blocks above the content. */}
+      <details className="group mt-12 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-ink)] bg-[color:var(--color-surface)]">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-[0.72rem] uppercase tracking-[0.22em] text-[color:var(--color-ink)] [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2">
+            <Sparkles className="size-3.5" aria-hidden="true" />
+            {t("how.title")}
+          </span>
+          <span
+            aria-hidden="true"
+            className="text-lg leading-none transition-transform duration-200 group-open:rotate-45"
+          >
+            +
+          </span>
+        </summary>
+        <div className="compass-reveal px-5 pb-5">
+          <ol className="grid gap-3 text-sm text-[color:var(--color-ink)] md:grid-cols-3">
+            {(
+              [
+                "step1",
+                "step2",
+                learningPathsOn ? "step3" : "step3NoPaths",
+              ] as const
+            ).map((step, i) => (
+              <li key={step} className="flex items-start gap-2.5">
+                <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-ink)] font-display text-xs text-[color:var(--color-paper)]">
+                  {i + 1}
+                </span>
+                <span>{t(`how.${step}`)}</span>
+              </li>
+            ))}
+          </ol>
+          {compass.demandBasis === "national" && (
+            <p className="mt-4 border-l-2 border-[color:var(--color-accent)] pl-3 text-sm text-[color:var(--color-ink)]">
+              {t("nationalBasis")}
+            </p>
+          )}
+          <p className="mt-4 max-w-3xl text-sm text-[color:var(--color-ink-soft)]">
+            <span className="font-medium text-[color:var(--color-ink)]">
+              {t("honestNote")}:{" "}
+            </span>
             {t("honestBody")}
           </p>
-        </aside>
-
-        {/* Phase 21.2  "Your city's hotspots" (gated query; null → hidden). */}
-        {cityDemand && <CityHotspotsCard data={cityDemand} />}
-      </LazySection>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <HelpLink
+              role="seeker"
+              slug="career-compass-recommendations"
+              label="How recommendations work"
+            />
+            {learningPathsOn && (
+              <HelpLink
+                role="seeker"
+                slug="learning-paths-and-proficiency"
+                label="Learning paths"
+              />
+            )}
+            <HelpLink
+              role="seeker"
+              slug="finding-the-right-course"
+              label="Finding the right course"
+            />
+            <HelpLink
+              role="seeker"
+              slug="cost-and-free-alternatives"
+              label="Free alternatives"
+            />
+            <HelpLink
+              role="seeker"
+              slug="upgrading-to-verified"
+              label="Upgrading to verified"
+            />
+            <HelpLink
+              role="seeker"
+              slug="adjacent-roles-and-skill-gaps"
+              label="Adjacent roles"
+            />
+            <HelpLink
+              role="seeker"
+              slug="switching-profession"
+              label="Switching profession"
+            />
+            <HelpLink
+              role="seeker"
+              slug="discovering-employers"
+              label="Recommended employers"
+            />
+            <HelpLink
+              role="seeker"
+              slug="following-employers"
+              label="Following employers"
+            />
+            {me.academic && (
+              <HelpLink
+                role="seeker"
+                slug="student-progression-tracker"
+                label="Progression timeline"
+              />
+            )}
+          </div>
+        </div>
+      </details>
     </DashboardMasthead>
   );
 }
@@ -903,6 +859,27 @@ async function RecommendedEmployersSection({
 }
 
 /**
+ * A long section that opens on tap. Native <details>, so it works before
+ * any script has loaded and costs no client JavaScript.
+ */
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group mt-6 border-t-2 border-[color:var(--color-ink)]">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-display text-xl [&::-webkit-details-marker]:hidden">
+        <h3>{title}</h3>
+        <span
+          aria-hidden="true"
+          className="text-xl leading-none text-[color:var(--color-ink-soft)] transition-transform duration-200 group-open:rotate-45"
+        >
+          +
+        </span>
+      </summary>
+      <div className="compass-reveal compass-stack pb-2">{children}</div>
+    </details>
+  );
+}
+
+/**
  * Phase 11.2.6  city-demand row -> /search drill-down.
  *
  * The city-demand table holds free-text skill labels (e.g. "Data
@@ -917,184 +894,6 @@ function cityDemandSearchHref(skillLabel: string, province: string): string {
   return `/search?q=${encodeURIComponent(skillLabel)}&province=${encodeURIComponent(
     slug(province),
   )}`;
-}
-
-function RecommendationItem({
-  rec,
-  ordinal,
-  nfmt,
-  t,
-  highlight,
-  alreadyOnLearningList,
-  costAccessAbandoned,
-}: {
-  rec: SkillRecommendation;
-  ordinal: number;
-  nfmt: Intl.NumberFormat;
-  t: (k: string, v?: Record<string, string | number>) => string;
-  highlight?: boolean;
-  alreadyOnLearningList?: boolean;
-  costAccessAbandoned?: boolean;
-}) {
-  return (
-    <li
-      className={
-        "rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] p-6 " +
-        (highlight
-          ? "border-2 border-[color:var(--color-accent)] ring-1 ring-[color:var(--color-accent)]"
-          : "border-[color:var(--color-hairline)]")
-      }
-    >
-      <div className="grid gap-4 md:grid-cols-[2.5rem_1fr_auto] md:items-start">
-        {/* Phase 11.5.10  visually styled "01 / 02 / ..." ordinal.
-            Without an explicit aria-label screen readers announce
-            "zero one", confusing. The aria-label restates it as
-            "Recommendation 1". The styled glyph stays visual via
-            aria-hidden on the inner span. */}
-        <span
-          className="font-display text-[1.75rem] italic leading-none text-[color:var(--color-accent)]"
-          aria-label={`Recommendation ${ordinal}`}
-          role="text"
-        >
-          <span aria-hidden="true">{ordinal.toString().padStart(2, "0")}</span>
-        </span>
-
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-display text-xl text-[color:var(--color-ink)]">
-              {rec.skill.label}
-            </h3>
-            <ReasonChip reason={rec.reason} t={t} />
-            {rec.track && (
-              <span className="rounded-[var(--radius-pill)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] px-2.5 py-0.5 text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)]">
-                {rec.track}
-              </span>
-            )}
-            {highlight && (
-              <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
-                <Target className="size-3" aria-hidden="true" />
-                Vacancy gap
-              </span>
-            )}
-            {costAccessAbandoned && (
-              <span
-                className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-dashed border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--color-brand-strong)]"
-                title="You previously gave up on this skill for cost or access reasons, free alternative shown."
-              >
-                Free alt
-              </span>
-            )}
-          </div>
-          <p className="mt-2 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
-            {rec.detail}
-          </p>
-          {rec.proveIt && (
-            <p className="mt-2 max-w-2xl text-sm text-[color:var(--color-ink)]">
-              <span className="text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)]">
-                {t("proveIt")}{" "}
-              </span>
-              {rec.proveIt}
-            </p>
-          )}
-
-          {/* Phase 20.1  unmet-prerequisite pill (flag-gated upstream). */}
-          {rec.unmetPrereqs && rec.unmetPrereqs.length > 0 && (
-            <p className="mt-2">
-              <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.16em] text-[color:var(--color-ink-soft)]">
-                Requires {rec.unmetPrereqs.join(" · ")}
-              </span>
-            </p>
-          )}
-
-          {rec.demandSignal && (
-            <p className="mt-3 text-xs text-[color:var(--color-ink-soft)]">
-              <span className="font-medium text-[color:var(--color-ink)]">
-                {nfmt.format(rec.demandSignal.searches)}
-              </span>{" "}
-              {t("demandSignal", {
-                searches: nfmt.format(rec.demandSignal.searches),
-                matches: nfmt.format(rec.demandSignal.matches),
-              }).replace(/^[\d, ]+/, "")}
-            </p>
-          )}
-
-          {/* Phase 9.12  Accept-to-learning button. Renders as a quiet
-              "On your list" pill when the seeker has an active row. */}
-          <div className="mt-4">
-            <AcceptRecommendationButton
-              skillSlug={rec.skill.slug}
-              skillLabel={rec.skill.label}
-              alreadyOnList={!!alreadyOnLearningList}
-            />
-          </div>
-        </div>
-
-        {rec.rankIfLearned && (
-          <div className="rounded-[var(--radius-sm)] border border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] p-4 text-center md:min-w-[180px]">
-            <div className="text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--color-brand-strong)]">
-              {rec.rankIfLearned.projected === rec.rankIfLearned.current
-                ? t("rankHolds")
-                : "Projected rank"}
-            </div>
-            <div className="mt-1 flex items-baseline justify-center gap-2">
-              {rec.rankIfLearned.projected !== rec.rankIfLearned.current && (
-                <>
-                  <span className="font-display tabular text-base text-[color:var(--color-ink-soft)] line-through">
-                    #{rec.rankIfLearned.current}
-                  </span>
-                  <ArrowUpRight
-                    className="size-4 text-[color:var(--color-brand)]"
-                    aria-hidden="true"
-                  />
-                </>
-              )}
-              <span className="font-display tabular text-3xl text-[color:var(--color-brand-strong)]">
-                #{rec.rankIfLearned.projected}
-              </span>
-            </div>
-            <div className="mt-1 text-[0.62rem] text-[color:var(--color-ink-soft)]">
-              in {rec.rankIfLearned.poolLabel}
-            </div>
-          </div>
-        )}
-      </div>
-    </li>
-  );
-}
-
-function ReasonChip({
-  reason,
-  t,
-}: {
-  reason: GrowthReason;
-  t: (k: string) => string;
-}) {
-  const palette: Record<GrowthReason, string> = {
-    demand_high:
-      "border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] text-[color:var(--color-accent)]",
-    common_among_top_ranked:
-      "border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] text-[color:var(--color-brand-strong)]",
-    missing_for_role:
-      "border-[color:var(--color-ink)] bg-[color:var(--color-ink)] text-[color:var(--color-paper)]",
-    adjacent_role:
-      "border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] text-[color:var(--color-ink-soft)]",
-    role_core:
-      "border-[color:var(--color-danger)] bg-[color:var(--color-surface)] text-[color:var(--color-danger)]",
-    role_expected:
-      "border-[color:var(--color-ink)] bg-[color:var(--color-surface)] text-[color:var(--color-ink)]",
-    role_next_level:
-      "border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] text-[color:var(--color-brand-strong)]",
-  };
-  return (
-    <span
-      className={
-        "rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-[0.62rem] uppercase tracking-[0.18em] " +
-        palette[reason]
-      }
-    >
-      {t(`reason.${reason}`)}
-    </span>
-  );
 }
 
 function LearningPathCard({
@@ -1339,7 +1138,7 @@ function StudentLane({
       className="mt-10 overflow-hidden rounded-[var(--radius-md)] border-2 border-[color:var(--color-ink)]"
     >
       {/* Lane header */}
-      <header className="bg-[color:var(--color-ink)] p-6 text-[color:var(--color-paper)] md:p-10">
+      <header className="bg-[color:var(--color-ink)] p-5 text-[color:var(--color-paper)] md:p-8">
         <div className="grid gap-6 md:grid-cols-[auto_1fr_auto] md:items-end">
           <span
             aria-hidden="true"
@@ -1353,7 +1152,7 @@ function StudentLane({
             </div>
             <h2
               id="student-h"
-              className="mt-1 font-display text-3xl leading-tight md:text-4xl"
+              className="mt-1 font-display text-2xl leading-tight md:text-3xl"
             >
               {t("headline")}
             </h2>
@@ -1376,7 +1175,7 @@ function StudentLane({
         </div>
       </header>
 
-      <div className="space-y-12 bg-[color:var(--color-paper)] p-6 md:p-10">
+      <div className="space-y-8 bg-[color:var(--color-paper)] p-5 md:p-8">
         {/* Bridge headline */}
         <p className="font-display text-lg italic text-[color:var(--color-ink-soft)]">
           {snapshot.bridgeHeadline}
@@ -1384,7 +1183,7 @@ function StudentLane({
 
         {/* Electives  hidden when the programme has no covered demand cells
             yet (Phase 23.1: real data or nothing). */}
-        {snapshot.electives.length > 0 && (
+        {snapshot.electives.length > 0 && monthsLeft > 0 && (
           <section aria-labelledby="elec-h">
             <header className="mb-4 flex items-baseline justify-between border-b border-[color:var(--color-hairline)] pb-2">
               <h3 id="elec-h" className="font-display text-xl">
@@ -1420,25 +1219,33 @@ function StudentLane({
               {t("programmesSub")}
             </p>
             <ul className="grid gap-4 md:grid-cols-2">
-              {snapshot.programmes.map((p, i) => (
+              {snapshot.programmes.slice(0, 2).map((p, i) => (
                 <ProgrammeCard key={i} programme={p} t={t} />
               ))}
             </ul>
+            {snapshot.programmes.length > 2 && (
+              <details className="group mt-4">
+                <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-[color:var(--color-ink)] underline decoration-[color:var(--color-accent)] decoration-2 underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">
+                  {t("showMoreProgrammes", {
+                    n: snapshot.programmes.length - 2,
+                  })}
+                </summary>
+                <ul className="compass-reveal grid gap-4 md:grid-cols-2">
+                  {snapshot.programmes.slice(2).map((p, i) => (
+                    <ProgrammeCard key={i} programme={p} t={t} />
+                  ))}
+                </ul>
+              </details>
+            )}
           </section>
         )}
 
         {/* Destinations  REAL confirmed placements (k-floor suppressed);
             below the floor the section hides rather than fabricating. */}
         {snapshot.destinations.length > 0 && (
-          <section aria-labelledby="dest-h">
-            <header className="mb-4 flex items-baseline justify-between border-b border-[color:var(--color-hairline)] pb-2">
-              <h3 id="dest-h" className="font-display text-xl">
-                {t("destinationsTitle", { programme: academic.programme })}
-              </h3>
-              <span className="hidden text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)] md:inline">
-                From confirmed placements
-              </span>
-            </header>
+          <Fold
+            title={t("destinationsTitle", { programme: academic.programme })}
+          >
             <p className="mb-4 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
               {t("destinationsSub")}
             </p>
@@ -1447,7 +1254,7 @@ function StudentLane({
                 <DestinationRow key={i} destination={d} nfmt={nfmt} t={t} />
               ))}
             </ul>
-          </section>
+          </Fold>
         )}
 
         {/* Supplementary */}

@@ -17,6 +17,8 @@ const SEED_PASSWORD = "sebenza-dev-2026";
 const SEEKER_EMAIL = "andile-z@example.co.za";
 const FLAG = "feature_flag_skill_prereqs";
 const PREFIX = "se_pr_test_";
+const VACANCY = "vac_se_pr_test";
+const ORG = "org_discovery-bank";
 
 let sql: ReturnType<typeof postgres> | null = null;
 
@@ -29,18 +31,27 @@ test.beforeAll(async () => {
   }
   sql = postgres(url, { max: 1 });
   // Heavy demand for "open water rescue" → it dominates the recommendation set.
+  // Since 2026-12-06 demand must be REAL employer demand and relevant to the
+  // seeker's role: the searches carry a verified employer's org, and an open
+  // role for the seeker's profession asks for the skill.
   for (let i = 0; i < 50; i++) {
     await sql`
-      INSERT INTO search_events (id, terms, result_count, at)
-      VALUES (${PREFIX + i}, 'open water rescue', 3, now() - (${i} || ' minutes')::interval)
+      INSERT INTO search_events (id, terms, result_count, actor_org_id, at)
+      VALUES (${PREFIX + i}, 'open water rescue', 3, ${ORG}, now() - (${i} || ' minutes')::interval)
       ON CONFLICT (id) DO NOTHING
     `;
   }
+  await sql`
+    INSERT INTO vacancies (id, organization_id, created_by_user_id, title, profession_slug, province_slug, status, skill_slugs)
+    VALUES (${VACANCY}, ${ORG}, 'user_naledi-k', 'Prereq test role', 'software-developer', 'gauteng', 'open', ${sql.array(["open-water-rescue"])})
+    ON CONFLICT (id) DO NOTHING
+  `;
 });
 
 test.afterAll(async () => {
   if (!sql) return;
   await sql`DELETE FROM search_events WHERE id LIKE ${PREFIX + "%"}`;
+  await sql`DELETE FROM vacancies WHERE id = ${VACANCY}`;
   await sql`DELETE FROM platform_settings WHERE key = ${FLAG}`;
   await sql.end();
   sql = null;

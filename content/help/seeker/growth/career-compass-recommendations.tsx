@@ -9,7 +9,7 @@ export const meta: HelpArticleMeta = {
   slug: "career-compass-recommendations",
   title: "Career compass: how recommendations work",
   shortDescription:
-    "Skill recommendations ranked by live local demand in your (profession × province) pool. What the headline number means + how to read the top recommendation.",
+    "One next step at a time, chosen from what your role needs. What the readiness ring means, how the next step is picked, and what the weekly goal counts.",
   category: "growth",
   keywords: [
     "career compass",
@@ -17,7 +17,9 @@ export const meta: HelpArticleMeta = {
     "skills",
     "learning",
     "demand",
-    "rank boost",
+    "readiness",
+    "next step",
+    "weekly goal",
     "grow",
   ],
   related: [
@@ -26,76 +28,75 @@ export const meta: HelpArticleMeta = {
     "how-search-ranking-works",
   ],
   surfaceLink: "/dashboard/grow",
-  updatedAt: "2026-05-29",
+  updatedAt: "2026-12-06",
 };
 
 export default function Article() {
   return (
     <HelpProse>
       <p>
-        The Career compass page is the platform&rsquo;s answer to
-        &ldquo;what should I learn next?&rdquo; The recommendations on
-        the page aren&rsquo;t generic skill lists from training data;
-        they come from live search-event demand in your (profession ×
-        province) pool, intersected with the controlled skill
-        taxonomy.
+        The Career compass answers one question: &ldquo;what should I do
+        next to be ready for my role?&rdquo; It opens on a single next
+        step. Everything else sits behind four tabs: Next step, Your
+        route, My learning and Opportunities.
       </p>
 
-      <h2>The headline at the top</h2>
+      <h2>The readiness ring at the top</h2>
       <p>
-        The compass headline reads something like{" "}
-        <em>&ldquo;You&rsquo;re ranked #14 in Software engineering in
-        Western Cape. Add 2 of these skills and you&rsquo;d be
-        #6.&rdquo;</em> The projection is honest: it&rsquo;s computed
-        from the actual ranking weights, not a fuzzy estimate. The
-        compass recommends the skills that would shift your rank the
-        most, given the pool you&rsquo;re in.
+        The ring reads something like{" "}
+        <em>&ldquo;You cover 2 of 3 core skills for Cashier.&rdquo;</em>{" "}
+        Core skills are the ones every employer assumes for the role.
+        When the core is complete the ring moves on to the skills
+        employers expect, and after that to the next-level routes. Your
+        position among other people in your role and province appears
+        under it only once that group has at least ten people; with
+        fewer, a rank says nothing useful.
       </p>
 
-      <h2>How a recommendation is chosen</h2>
+      <h2>How the next step is chosen</h2>
       <ul>
         <li>
-          <strong>Demand signal.</strong> How often employers in your
-          pool included this skill in their vacancy specs over the
-          last 90 days. High-demand + you don&rsquo;t have it = strong
-          recommendation.
+          <strong>What the role needs.</strong> Each role has a
+          blueprint, reviewed by the Sebenza team: core skills, expected
+          skills, and routes to the next level. Core gaps come first.
         </li>
         <li>
-          <strong>Your gap.</strong> Skills you already have at
-          intermediate or above don&rsquo;t appear here; the compass
-          ranks gaps, not strengths.
+          <strong>Your gap.</strong> Skills already on your profile never
+          appear. If the compass suggests something you can already do,
+          tap <em>I already have this</em>: it is saved to your profile
+          at level 3 of 5 and you can change the level in the Profile
+          editor.
         </li>
         <li>
-          <strong>Adjacency.</strong> Skills that are commonly held
-          together with skills you already have rank higher. A Python
-          developer being recommended Django is high adjacency; being
-          recommended Cobol is not.
-        </li>
-        <li>
-          <strong>Availability of learning paths.</strong> Where
-          possible, the compass surfaces skills with at least one free
-          or low-cost learning path on record (see the next article).
+          <strong>Employer demand.</strong> Searches and hires by
+          verified employers, plus the skills on open roles, sharpen the
+          order as they come in. Searches by visitors and job seekers
+          are not counted as employer demand.
         </li>
       </ul>
 
-      <Callout type="info" title="The top recommendation isn't 'most popular'">
+      <Callout type="info" title="How to prove it">
         <p>
-          A skill that&rsquo;s in 90% of vacancies but already in 90% of
-          seeker profiles is a wash &mdash; learning it wouldn&rsquo;t
-          move your rank. The compass favours skills with a real gap
-          between supply (how many seekers have it) and demand (how
-          many employers want it). That&rsquo;s the leverage point.
+          Most steps come with a plain way to show the skill: a line in
+          your work experience, a number, a reference, a photo of your
+          work. A skill an employer can check is worth more than one
+          that is only listed.
         </p>
       </Callout>
 
-      <h2>What if your recommendations look off</h2>
+      <h2>The weekly goal</h2>
       <p>
-        Two common reasons. One: your profession or province on your
-        profile is wrong, so the pool the compass is looking at
-        isn&rsquo;t yours. Fix it on the Profile editor. Two: your
-        skills list is empty or below 5, so the compass can&rsquo;t
-        compute adjacency well. Add the skills you already have first;
-        the recommendations will improve immediately.
+        A step is adding a skill to your learning list, starting it, or
+        finishing it. Two steps make the week. Weeks in a row build a
+        run; a quiet week only ends it once that week is over.
+      </p>
+
+      <h2>What if your steps look off</h2>
+      <p>
+        The usual reason is that the profession on your profile is not
+        the work you actually do, so the compass is reading the wrong
+        role. Fix it in the Profile editor and the route changes at
+        once.
       </p>
 
       <DashboardLink href="/dashboard/grow">Open career compass</DashboardLink>

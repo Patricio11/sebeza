@@ -60,3 +60,44 @@ llm_providers posture; audit kind `catalog.draft` + `catalog.approve`.
 ## Notes
 - Phase 22 (coach safety) is SHIPPED  unrelated gate; coach ON needs founder to verify
   crisis resources (/admin/crisis-resources) + ack on /admin/llm. Not part of this plan.
+
+## 2026-12-06 addendum: one next step, honest demand
+
+Founder call after the skill-growth audit: the page was too tall (fourteen
+sections), told people to "learn" skills they use every day, and called
+anonymous searches "what employers search for".
+
+### TASKS
+- [x] Demand honesty: `search_events.actor_org_id` is written for verified
+      employers on public /search (it was always null there); the compass
+      counts only rows that carry it; the province rail is employer + province
+      + window scoped and hidden when empty.
+- [x] The 185 seeded demand rows (173 `srch_city_*`, 12 `srch_demo-*`) deleted
+      from production (guarded statement, exact count, JSON backup kept by
+      the founder's operator).
+- [x] "I already have this" (`lib/seeker/have-skill.ts`): one tap, self-attested
+      at level 3, never overwrites an existing row, respects the 30-skill cap,
+      validated against the LIVE skills table.
+- [x] Page rebuilt as readiness header + four tabs (`?tab=`), panels rendered by
+      the server and switched on the client with no request.
+- [x] Readiness replaces rank as the headline; rank shows only at pool >= 10.
+- [x] Readiness ring per level, weekly goal (2 steps) + streak from the seeker's
+      own learning items (`lib/seeker/weekly-progress.ts`), level-complete state.
+- [x] `DEFAULT_PROVE_IT` in `lib/blueprints/catalogue.ts`: a plain "how to prove
+      it" for 56 skills covering the roles real seekers hold.
+- [x] Student sections folded; electives hidden when graduation is this month.
+- [x] Catalog keys in en + zu/xh/af drafts (pending human review).
+- [ ] Founder: turn on `feature_flag_role_blueprints` on /admin/settings once
+      this build is live (the ring and the route need it).
+- [ ] Founder: draft and approve learning paths for cashier, admin clerk and
+      retail skills on /admin/learning-paths, then turn on
+      `feature_flag_learning_paths` so "How to learn it" names a real course.
+- [ ] Other readers of `search_events` still count every search: /insights,
+      `db/queries/analytics.ts`, `city-demand.ts`, `curriculum.ts`,
+      `student-lane.ts`, `lib/seeker/demand-pulse.ts`, `lib/analytics/export.ts`.
+
+### VERIFY
+- [x] `tests/integration/compass-have-skill.test.ts` + `lib/seeker/weekly-progress.test.ts`
+- [x] Full vitest suite green (674), typecheck + lint clean
+- [x] Docker harness walkthrough at 360px and 1280px, English and isiZulu
+- [ ] Playwright E2E suite (not re-run in this pass)
