@@ -3,7 +3,11 @@
  *
  * Reuses the Phase 4 ranking SQL (`searchProfilesQuery`) with filters
  * derived from the vacancy. ONE ranking source of truth  there is no
- * parallel matcher. Citizen highlighting comes via the existing
+ * parallel matcher.
+ *
+ * 2026-12-06: required skills RANK the list (coverage first), they no
+ * longer exclude anyone; people just outside the exact set render in a
+ * separate "Close matches" section that bulk selection never touches. Citizen highlighting comes via the existing
  * `citizen_boost` (NOT a new gate; §CRITICAL in PHASE_9_8_PLAN.md).
  *
  * Honest-supply line at the top: "N SA citizens · M candidates match
@@ -96,7 +100,8 @@ export default async function VacancyMatchPage({
   // `getMyVacancy` already resolved above, so a null here means the row
   // vanished mid-request  treat it the same as not-found.
   if (!match) notFound();
-  const { candidates, counts, filters } = match;
+  const { candidates, counts, filters, closeMatches } = match;
+  const allRows = [...candidates, ...closeMatches];
   const canInvite =
     canEditVacancies(role) &&
     (vacancy.status === "open" || vacancy.status === "draft");
@@ -107,7 +112,7 @@ export default async function VacancyMatchPage({
   // handle to keep /search payloads minimal). One round trip; the list
   // is SEARCH_LIMIT-capped at 50 rows.
   const handleToProfileId = new Map<string, string>();
-  if (candidates.length > 0) {
+  if (allRows.length > 0) {
     const db = getDb();
     const rows = await db
       .select({ id: schema.profiles.id, handle: schema.profiles.handle })
@@ -115,7 +120,7 @@ export default async function VacancyMatchPage({
       .where(
         inArray(
           schema.profiles.handle,
-          candidates.map((c) => c.handle),
+          allRows.map((c) => c.handle),
         ),
       );
     for (const r of rows) handleToProfileId.set(r.handle, r.id);
@@ -146,11 +151,127 @@ export default async function VacancyMatchPage({
   // pre-filled. The employer keeps the workflow context here on /match;
   // the link is for cases where they want to broaden / narrow ad-hoc.
   const refineQs = new URLSearchParams();
-  if (filters.query) refineQs.set("query", filters.query);
+  // The matcher filters on the exact profession now, so the hand-off
+  // carries it as the profession filter (not as loose free text).
+  if (filters.profession) refineQs.set("profession", filters.profession);
   if (filters.province) refineQs.set("province", filters.province);
   if (filters.seniority) refineQs.set("seniority", filters.seniority);
   const refineHref =
     `/search${refineQs.toString() ? `?${refineQs.toString()}` : ""}`;
+
+  const skillTotal = vacancy.skillSlugs.length;
+  const vacancyProfessionLower = professionLabel.toLowerCase();
+
+  /** One roster row for the invite island. `tier` marks a close match. */
+  const toItem = (p: (typeof allRows)[number], tier?: "close") => {
+    const profileId = handleToProfileId.get(p.handle);
+    if (!profileId) return null; // shouldn't happen; guard anyway
+    // Phase 13.10 D6  honest disclosure when the seeker
+    // surfaced via a secondary-profession match rather
+    // than her primary. Computed off the rendered roster
+    // row's profession + secondaryProfessions vs the
+    // vacancy's profession label  no extra query.
+    const primaryMatches =
+      p.profession.toLowerCase() === vacancyProfessionLower;
+    const secondaryMatches =
+      !primaryMatches &&
+      (p.secondaryProfessions ?? []).some(
+        (s) => s.toLowerCase() === vacancyProfessionLower,
+      );
+    // Why a close match is here, in plain words, before the employer
+    // decides to tick it.
+    const closeNote =
+      tier !== "close"
+        ? null
+        : p.closeReason === "level"
+          ? p.seniority
+            ? tm("closeLevel", { level: p.seniority })
+            : tm("closeLevelUnstated")
+          : tm("closeSkills", {
+              matched: Math.min(p.matchedSkillCount, skillTotal),
+              total: skillTotal,
+            });
+    return {
+      profileId,
+      ...(tier ? { tier } : {}),
+      handle: p.handle,
+      displayName: p.displayName,
+      alreadyInvited: alreadyInvitedProfileIds.has(profileId),
+      shortlisted: shortlistedProfileIds.has(profileId),
+      meta: {
+        workAvailability: p.workAvailability,
+        yearsExperience: p.yearsExperience ?? null,
+        isCitizen: p.isCitizen,
+        statusConfirmedAt: p.statusConfirmedAt,
+        completeness: p.completeness,
+      },
+      row: (
+        <>
+          <TalentRosterItem
+            profile={p}
+            locale={locale}
+            highlightCitizen
+            verificationVisible={verificationVisible}
+            viewerCity={vacancyCityLabel}
+          />
+          <div className="-mt-2 mb-4 ml-16 flex flex-wrap items-center justify-end gap-3 text-xs">
+            {/* Phase 13.10 D6  italic annotation that
+                this candidate surfaced via a secondary
+                profession, not her primary. Quiet (not a
+                badge); positioned to the LEFT of the
+                "Open dossier" CTA so the employer reads
+                "why is this person here?" before clicking
+                through. */}
+            {closeNote && (
+              <span className="mr-auto italic text-[color:var(--color-ink-soft)]">
+                {closeNote}
+              </span>
+            )}
+            {!closeNote && secondaryMatches && (
+              <span
+                className="mr-auto italic text-[color:var(--color-ink-soft)]"
+                title={`Matched via secondary profession: ${professionLabel}. Her headline is ${p.profession}.`}
+              >
+                {tm("secondary", { profession: professionLabel })}
+              </span>
+            )}
+            {/* 2026-08-24  informational skill coverage:
+                how many of the vacancy's skills this
+                candidate holds (alias-aware, capped at
+                the vacancy's own count). Never changes
+                the ordering; it explains it. */}
+            {vacancy.skillSlugs.length > 0 && (
+              <span
+                className={`inline-flex items-center rounded-[var(--radius-pill)] border px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] ${
+                  Math.min(p.matchedSkillCount, vacancy.skillSlugs.length) === vacancy.skillSlugs.length
+                    ? "border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] text-[color:var(--color-brand-strong)]"
+                    : "border-[color:var(--color-hairline)] text-[color:var(--color-ink-soft)]"
+                }`}
+                title="How many of this vacancy's required skills the candidate lists (name variations counted)."
+              >
+                {tm("skillCoverage", {
+                  matched: Math.min(p.matchedSkillCount, vacancy.skillSlugs.length),
+                  total: vacancy.skillSlugs.length,
+                })}
+              </span>
+            )}
+            <Link
+              href={`/employer/dossier/${p.handle}` as never}
+              className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-ink)] px-3 font-medium text-[color:var(--color-ink)] hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-paper)]"
+            >
+              {tm("openDossier")}
+            </Link>
+          </div>
+        </>
+      ),
+    };
+  };
+  const exactItems = candidates
+    .map((p) => toItem(p))
+    .filter((x): x is NonNullable<typeof x> => x !== null);
+  const closeItems = closeMatches
+    .map((p) => toItem(p, "close"))
+    .filter((x): x is NonNullable<typeof x> => x !== null);
 
   const nfmt = new Intl.NumberFormat(locale);
 
@@ -220,12 +341,28 @@ export default async function VacancyMatchPage({
         )}
       </section>
 
-      {candidates.length === 0 ? (
-        <EmptyState
-          vacancyId={vacancy.id}
-          professionLabel={professionLabel}
-          provinceLabel={provinceLabel}
-        />
+      {allRows.length === 0 ? (
+        <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-8 text-center md:p-12">
+          <Users
+            className="mx-auto size-8 text-[color:var(--color-ink-soft)]"
+            aria-hidden="true"
+          />
+          <h2 className="mt-4 font-display text-xl">{tm("emptyTitle")}</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--color-ink-soft)]">
+            {tm("emptyBody", { profession: professionLabel, location: provinceLabel })}
+          </p>
+          {(vacancy.minYearsExperience != null || vacancy.minNqfLevel != null) && (
+            <p className="mx-auto mt-3 max-w-md text-sm text-[color:var(--color-ink)]">
+              {tm("emptyTip")}
+            </p>
+          )}
+          <Link
+            href={`/employer/vacancies/${vacancy.id}` as never}
+            className="mt-6 inline-flex h-10 items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-ink)] px-4 text-sm font-medium hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-paper)]"
+          >
+            {tm("emptyEdit")}
+          </Link>
+        </div>
       ) : (
         <>
           {!canInvite && (vacancy.status === "closed" || vacancy.status === "filled") && (
@@ -235,7 +372,30 @@ export default async function VacancyMatchPage({
               to new candidates.
             </p>
           )}
+          {skillTotal > 0 && candidates.length > 1 && (
+            <p className="mb-4 text-xs text-[color:var(--color-ink-soft)]">
+              {tm("skillsRank", { total: skillTotal })}
+            </p>
+          )}
           <BulkInviteIsland
+            closeHeader={
+              <header className="mb-3 border-t-2 border-[color:var(--color-ink)] pt-4">
+                <h2 className="font-display text-xl text-[color:var(--color-ink)]">
+                  {tm("closeHeading")}
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
+                  {tm("closeSub")}
+                </p>
+              </header>
+            }
+            noExactNote={
+              <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] px-5 py-6">
+                <h2 className="font-display text-lg">{tm("noExactTitle")}</h2>
+                <p className="mt-1 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
+                  {tm("noExactBody", { profession: professionLabel, location: provinceLabel })}
+                </p>
+              </div>
+            }
             vacancyId={vacancy.id}
             vacancyTitle={vacancy.title}
             canInvite={canInvite}
@@ -258,93 +418,7 @@ export default async function VacancyMatchPage({
               });
               return res.ok ? { ok: true } : { ok: false, message: res.message };
             }}
-            items={candidates
-              .map((p) => {
-                const profileId = handleToProfileId.get(p.handle);
-                if (!profileId) return null; // shouldn't happen; guard anyway
-                // Phase 13.10 D6  honest disclosure when the seeker
-                // surfaced via a secondary-profession match rather
-                // than her primary. Computed off the rendered roster
-                // row's profession + secondaryProfessions vs the
-                // vacancy's profession label  no extra query.
-                const vacancyProfessionLower = professionLabel.toLowerCase();
-                const primaryMatches =
-                  p.profession.toLowerCase() === vacancyProfessionLower;
-                const secondaryMatches =
-                  !primaryMatches &&
-                  (p.secondaryProfessions ?? []).some(
-                    (s) => s.toLowerCase() === vacancyProfessionLower,
-                  );
-                return {
-                  profileId,
-                  handle: p.handle,
-                  displayName: p.displayName,
-                  alreadyInvited: alreadyInvitedProfileIds.has(profileId),
-                  shortlisted: shortlistedProfileIds.has(profileId),
-                  meta: {
-                    workAvailability: p.workAvailability,
-                    yearsExperience: p.yearsExperience ?? null,
-                    isCitizen: p.isCitizen,
-                    statusConfirmedAt: p.statusConfirmedAt,
-                    completeness: p.completeness,
-                  },
-                  row: (
-                    <>
-                      <TalentRosterItem
-                        profile={p}
-                        locale={locale}
-                        highlightCitizen
-                        verificationVisible={verificationVisible}
-                        viewerCity={vacancyCityLabel}
-                      />
-                      <div className="-mt-2 mb-4 ml-16 flex flex-wrap items-center justify-end gap-3 text-xs">
-                        {/* Phase 13.10 D6  italic annotation that
-                            this candidate surfaced via a secondary
-                            profession, not her primary. Quiet (not a
-                            badge); positioned to the LEFT of the
-                            "Open dossier" CTA so the employer reads
-                            "why is this person here?" before clicking
-                            through. */}
-                        {secondaryMatches && (
-                          <span
-                            className="mr-auto italic text-[color:var(--color-ink-soft)]"
-                            title={`Matched via secondary profession: ${professionLabel}. Her headline is ${p.profession}.`}
-                          >
-                            {tm("secondary", { profession: professionLabel })}
-                          </span>
-                        )}
-                        {/* 2026-08-24  informational skill coverage:
-                            how many of the vacancy's skills this
-                            candidate holds (alias-aware, capped at
-                            the vacancy's own count). Never changes
-                            the ordering; it explains it. */}
-                        {vacancy.skillSlugs.length > 0 && (
-                          <span
-                            className={`inline-flex items-center rounded-[var(--radius-pill)] border px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] ${
-                              Math.min(p.matchedSkillCount, vacancy.skillSlugs.length) === vacancy.skillSlugs.length
-                                ? "border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] text-[color:var(--color-brand-strong)]"
-                                : "border-[color:var(--color-hairline)] text-[color:var(--color-ink-soft)]"
-                            }`}
-                            title="How many of this vacancy's required skills the candidate lists (name variations counted)."
-                          >
-                            {tm("skillCoverage", {
-                              matched: Math.min(p.matchedSkillCount, vacancy.skillSlugs.length),
-                              total: vacancy.skillSlugs.length,
-                            })}
-                          </span>
-                        )}
-                        <Link
-                          href={`/employer/dossier/${p.handle}` as never}
-                          className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-ink)] px-3 font-medium text-[color:var(--color-ink)] hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-paper)]"
-                        >
-                          {tm("openDossier")}
-                        </Link>
-                      </div>
-                    </>
-                  ),
-                };
-              })
-              .filter((x): x is NonNullable<typeof x> => x !== null)}
+            items={[...exactItems, ...closeItems]}
           />
 
           {candidates.length >= 50 && (
@@ -362,37 +436,5 @@ export default async function VacancyMatchPage({
           page later wires per-action audit-log calls. */}
       <span className="sr-only">Vacancy match · {session.id}</span>
     </DashboardMasthead>
-  );
-}
-
-function EmptyState({
-  vacancyId,
-  professionLabel,
-  provinceLabel,
-}: {
-  vacancyId: string;
-  professionLabel: string;
-  provinceLabel: string;
-}) {
-  return (
-    <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-8 text-center md:p-12">
-      <Users
-        className="mx-auto size-8 text-[color:var(--color-ink-soft)]"
-        aria-hidden="true"
-      />
-      <h2 className="mt-4 font-display text-xl">No candidates yet</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--color-ink-soft)]">
-        Nothing matches <strong>{professionLabel}</strong> in{" "}
-        <strong>{provinceLabel}</strong> with the current filters. This is
-        the honest read of the live talent pool. As more seekers join +
-        confirm their availability, matches will surface here.
-      </p>
-      <Link
-        href={`/employer/vacancies/${vacancyId}` as never}
-        className="mt-6 inline-flex h-10 items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-ink)] px-4 text-sm font-medium hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-paper)]"
-      >
-        Back to vacancy
-      </Link>
-    </div>
   );
 }

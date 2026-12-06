@@ -428,6 +428,7 @@
         "identity": "Isisekelo sobuwena",
         "professional": "Isifinyezo somsebenzi",
         "skillsTitle": "Amakhono",
+        "skillsHint": "Engeza amakhono okwazi ukuwenza ngempela. Abaqashi bafaniswa nawe ngawo, ngakho amakhono anembile asho izimemo ezingcono.",
         "locationTitle": "Indawo",
         "academicTitle": "Izifundo"
       },
@@ -739,7 +740,25 @@
       "statusError": "Ayikwazanga ukugcina. Zama futhi.",
       "autosaveHint": "Izinguquko zizigcina ngokwazo isikhashana emva kokuzenza.",
       "saveButton": "Gcina amakhono",
-      "overCap": "Amakhono amaningi kakhulu: {n} kwangu-{max}. Susa ambalwa bese kuyagcina."
+      "overCap": "Amakhono amaningi kakhulu: {n} kwangu-{max}. Susa ambalwa bese kuyagcina.",
+      "empty": "Awekho amakhono okwamanje. Thepha isiphakamiso noma useshe ngezansi ukuze ungeze elokuqala.",
+      "suggestedFor": "Okuvame ukucelwa: {profession}",
+      "suggested": "Okuvame ukucelwa",
+      "addLabel": "Engeza amakhono ({n} kwangu-{max})",
+      "addPlaceholder": "Sesha noma uthayiphe ikhono",
+      "addHelp": "Engeza elilodwa ngesikhathi noma amaningana kanyekanye: thayipha ukhefana ngemva kwelilodwa nelilodwa. Awulitholi elakho? Lithayiphe ulingeze noma kunjalo. Ithimba lethu libuyekeza amakhono amasha bese likwazisa uma selivunyiwe.",
+      "otherLabel": "Ikhono alikho ohlwini?",
+      "otherHint": "Awulitholi ikhono lakho? Qhubeka ulithayiphe bese uyalingeza. Ithimba lethu libuyekeza amakhono amasha.",
+      "remove": "Susa {skill}",
+      "levelFor": "Izinga lakho ku-{skill}",
+      "level1": "Ngisafunda",
+      "level2": "Okuyisisekelo",
+      "level3": "Kuhle",
+      "level4": "Ngiqinile",
+      "level5": "Uchwepheshe",
+      "years": "Iminyaka",
+      "yearsPlaceholder": "0",
+      "yearsFor": "Iminyaka ye-{skill}"
     }
   },
   "employerDash": {
@@ -1370,7 +1389,19 @@
       },
       "openDossier": "Vula idosiye",
       "secondary": "kufaniswe ngomsebenzi wesibili: {profession}",
-      "skillCoverage": "Amakhono {matched}/{total}"
+      "skillCoverage": "Amakhono {matched}/{total}",
+      "skillsRank": "Kuhlelwe ngokuthi umuntu ngamunye unamakhono amangaki kwangu-{total} adingekayo. Amakhono ahlela uhlu; awasusi muntu kulo.",
+      "closeHeading": "Abasondele ekufaneleni",
+      "closeSub": "Laba bantu bayahlangabezana nezidingo zakho zendawo nokutholakala, kodwa bangaphandle kancane kokufanelana okuqondile. Ukukhetha bonke akubafaki: zikhethele labo obafunayo.",
+      "closeLevel": "Umsebenzi ofanayo, izinga: {level}",
+      "closeLevelUnstated": "Umsebenzi ofanayo, izinga alishiwongo",
+      "closeSkills": "Omunye umsebenzi, unamakhono angu-{matched} kwangu-{total}",
+      "noExactTitle": "Abekho abafanelana ngqo okwamanje",
+      "noExactBody": "Akekho e-{location} obhalise {profession} ezingeni elifunwa yilesi sikhala okwamanje. Abasondele ekufaneleni ngezansi bafanele ukubhekwa.",
+      "emptyTitle": "Abekho abantu okwamanje",
+      "emptyBody": "Akekho e-{location} obhalise {profession} ngalezi zidingo okwamanje, futhi akekho osondele kuzo. Lesi yisithombe esiqotho samathalenta akhona. Njengoba abantu abaningi bejoyina futhi beqinisekisa ukutholakala kwabo, abafanelekayo bazovela lapha.",
+      "emptyTip": "Icebiso: isidingo seminyaka yesipiliyoni noma se-NQF sisusa wonke umuntu ongakushongo. Sixegise esikhaleni uma singabalulekile kakhulu.",
+      "emptyEdit": "Hlela izidingo zesikhala"
     },
     "status": {
       "draft": "Uhlaka",

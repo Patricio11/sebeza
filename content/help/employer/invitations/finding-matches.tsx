@@ -30,7 +30,7 @@ export const meta: HelpArticleMeta = {
     "searching",
   ],
   surfaceLink: "/employer/vacancies",
-  updatedAt: "2026-05-29",
+  updatedAt: "2026-12-06",
 };
 
 export default function Article() {
@@ -59,6 +59,42 @@ export default function Article() {
         above non-citizens in the ranking. Within each group the
         composed score (relevance &times; freshness &times; completeness)
         is the secondary sort. Nationality is shown, never a gate.
+      </p>
+
+      <h2>How required skills are used</h2>
+      <p>
+        The skills you list on a vacancy <strong>rank</strong> the
+        candidates. They never remove anyone. Everyone with the
+        vacancy&rsquo;s profession, in its location, who meets your
+        match requirements is on the list; the people who hold more
+        of your required skills sit higher. Each row shows the count
+        as <em>Skills 3/5</em>. Adding another skill to the vacancy
+        can change the order, but it can never make the list shorter.
+      </p>
+
+      <h2>Close matches</h2>
+      <p>
+        Under the exact list you may see a <strong>Close matches</strong>{" "}
+        section. These people meet your location, availability,
+        experience and NQF requirements but sit just outside the exact
+        match, for one of two reasons shown on the row:
+      </p>
+      <ul>
+        <li>
+          <strong>Same profession, another level.</strong> For example
+          a junior when the vacancy asks for a senior, or someone who
+          has not stated a level.
+        </li>
+        <li>
+          <strong>Another profession, shared skills.</strong> They hold
+          at least a third of the skills the vacancy asks for.
+        </li>
+      </ul>
+      <p>
+        Close matches are not counted in the honest-supply line, and{" "}
+        <strong>Select all</strong> and <strong>Select top N</strong>{" "}
+        never include them. If you want to invite one, tick that row
+        yourself.
       </p>
 
       <h2>Chip filters (client-side)</h2>

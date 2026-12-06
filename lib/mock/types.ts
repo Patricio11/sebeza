@@ -381,8 +381,10 @@ export interface SearchFilters {
   /**
    * 2026-08-24 (docs/SKILLS_CATEGORIES_MATCHING_PLAN.md)  vacancy-match
    * only: the vacancy's canonical skill slugs, ALIAS-EXPANDED. Drives
-   * the informational matched_skill_count on each row. Never a hard
-   * filter and never changes ordering.
+   * the matched_skill_count on each row. Never a hard filter. On
+   * public /search it does not change ordering; the vacancy matcher
+   * opts into coverage ordering through SearchOptions.rankBySkills
+   * (db/queries/profiles.ts, founder call 2026-12-06).
    */
   skillSlugs?: string[];
   /**

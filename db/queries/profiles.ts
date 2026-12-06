@@ -76,93 +76,19 @@ function parsePgEnumArray(raw: unknown): string[] {
   return inner.split(",").map((s) => s.trim().replace(/^"|"$/g, ""));
 }
 
-export interface SearchResultRow extends PublicProfile {
-  /** Score is exposed for debug / display but not part of the canonical type. */
-  score: number;
-  /** 2026-08-24  informational: how many of the caller's skillSlugs
-   *  (vacancy match) this profile holds. 0 when no set was passed. */
-  matchedSkillCount: number;
-}
-
 /**
- * Search profiles with the ranking SQL. Always writes a `search_events` row
- * (the skills-gap signal Phase 6 analytics builds on).
- *
- * Ranking factors:
- *   ts_rank_cd (when there's a free-text query) × freshness × completeness ×
- *   optional citizen_highlight boost. Stale profiles fall honestly.
- *
- * `profilePhotoUrl` on the returned rows carries the raw storage KEY (not a
- * signed URL). The dbProvider wrapper signs it once it has the row.
+ * The WHERE clauses shared by the ranked list AND the honest-supply
+ * count. One assembly, so the two can never disagree again: before
+ * 2026-12-06 the count kept its own copy, which had drifted (it mapped
+ * "kwazulu-natal" to "kwazulu natal" and matched nothing, and it still
+ * counted paused, blocked and suspended profiles the list hides).
  */
-export async function searchProfilesQuery(
-  filters: SearchFilters,
-): Promise<{ total: number; profiles: SearchResultRow[] }> {
-  const db = getDb();
-  let q = (filters.query ?? "").trim();
-  // 2026-08-24  smart skill matching: expand the free text through the
-  // taxonomy's alias map so "nextjs" also queries "Next.js" and
-  // "postgresql" reaches "PostgreSQL". No match = text unchanged; a
-  // taxonomy read failure never breaks search.
-  if (q) {
-    try {
-      // Direct read, not getSkills(): the Next data cache is absent in
-      // the test runner and a silent fallback there hid the expansion
-      // entirely. ~60 tiny indexed rows; negligible next to the FTS.
-      const skillRows = await db
-        .select({ slug: schema.skills.slug, label: schema.skills.label })
-        .from(schema.skills);
-      if (skillRows.length > 0) {
-        q = buildSkillMatcher(skillRows).expandQueryText(q);
-      }
-    } catch {
-      // keep the raw query
-    }
-  }
-  const hasQuery = q.length > 0;
-
-  // The ranking expression. When there's no query, ts_rank_cd would be 0 for
-  // all rows and the WHERE @@ clause would match nothing  so we branch.
-  const rankExpr = hasQuery
-    ? sql`ts_rank_cd(p.search_vector, websearch_to_tsquery('simple', ${q}))`
-    : sql`1.0::numeric`;
-
-  // When the "highlight SA citizens" filter is ON, hard-group SA citizens
-  // ABOVE non-citizens in the result list rather than just nudging them up
-  // by a multiplier. This is the explicit user expectation (2026-05-25):
-  // the toggle should produce a visible "all SA first, then everyone else"
-  // ordering, not a soft boost where a stronger non-citizen match can still
-  // outrank a weaker SA citizen. Inside each group we still sort by the
-  // composed score below, so the best SA citizen is on top, then the rest
-  // of the SA citizens by score, then the best non-citizen, etc.
-  //
-  // We DON'T also apply a score multiplier  the hard grouping is the
-  // canonical signal now, and stacking both would distort the within-group
-  // ordering without changing the user-visible result.
-  const citizenGroupKey = filters.highlightCitizens
-    ? sql`CASE WHEN p.is_citizen THEN 0 ELSE 1 END`
-    : sql`0`;
-
-  // Phase 13.10 D7  primary-vs-secondary profession tiebreak. When
-  // the search filters on a profession, profiles whose PRIMARY
-  // `profession` matches rank above profiles where only a
-  // `secondary_professions` entry matched. Within each band the
-  // existing score (freshness × completeness × FTS-rank) decides.
-  //
-  // The CASE returns 0 for primary matches, 1 for secondary-only
-  // matches, and 0 for the no-profession-filter case (so the ORDER
-  // BY's `primary_match ASC` becomes a no-op when the filter is
-  // absent). Citizen-Visibility Rule still ranks above this
-  // the ORDER BY puts citizen_group first.
-  const primaryMatchKey = filters.profession
-    ? sql`CASE WHEN lower(p.profession) = lower(${filters.profession}) THEN 0 ELSE 1 END`
-    : sql`0`;
-
+function buildSearchConditions(filters: SearchFilters, q: string) {
   // WHERE clauses  assembled conditionally so a missing filter doesn't
   // narrow the result set.
   const conditions = [sql`p.deleted_at IS NULL`];
 
-  if (hasQuery) {
+  if (q.length > 0) {
     // FTS match. We use websearch_to_tsquery so users can type natural-looking
     // queries (e.g. `"senior developer" -junior`).
     conditions.push(
@@ -329,13 +255,160 @@ export async function searchProfilesQuery(
     )`,
   );
 
-  const whereClause = sql.join(conditions, sql` AND `);
+  return conditions;
+}
 
-  // Informational only (ordering untouched, founder call): how many of
-  // the vacancy's alias-expanded skills this profile holds. Zero when
-  // the caller passed no skill set (public /search).
+export interface SearchResultRow extends PublicProfile {
+  /** Score is exposed for debug / display but not part of the canonical type. */
+  score: number;
+  /** 2026-08-24  informational: how many of the caller's skillSlugs
+   *  (vacancy match) this profile holds. 0 when no set was passed. */
+  matchedSkillCount: number;
+  /** Close-match rows only: why this profile sits just outside the
+   *  exact set. "level" = right profession, different (or unstated)
+   *  seniority. "skills" = different profession, but holds enough of
+   *  the vacancy's required skills. */
+  closeReason?: "level" | "skills";
+}
+
+/**
+ * Vacancy-match controls. Deliberately NOT part of `SearchFilters`:
+ * filters are persisted (search_events, saved searches) and travel in
+ * URLs; these are internal to the matcher.
+ */
+export interface SearchOptions {
+  /**
+   * The vacancy's required skills, one inner array per REQUIRED skill
+   * holding that skill's slug plus its aliases. Makes
+   * `matchedSkillCount` exact (a profile listing both "node" and
+   * "nodejs" covers ONE requirement, not two) and, with `rankBySkills`,
+   * orders the list by coverage.
+   */
+  skillGroups?: string[][];
+  /**
+   * 2026-12-06 (founder call, supersedes the 2026-08-24 "informational
+   * only" decision): order by required-skill coverage. Skills RANK
+   * candidates; they never exclude one.
+   */
+  rankBySkills?: boolean;
+  /**
+   * Close-match mode: return profiles that pass every hard gate in
+   * `filters` (place, availability, years, NQF) but sit just outside
+   * the exact set, which is `profession` + `seniority` here.
+   */
+  closeTo?: {
+    profession: string;
+    seniority: Seniority | null;
+    /** Skills a different-profession candidate must share to qualify. */
+    minSharedSkills: number;
+  };
+  /** Demand term to record on the search_events row in place of the
+   *  free-text query (the vacancy matcher no longer sends one). */
+  eventTerms?: string;
+  /** False = no search_events row (a second query for the same page
+   *  view must not double-count demand). Default true. */
+  recordEvent?: boolean;
+  limit?: number;
+}
+
+/**
+ * Search profiles with the ranking SQL. Always writes a `search_events` row
+ * (the skills-gap signal Phase 6 analytics builds on).
+ *
+ * Ranking factors:
+ *   ts_rank_cd (when there's a free-text query) × freshness × completeness ×
+ *   optional citizen_highlight boost. Stale profiles fall honestly.
+ *
+ * `profilePhotoUrl` on the returned rows carries the raw storage KEY (not a
+ * signed URL). The dbProvider wrapper signs it once it has the row.
+ */
+export async function searchProfilesQuery(
+  filters: SearchFilters,
+  options: SearchOptions = {},
+): Promise<{ total: number; profiles: SearchResultRow[] }> {
+  const db = getDb();
+  let q = (filters.query ?? "").trim();
+  // 2026-08-24  smart skill matching: expand the free text through the
+  // taxonomy's alias map so "nextjs" also queries "Next.js" and
+  // "postgresql" reaches "PostgreSQL". No match = text unchanged; a
+  // taxonomy read failure never breaks search.
+  if (q) {
+    try {
+      // Direct read, not getSkills(): the Next data cache is absent in
+      // the test runner and a silent fallback there hid the expansion
+      // entirely. ~60 tiny indexed rows; negligible next to the FTS.
+      const skillRows = await db
+        .select({ slug: schema.skills.slug, label: schema.skills.label })
+        .from(schema.skills);
+      if (skillRows.length > 0) {
+        q = buildSkillMatcher(skillRows).expandQueryText(q);
+      }
+    } catch {
+      // keep the raw query
+    }
+  }
+  const hasQuery = q.length > 0;
+
+  // The ranking expression. When there's no query, ts_rank_cd would be 0 for
+  // all rows and the WHERE @@ clause would match nothing  so we branch.
+  const rankExpr = hasQuery
+    ? sql`ts_rank_cd(p.search_vector, websearch_to_tsquery('simple', ${q}))`
+    : sql`1.0::numeric`;
+
+  // When the "highlight SA citizens" filter is ON, hard-group SA citizens
+  // ABOVE non-citizens in the result list rather than just nudging them up
+  // by a multiplier. This is the explicit user expectation (2026-05-25):
+  // the toggle should produce a visible "all SA first, then everyone else"
+  // ordering, not a soft boost where a stronger non-citizen match can still
+  // outrank a weaker SA citizen. Inside each group we still sort by the
+  // composed score below, so the best SA citizen is on top, then the rest
+  // of the SA citizens by score, then the best non-citizen, etc.
+  //
+  // We DON'T also apply a score multiplier  the hard grouping is the
+  // canonical signal now, and stacking both would distort the within-group
+  // ordering without changing the user-visible result.
+  const citizenGroupKey = filters.highlightCitizens
+    ? sql`CASE WHEN p.is_citizen THEN 0 ELSE 1 END`
+    : sql`0`;
+
+  // Phase 13.10 D7  primary-vs-secondary profession tiebreak. When
+  // the search filters on a profession, profiles whose PRIMARY
+  // `profession` matches rank above profiles where only a
+  // `secondary_professions` entry matched. Within each band the
+  // existing score (freshness × completeness × FTS-rank) decides.
+  //
+  // The CASE returns 0 for primary matches, 1 for secondary-only
+  // matches, and 0 for the no-profession-filter case (so the ORDER
+  // BY's `primary_match ASC` becomes a no-op when the filter is
+  // absent). Citizen-Visibility Rule still ranks above this
+  // the ORDER BY puts citizen_group first.
+  const primaryMatchKey = filters.profession
+    ? sql`CASE WHEN lower(p.profession) = lower(${filters.profession}) THEN 0 ELSE 1 END`
+    : sql`0`;
+
+  const conditions = buildSearchConditions(filters, q);
+
+  // How many of the vacancy's required skills this profile holds. Zero
+  // when the caller passed no skill set (public /search). With
+  // `skillGroups` the count is per REQUIREMENT (aliases collapse);
+  // the flat `filters.skillSlugs` form is the older, looser count.
+  const skillGroups = (options.skillGroups ?? []).filter((g) => g.length > 0);
   const matchedSkillCountExpr =
-    filters.skillSlugs && filters.skillSlugs.length > 0
+    skillGroups.length > 0
+      ? sql`(${sql.join(
+          skillGroups.map(
+            (group) => sql`(CASE WHEN EXISTS (
+              SELECT 1 FROM profile_skills ps
+              WHERE ps.profile_id = p.id
+                AND ps.skill_slug IN (${sql.join(
+                  group.map((slug) => sql`${slug}`),
+                  sql`, `,
+                )})
+            ) THEN 1 ELSE 0 END)`,
+          ),
+          sql` + `,
+        )})`
+      : filters.skillSlugs && filters.skillSlugs.length > 0
       ? sql`(
           SELECT COUNT(DISTINCT ps.skill_slug)::int FROM profile_skills ps
           WHERE ps.profile_id = p.id
@@ -345,6 +418,47 @@ export async function searchProfilesQuery(
             )})
         )`
       : sql`0`;
+
+  // Close-match mode. "Exact" is the profession (primary or secondary)
+  // at the vacancy's seniority; a close match fails that but is still
+  // worth a look: same profession at another level, or another
+  // profession holding enough of the required skills. The hard gates
+  // (place, availability, years, NQF, pause, block, suspension) are
+  // already in `conditions` and apply to close matches unchanged.
+  const close = options.closeTo;
+  const closeProfessionMatch = close
+    ? sql`(
+        lower(p.profession) = lower(${close.profession})
+        OR lower(${close.profession}) = ANY(
+          SELECT lower(s) FROM unnest(p.secondary_professions) AS s
+        )
+      )`
+    : sql`false`;
+  if (close) {
+    const exact = close.seniority
+      ? sql`(${closeProfessionMatch} AND COALESCE(p.seniority::text, '') = ${close.seniority})`
+      : closeProfessionMatch;
+    conditions.push(
+      sql`NOT ${exact} AND (${closeProfessionMatch} OR ${matchedSkillCountExpr} >= ${Math.max(1, close.minSharedSkills)})`,
+    );
+  }
+  const closeRankKey = close
+    ? sql`CASE WHEN ${closeProfessionMatch} THEN 0 ELSE 1 END`
+    : sql`0`;
+
+  const whereClause = sql.join(conditions, sql` AND `);
+
+  // Ordering. Citizen grouping and the primary-over-secondary
+  // profession band always lead. The vacancy matcher then orders by
+  // required-skill coverage BEFORE the composed score, so the person
+  // holding 4 of 5 required skills sits above the person holding 1,
+  // however fresh or complete the second profile is.
+  const orderBy = close
+    ? sql`citizen_group ASC, close_rank ASC, matched_skill_count DESC, score DESC NULLS LAST, p.completeness DESC`
+    : options.rankBySkills
+      ? sql`citizen_group ASC, primary_match ASC, matched_skill_count DESC, score DESC NULLS LAST, p.completeness DESC`
+      : sql`citizen_group ASC, primary_match ASC, score DESC NULLS LAST, p.completeness DESC`;
+  const limit = Math.min(Math.max(1, options.limit ?? SEARCH_LIMIT), SEARCH_LIMIT);
 
   // Single query: enumerated columns (redaction!), composed score, ordered.
   // Note: `national_id_enc`, `full_surname`, `search_vector`, `email`,
@@ -387,12 +501,13 @@ export async function searchProfilesQuery(
       ) AS score,
       ${matchedSkillCountExpr} AS matched_skill_count,
       ${citizenGroupKey} AS citizen_group,
-      ${primaryMatchKey} AS primary_match
+      ${primaryMatchKey} AS primary_match,
+      ${closeRankKey} AS close_rank
     FROM profiles p
     LEFT JOIN organizations orgs ON orgs.id = p.current_employer_org_id
     WHERE ${whereClause}
-    ORDER BY citizen_group ASC, primary_match ASC, score DESC NULLS LAST, p.completeness DESC
-    LIMIT ${SEARCH_LIMIT}
+    ORDER BY ${orderBy}
+    LIMIT ${limit}
   `);
   // Neon's raw `execute()` returns timestamp columns as ISO strings, not
   // Date objects (the typed `db.select()` path applies Drizzle column
@@ -428,6 +543,7 @@ export async function searchProfilesQuery(
     current_employer_verification: string | null;
     score: string;
     matched_skill_count: number | string | null;
+    close_rank: number | string | null;
   }> }).rows;
 
   // Pull top-skills for the matched profiles in one extra query.
@@ -474,6 +590,9 @@ export async function searchProfilesQuery(
     topSkills: skillsByProfile.get(r.id) ?? [],
     score: Number(r.score),
     matchedSkillCount: Number(r.matched_skill_count ?? 0),
+    ...(close
+      ? { closeReason: Number(r.close_rank ?? 1) === 0 ? ("level" as const) : ("skills" as const) }
+      : {}),
     // Phase 9.22  current employer block. Same picker-visibility
     // guard as findProfileByHandle (pending orgs hidden).
     ...employerPayload({
@@ -499,8 +618,11 @@ export async function searchProfilesQuery(
   // and the requester must not look like a bot. Filter-only searches
   // (no free text) still record with `terms = NULL`  they are real
   // demand signal, just not a term.
-  try {
-    const termIsReal = isRealSearchTerm(q);
+  // The vacancy matcher sends no free text any more (skills rank, they
+  // do not filter), so it names its demand term explicitly.
+  const eventTerm = (options.eventTerms ?? q).trim();
+  if (options.recordEvent !== false) try {
+    const termIsReal = isRealSearchTerm(eventTerm);
     let botUa = false;
     try {
       const h = await headers();
@@ -508,10 +630,10 @@ export async function searchProfilesQuery(
     } catch {
       // No request scope (tests, cron)  treat as human.
     }
-    if (!botUa && (termIsReal || !q)) {
+    if (!botUa && (termIsReal || !eventTerm)) {
       await db.insert(schema.searchEvents).values({
         id: `srch_${randomUUID()}`,
-        terms: termIsReal ? q : null,
+        terms: termIsReal ? eventTerm : null,
         filters: filters as unknown as Record<string, unknown>,
         resultCount: profiles.length,
         actorOrgId: null, // set in Phase 5 when employer reveal flow lands
@@ -524,7 +646,11 @@ export async function searchProfilesQuery(
   await logAccess({
     kind: "search.profiles",
     actor: "anonymous",
-    meta: { filters: filters as unknown as Record<string, unknown>, resultCount: profiles.length },
+    meta: {
+      filters: filters as unknown as Record<string, unknown>,
+      resultCount: profiles.length,
+      ...(close ? { mode: "close-matches" } : {}),
+    },
   });
 
   return { total: profiles.length, profiles };
@@ -569,95 +695,8 @@ export async function countMatchesByCitizenship(
       // keep the raw query
     }
   }
-  const hasQuery = q.length > 0;
-
-  const conditions = [sql`p.deleted_at IS NULL`];
-  if (hasQuery) {
-    conditions.push(
-      sql`p.search_vector @@ websearch_to_tsquery('simple', ${q})`,
-    );
-  }
-  if (filters.province) {
-    const label = filters.province.replace(/-/g, " ");
-    conditions.push(sql`lower(p.province) = lower(${label})`);
-  }
-  if (filters.city) {
-    const label = filters.city.replace(/-/g, " ");
-    conditions.push(sql`lower(p.city) = lower(${label})`);
-  }
-  // Phase 13.10  honest-supply mirror of the profession filter
-  // widened in searchProfilesQuery. Without this, the count
-  // overstates the matching pool when the caller filters by
-  // profession  the ranked list and the honest-supply line would
-  // disagree. Same widened shape: primary OR any secondary.
-  if (filters.profession) {
-    conditions.push(sql`(
-      lower(p.profession) = lower(${filters.profession})
-      OR lower(${filters.profession}) = ANY(
-        SELECT lower(s) FROM unnest(p.secondary_professions) AS s
-      )
-    )`);
-  }
-  if (filters.status) {
-    conditions.push(sql`p.status = ${filters.status}`);
-  }
-  if (filters.seniority) {
-    conditions.push(sql`p.seniority = ${filters.seniority}`);
-  }
-  if (filters.verification) {
-    conditions.push(sql`p.verification = ${filters.verification}`);
-  }
-  if (filters.openToInternships) {
-    conditions.push(
-      sql`EXISTS (SELECT 1 FROM academic_profiles ap WHERE ap.profile_id = p.id AND ap.open_to_internships = true)`,
-    );
-  }
-  if (filters.openToGraduateProgrammes) {
-    conditions.push(
-      sql`EXISTS (SELECT 1 FROM academic_profiles ap WHERE ap.profile_id = p.id AND ap.open_to_graduate_programmes = true)`,
-    );
-  }
-  if (filters.availableFor && filters.availableFor.length > 0) {
-    // Phase 26.5  individually bound elements (see the ranked-list twin above).
-    const kinds = sql.join(
-      filters.availableFor.map((k) => sql`${k}`),
-      sql`, `,
-    );
-    conditions.push(
-      sql`p.work_availability && ARRAY[${kinds}]::work_availability_kind[]`,
-    );
-  }
-  // Phase 9.19  mirror the years/NQF gates so the honest-supply
-  // counts agree with the ranked list (every WHERE clause must match).
-  if (
-    filters.minYearsExperience !== null &&
-    filters.minYearsExperience !== undefined
-  ) {
-    conditions.push(
-      sql`p.years_experience IS NOT NULL AND p.years_experience >= ${filters.minYearsExperience}`,
-    );
-  }
-  if (filters.minNqfLevel !== null && filters.minNqfLevel !== undefined) {
-    conditions.push(
-      sql`EXISTS (SELECT 1 FROM academic_profiles ap WHERE ap.profile_id = p.id AND ap.nqf_level >= ${filters.minNqfLevel})`,
-    );
-  }
+  const conditions = buildSearchConditions(filters, q);
   const whereClause = sql.join(conditions, sql` AND `);
-
-  // Informational only (ordering untouched, founder call): how many of
-  // the vacancy's alias-expanded skills this profile holds. Zero when
-  // the caller passed no skill set (public /search).
-  const matchedSkillCountExpr =
-    filters.skillSlugs && filters.skillSlugs.length > 0
-      ? sql`(
-          SELECT COUNT(DISTINCT ps.skill_slug)::int FROM profile_skills ps
-          WHERE ps.profile_id = p.id
-            AND ps.skill_slug IN (${sql.join(
-              filters.skillSlugs.map((slug) => sql`${slug}`),
-              sql`, `,
-            )})
-        )`
-      : sql`0`;
 
   const result = await db.execute(sql`
     SELECT

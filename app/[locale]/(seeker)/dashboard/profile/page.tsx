@@ -14,7 +14,7 @@ import { getSessionUser } from "@/lib/auth/guard";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
-import { getSkills } from "@/lib/taxonomy/query";
+import { getProfessions, getSkills } from "@/lib/taxonomy/query";
 import { GraduationCap } from "lucide-react";
 import { ProfileBasicsForm } from "@/components/feature/profile/ProfileBasicsForm";
 import { SkillsEditor } from "@/components/feature/profile/SkillsEditor";
@@ -105,7 +105,17 @@ export default async function ProfileEditorPage({
   // admin-added + Phase-19 canonicalized skills appear in the picker AND map
   // back into the editor's initial state. The constant is only the empty-DB
   // fallback inside getSkills().
-  const skillCatalogue = await getSkills();
+  const [skillCatalogue, professionCatalogue] = await Promise.all([
+    getSkills(),
+    getProfessions(),
+  ]);
+  // The profile stores the profession LABEL; the suggested-skills map is
+  // keyed by SLUG. Passing the label straight through (as this page did
+  // until 2026-12-06) meant no seeker ever saw a suggested skill.
+  const professionSlugForSkills =
+    professionCatalogue.find(
+      (p) => p.label.toLowerCase() === (me.profession ?? "").toLowerCase(),
+    )?.slug ?? me.profession;
 
   // Map the live `topSkills` (labels) back to slug+label so the SkillsEditor
   // can validate against the controlled taxonomy.
@@ -426,11 +436,12 @@ export default async function ProfileEditorPage({
             <SectionHeading
               eyebrow="04"
               title={t("sections.skillsTitle")}
-              hint="Skills must come from our controlled taxonomy, keeps search and analytics clean."
+              hint={t("sections.skillsHint")}
             />
             <SkillsEditor
               initial={editorSkills}
-              professionSlug={me.profession}
+              professionSlug={professionSlugForSkills}
+              professionLabel={me.profession}
               skillOptions={skillCatalogue}
             />
             {customSkillsEnabled && (

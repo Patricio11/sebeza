@@ -91,6 +91,14 @@ export interface BulkInviteItem {
    */
   shortlisted: boolean;
   /**
+   * 2026-12-06  "close" rows sit just outside the exact match set
+   * (right profession at another level, or another profession with
+   * enough of the required skills). They render in their own section
+   * under the exact list and are NEVER picked by "Select all" or
+   * "Select top N": inviting one is always a deliberate, per-row tick.
+   */
+  tier?: "close";
+  /**
    * Phase 9.19  the candidate metadata the client island reads to
    * apply chips + sort without re-rendering the server row. Doesn't
    * widen the public surface; mirrors fields already visible in the
@@ -126,6 +134,11 @@ export interface BulkInviteIslandProps {
    *  positions to fill" after two people had accepted. */
   fill?: import("@/lib/employer/vacancy-fill").FillState | null;
   items: BulkInviteItem[];
+  /** Server-rendered heading shown above the close-match rows. */
+  closeHeader?: ReactNode;
+  /** Server-rendered note shown in place of the exact list when the
+   *  vacancy has close matches but no exact ones. */
+  noExactNote?: ReactNode;
   /**
    * Phase 9.19 Tier 2  add/remove the (vacancy, profile) pair from
    * the shortlist. Server actions threaded through from the page so
@@ -150,6 +163,8 @@ export function BulkInviteIsland({
   canInvite,
   fill = null,
   items,
+  closeHeader,
+  noExactNote,
   addToShortlistAction,
   removeFromShortlistAction,
 }: BulkInviteIslandProps) {
@@ -253,7 +268,11 @@ export function BulkInviteIsland({
   ]);
 
   const shortlistCount = items.filter(isShortlisted).length;
-  const eligibleDisplayed = displayItems.filter(
+  // Exact rows drive every bulk affordance; close rows are per-row only.
+  const exactDisplayed = displayItems.filter((i) => i.tier !== "close");
+  const closeDisplayed = displayItems.filter((i) => i.tier === "close");
+  const hasExactItems = items.some((i) => i.tier !== "close");
+  const eligibleDisplayed = exactDisplayed.filter(
     (i) => !i.alreadyInvited,
   ).length;
 
@@ -269,7 +288,7 @@ export function BulkInviteIsland({
   function selectAll() {
     setSelected(
       new Set(
-        displayItems
+        exactDisplayed
           .filter((i) => !i.alreadyInvited)
           .map((i) => i.profileId),
       ),
@@ -281,7 +300,7 @@ export function BulkInviteIsland({
   function selectTopN(n: number) {
     setSelected(
       new Set(
-        displayItems
+        exactDisplayed
           .filter((i) => !i.alreadyInvited)
           .slice(0, n)
           .map((i) => i.profileId),
@@ -367,6 +386,81 @@ export function BulkInviteIsland({
     });
   }
 
+  function renderRow(it: BulkInviteItem) {
+    const isSelected = selected.has(it.profileId);
+    const shortlisted = isShortlisted(it);
+    const shortlistBusy = shortlistPending.has(it.profileId);
+    return (
+      <li key={it.profileId} className="relative">
+        {canInvite && (
+          <div className="absolute left-3 top-5 z-[1] md:top-7">
+            {it.alreadyInvited ? (
+              <span
+                className="rounded-[var(--radius-pill)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)]"
+                title={t("alreadyInvited")}
+              >
+                Invited
+              </span>
+            ) : (
+              // Row-select pattern  no visible label (the row text
+              // beside this is the implicit label). Deliberately uses
+              // a bare <input> instead of <Checkbox> because the
+              // outer 44px tap-target wrapper IS the click surface,
+              // and a visible label would duplicate the row name.
+              // aria-label provides screen-reader text.
+              <label className="flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] hover:bg-[color:var(--color-surface)]">
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => toggle(it.profileId)}
+                  disabled={pending}
+                  aria-label={`Select ${it.displayName} for bulk invite`}
+                  className="size-5 cursor-pointer accent-[color:var(--color-ink)]"
+                />
+              </label>
+            )}
+          </div>
+        )}
+        {/* Phase 9.19 Tier 2  per-row shortlist toggle. Only
+            rendered when the caller can edit the vacancy; Viewers
+            see the rows but can't change shortlist membership. */}
+        {canInvite && (
+          <div className="absolute right-3 top-5 z-[1] md:top-7">
+            <button
+              type="button"
+              onClick={() => toggleShortlist(it)}
+              disabled={shortlistBusy}
+              aria-pressed={shortlisted}
+              aria-label={
+                shortlisted
+                  ? `Remove ${it.displayName} from shortlist`
+                  : `Save ${it.displayName} to shortlist`
+              }
+              title={
+                shortlisted ? t("shortlistRemove") : t("shortlistAdd")
+              }
+              className={
+                "flex size-11 items-center justify-center rounded-[var(--radius-sm)] transition-colors disabled:opacity-50 " +
+                (shortlisted
+                  ? "text-[color:var(--color-brand-strong)] hover:bg-[color:var(--color-brand-tint)]"
+                  : "text-[color:var(--color-ink-soft)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-ink)]")
+              }
+            >
+              {shortlisted ? (
+                <BookmarkCheck className="size-5" aria-hidden="true" />
+              ) : (
+                <Bookmark className="size-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        )}
+        <div className={canInvite ? "pl-14 pr-14 md:pl-16 md:pr-16" : ""}>
+          {it.row}
+        </div>
+      </li>
+    );
+  }
+
   const selectedCount = selected.size;
   const filtersActive = availabilityFilter.size > 0 || yearsFilter !== null;
 
@@ -433,7 +527,7 @@ export function BulkInviteIsland({
                   : "text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-ink)]")
               }
             >
-              {t("viewAll", { count: items.length })}
+              {t("viewAll", { count: items.filter((i) => i.tier !== "close").length })}
             </button>
             <button
               type="button"
@@ -620,82 +714,21 @@ export function BulkInviteIsland({
         </div>
       )}
 
-      <ol className="border-t border-[color:var(--color-hairline)]">
-        {displayItems.map((it) => {
-          const isSelected = selected.has(it.profileId);
-          const shortlisted = isShortlisted(it);
-          const shortlistBusy = shortlistPending.has(it.profileId);
-          return (
-            <li key={it.profileId} className="relative">
-              {canInvite && (
-                <div className="absolute left-3 top-5 z-[1] md:top-7">
-                  {it.alreadyInvited ? (
-                    <span
-                      className="rounded-[var(--radius-pill)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)]"
-                      title={t("alreadyInvited")}
-                    >
-                      Invited
-                    </span>
-                  ) : (
-                    // Row-select pattern  no visible label (the row text
-                    // beside this is the implicit label). Deliberately uses
-                    // a bare <input> instead of <Checkbox> because the
-                    // outer 44px tap-target wrapper IS the click surface,
-                    // and a visible label would duplicate the row name.
-                    // aria-label provides screen-reader text.
-                    <label className="flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] hover:bg-[color:var(--color-surface)]">
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => toggle(it.profileId)}
-                        disabled={pending}
-                        aria-label={`Select ${it.displayName} for bulk invite`}
-                        className="size-5 cursor-pointer accent-[color:var(--color-ink)]"
-                      />
-                    </label>
-                  )}
-                </div>
-              )}
-              {/* Phase 9.19 Tier 2  per-row shortlist toggle. Only
-                  rendered when the caller can edit the vacancy; Viewers
-                  see the rows but can't change shortlist membership. */}
-              {canInvite && (
-                <div className="absolute right-3 top-5 z-[1] md:top-7">
-                  <button
-                    type="button"
-                    onClick={() => toggleShortlist(it)}
-                    disabled={shortlistBusy}
-                    aria-pressed={shortlisted}
-                    aria-label={
-                      shortlisted
-                        ? `Remove ${it.displayName} from shortlist`
-                        : `Save ${it.displayName} to shortlist`
-                    }
-                    title={
-                      shortlisted ? t("shortlistRemove") : t("shortlistAdd")
-                    }
-                    className={
-                      "flex size-11 items-center justify-center rounded-[var(--radius-sm)] transition-colors disabled:opacity-50 " +
-                      (shortlisted
-                        ? "text-[color:var(--color-brand-strong)] hover:bg-[color:var(--color-brand-tint)]"
-                        : "text-[color:var(--color-ink-soft)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-ink)]")
-                    }
-                  >
-                    {shortlisted ? (
-                      <BookmarkCheck className="size-5" aria-hidden="true" />
-                    ) : (
-                      <Bookmark className="size-5" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              )}
-              <div className={canInvite ? "pl-14 pr-14 md:pl-16 md:pr-16" : ""}>
-                {it.row}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      {!hasExactItems && noExactNote}
+      {exactDisplayed.length > 0 && (
+        <ol className="border-t border-[color:var(--color-hairline)]">
+          {exactDisplayed.map(renderRow)}
+        </ol>
+      )}
+
+      {closeDisplayed.length > 0 && (
+        <section className="mt-10">
+          {closeHeader}
+          <ol className="border-t border-[color:var(--color-hairline)]">
+            {closeDisplayed.map(renderRow)}
+          </ol>
+        </section>
+      )}
 
       {/* Sticky bulk-action bar  visible when ≥1 selected, hidden in
           Viewer mode (which never sees checkboxes). Bottom-anchored on

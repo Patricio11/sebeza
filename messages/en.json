@@ -598,6 +598,7 @@
         "identity": "Identity basics",
         "professional": "Professional summary",
         "skillsTitle": "Skills",
+        "skillsHint": "Add the skills you can actually do. Employers are matched to you by these, so more accurate skills mean better invitations.",
         "locationTitle": "Location",
         "academicTitle": "Studies"
       },
@@ -927,7 +928,25 @@
       "statusError": "Could not save. Try again.",
       "autosaveHint": "Changes save on their own a moment after you make them.",
       "saveButton": "Save skills",
-      "overCap": "Too many skills: {n} of {max}. Remove a few and it will save."
+      "overCap": "Too many skills: {n} of {max}. Remove a few and it will save.",
+      "empty": "No skills yet. Tap a suggestion or search below to add your first one.",
+      "suggestedFor": "Often asked for: {profession}",
+      "suggested": "Often asked for",
+      "addLabel": "Add skills ({n} of {max})",
+      "addPlaceholder": "Search or type a skill",
+      "addHelp": "Add one at a time or several at once: type a comma after each. Can't find yours? Type it and add it anyway. Our team reviews new skills and tells you when it is approved.",
+      "otherLabel": "Skill not listed?",
+      "otherHint": "Can't find your skill? Keep typing it and add it. Our team reviews new skills.",
+      "remove": "Remove {skill}",
+      "levelFor": "Your level in {skill}",
+      "level1": "Learning",
+      "level2": "Basic",
+      "level3": "Good",
+      "level4": "Strong",
+      "level5": "Expert",
+      "years": "Years",
+      "yearsPlaceholder": "0",
+      "yearsFor": "Years of {skill}"
     }
   },
   "employerDash": {
@@ -1429,7 +1448,19 @@
       },
       "openDossier": "Open dossier",
       "secondary": "matched via secondary profession: {profession}",
-      "skillCoverage": "Skills {matched}/{total}"
+      "skillCoverage": "Skills {matched}/{total}",
+      "skillsRank": "Ranked by how many of the {total, plural, one {1 required skill} other {# required skills}} each person lists. Skills order the list; they never remove anyone from it.",
+      "closeHeading": "Close matches",
+      "closeSub": "These people meet your location and availability requirements but sit just outside the exact match. Select all never includes them: tick the ones you want.",
+      "closeLevel": "Same profession, {level} level",
+      "closeLevelUnstated": "Same profession, level not stated",
+      "closeSkills": "Other profession, shares {matched} of {total} skills",
+      "noExactTitle": "No exact matches yet",
+      "noExactBody": "Nobody in {location} lists {profession} at the level this vacancy asks for yet. The close matches below are worth a look.",
+      "emptyTitle": "No candidates yet",
+      "emptyBody": "Nobody in {location} lists {profession} with these requirements yet, and nobody close to it either. This is the honest read of the live talent pool. As more people join and confirm their availability, matches will appear here.",
+      "emptyTip": "Tip: a minimum-experience or NQF requirement removes everyone who has not declared one. Loosen it on the vacancy if it is not essential.",
+      "emptyEdit": "Edit vacancy requirements"
     },
     "status": {
       "draft": "Draft",

@@ -94,6 +94,12 @@ interface Props {
    *  commas (e.g. a company name "Smith, Jones & Co."). Enable on multi-value
    *  free-text fields like skills. */
   splitOtherOnComma?: boolean;
+  /** Hide the chip row above the input. For callers that already
+   *  render the selection themselves (the seeker skills editor shows a
+   *  card per skill; a second copy as chips doubled the list). Also
+   *  turns OFF Backspace-removes-last, which on that editor silently
+   *  deleted a skill together with its level and years. */
+  hideSelectedChips?: boolean;
   /** Optional className for the outer wrapper. */
   className?: string;
 }
@@ -129,6 +135,7 @@ export function MultiSelectComboboxField({
   otherHint,
   onOtherSubmit,
   splitOtherOnComma,
+  hideSelectedChips,
   className,
 }: Props) {
   const reactId = useId();
@@ -252,8 +259,49 @@ export function MultiSelectComboboxField({
     [addValue],
   );
 
+  // Resolve typed text to a catalogue option: exact label first, then
+  // punctuation-and-spacing-blind ("nodejs" is "Node.js"). Anything
+  // else stays free text for the caller's review path.
+  const resolveTyped = useCallback(
+    (part: string): MultiSelectOption | undefined => {
+      const lower = part.toLowerCase();
+      const exact = options.find((o) => o.label.toLowerCase() === lower);
+      if (exact) return exact;
+      const norm = lower.replace(/[^a-z0-9]+/g, "");
+      if (norm.length < 2) return undefined;
+      return options.find(
+        (o) => o.label.toLowerCase().replace(/[^a-z0-9]+/g, "") === norm,
+      );
+    },
+    [options],
+  );
+
+  /** Add several typed entries at once. Returns nothing; clears nothing. */
+  const commitParts = useCallback(
+    (parts: string[]) => {
+      const additions: string[] = [];
+      for (const part of parts) {
+        if (part.length < 2) continue;
+        const match = resolveTyped(part);
+        const value = match ? match.value : part;
+        if (selectedSet.has(value) || additions.includes(value)) continue;
+        additions.push(value);
+        if (!match) onOtherSubmit?.(part);
+      }
+      if (additions.length > 0) onChange([...values, ...additions]);
+    },
+    [resolveTyped, selectedSet, values, onChange, onOtherSubmit],
+  );
+
   const pickOther = useCallback(() => {
     if (qTrim.length < 2 || otherParts.length === 0) return;
+    if (splitOtherOnComma) {
+      commitParts(otherParts);
+      setQuery("");
+      setActiveIdx(0);
+      inputRef.current?.focus();
+      return;
+    }
     // Add each part as its own value. A part that matches a catalogue option
     // (by label, case-insensitive) is added as the canonical value; the rest
     // are free-text "Other" suggestions  the form's submit path sees a value
@@ -273,7 +321,7 @@ export function MultiSelectComboboxField({
     setQuery("");
     setActiveIdx(0);
     inputRef.current?.focus();
-  }, [qTrim, otherParts, options, selectedSet, values, onChange, onOtherSubmit]);
+  }, [qTrim, otherParts, options, selectedSet, values, onChange, onOtherSubmit, splitOtherOnComma, commitParts]);
 
   function onInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (disabled) return;
@@ -307,7 +355,12 @@ export function MultiSelectComboboxField({
       setOpen(false);
       return;
     }
-    if (e.key === "Backspace" && query === "" && values.length > 0) {
+    if (
+      e.key === "Backspace" &&
+      query === "" &&
+      values.length > 0 &&
+      !hideSelectedChips
+    ) {
       // Remove the last chip when the user keeps hitting Backspace at
       // empty input. Same idiom as Notion / Linear tag inputs.
       e.preventDefault();
@@ -339,7 +392,7 @@ export function MultiSelectComboboxField({
       </label>
 
       {/* Selected chips */}
-      {values.length > 0 && (
+      {values.length > 0 && !hideSelectedChips && (
         <ul className="mb-2 flex flex-wrap gap-1.5">
           {values.map((v) => {
             const isOther = !optionByValue.has(v);
@@ -391,7 +444,19 @@ export function MultiSelectComboboxField({
           aria-autocomplete="list"
           value={query}
           onChange={(e) => {
-            setQuery(e.target.value);
+            const next = e.target.value;
+            // A comma finishes an entry: "excel, word, " adds Excel and
+            // Word straight away and leaves the box ready for the next
+            // one. Works for typing one at a time AND pasting a list.
+            if (splitOtherOnComma && allowOther && next.includes(",")) {
+              const pieces = next.split(",");
+              const rest = pieces.pop() ?? "";
+              commitParts(pieces.map((p) => p.trim()));
+              setQuery(rest.replace(/^\s+/, ""));
+              setOpen(true);
+              return;
+            }
+            setQuery(next);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}

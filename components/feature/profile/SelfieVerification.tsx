@@ -15,6 +15,7 @@
  * under the human-translation hold (TRANSLATION_REVIEW_GUIDE.md).
  */
 
+import { formatDateZA } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { BadgeCheck, Camera, Loader2, RefreshCcw, ShieldCheck } from "lucide-react";
@@ -291,11 +292,11 @@ export function SelfieVerification({
     }
   }
 
-  const fmt = new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  // formatDateZA, not Intl.DateTimeFormat(locale): Node ships isiZulu /
+  // isiXhosa date data and most phones do not, so the server wrote
+  // "Dis 6, 2026" and the browser "06 Dec 2026", a hydration error on
+  // this page for every zu/xh user (found 2026-12-06).
+  void locale;
 
   return (
     <div className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-4">
@@ -310,7 +311,7 @@ export function SelfieVerification({
               Profile verified with a live selfie
             </p>
             <p className="mt-0.5 text-xs text-[color:var(--color-ink-soft)]">
-              Completed {fmt.format(new Date(verifiedAt))}. Your profile shows
+              Completed {formatDateZA(verifiedAt)}. Your profile shows
               the Verified badge.
             </p>
           </div>

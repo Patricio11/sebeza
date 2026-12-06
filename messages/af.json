@@ -430,6 +430,7 @@
         "identity": "Identiteitsbasis",
         "professional": "Professionele opsomming",
         "skillsTitle": "Vaardighede",
+        "skillsHint": "Voeg die vaardighede by wat jy werklik kan doen. Werkgewers word hiervolgens met jou gepas, so akkurate vaardighede beteken beter uitnodigings.",
         "locationTitle": "Ligging",
         "academicTitle": "Studies"
       },
@@ -741,7 +742,25 @@
       "statusError": "Kon nie stoor nie. Probeer weer.",
       "autosaveHint": "Veranderinge stoor vanself 'n oomblik nadat jy dit maak.",
       "saveButton": "Stoor vaardighede",
-      "overCap": "Te veel vaardighede: {n} van {max}. Verwyder 'n paar en dit sal stoor."
+      "overCap": "Te veel vaardighede: {n} van {max}. Verwyder 'n paar en dit sal stoor.",
+      "empty": "Nog geen vaardighede nie. Tik op ’n voorstel of soek hieronder om jou eerste een by te voeg.",
+      "suggestedFor": "Dikwels gevra: {profession}",
+      "suggested": "Dikwels gevra",
+      "addLabel": "Voeg vaardighede by ({n} van {max})",
+      "addPlaceholder": "Soek of tik ’n vaardigheid",
+      "addHelp": "Voeg een op ’n slag of ’n paar gelyk by: tik ’n komma ná elkeen. Kry jy nie joune nie? Tik dit en voeg dit in elk geval by. Ons span hersien nuwe vaardighede en laat weet jou wanneer dit goedgekeur is.",
+      "otherLabel": "Vaardigheid nie gelys nie?",
+      "otherHint": "Kry jy nie jou vaardigheid nie? Tik dit klaar en voeg dit by. Ons span hersien nuwe vaardighede.",
+      "remove": "Verwyder {skill}",
+      "levelFor": "Jou vlak in {skill}",
+      "level1": "Leer nog",
+      "level2": "Basies",
+      "level3": "Goed",
+      "level4": "Sterk",
+      "level5": "Kenner",
+      "years": "Jare",
+      "yearsPlaceholder": "0",
+      "yearsFor": "Jare van {skill}"
     }
   },
   "employerDash": {
@@ -1372,7 +1391,19 @@
       },
       "openDossier": "Maak dossier oop",
       "secondary": "gepas via sekondêre beroep: {profession}",
-      "skillCoverage": "Vaardighede {matched}/{total}"
+      "skillCoverage": "Vaardighede {matched}/{total}",
+      "skillsRank": "Gerangskik volgens hoeveel van die {total, plural, one {1 vereiste vaardigheid} other {# vereiste vaardighede}} elke persoon lys. Vaardighede orden die lys; hulle verwyder niemand daaruit nie.",
+      "closeHeading": "Naby passings",
+      "closeSub": "Hierdie mense voldoen aan jou ligging- en beskikbaarheidsvereistes, maar val net buite die presiese passing. Kies almal sluit hulle nooit in nie: merk self dié wat jy wil hê.",
+      "closeLevel": "Dieselfde beroep, {level}-vlak",
+      "closeLevelUnstated": "Dieselfde beroep, vlak nie aangedui nie",
+      "closeSkills": "Ander beroep, deel {matched} van {total} vaardighede",
+      "noExactTitle": "Nog geen presiese passings nie",
+      "noExactBody": "Niemand in {location} lys nog {profession} op die vlak wat hierdie vakature vra nie. Die naby passings hieronder is die moeite werd om te bekyk.",
+      "emptyTitle": "Nog geen kandidate nie",
+      "emptyBody": "Niemand in {location} lys nog {profession} met hierdie vereistes nie, en ook niemand naby daaraan nie. Dit is die eerlike beeld van die huidige talentpoel. Soos meer mense aansluit en hul beskikbaarheid bevestig, sal passings hier verskyn.",
+      "emptyTip": "Wenk: ’n minimum-ondervinding- of NQF-vereiste verwyder almal wat dit nie verklaar het nie. Verslap dit op die vakature as dit nie noodsaaklik is nie.",
+      "emptyEdit": "Wysig vakaturevereistes"
     },
     "status": {
       "draft": "Konsep",

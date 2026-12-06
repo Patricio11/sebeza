@@ -59,6 +59,26 @@ skills-first ▶ ORDERING UNCHANGED (founder, mid-build): citizens,
   (expanded through aliases) adds `matched_skill_count` to the SELECT
   for the match page chip; ORDER BY is untouched on every surface.
 
+## 2026-12-06 addendum: skills rank, they never exclude (founder call)
+
+The "matched count is information, not ordering" decision above is
+SUPERSEDED for the vacancy matcher. Reason: the matcher concatenated
+the profession label and every required skill label into one free-text
+query, and `websearch_to_tsquery` ANDs every word. A five-skill vacancy
+matched only people holding all five, so every skill an employer added
+made the list shorter. The demo IT Support vacancy showed 0 matches
+while 12 local seekers held at least one of its skills.
+
+- [x] `vacancyToSearchFilters`: exact `profession` filter (primary or secondary), no free-text query; skills travel as `skillGroups` (one group per required skill, aliases inside)
+- [x] `searchProfilesQuery(filters, options)`: `rankBySkills` orders by coverage after the citizen and primary-profession bands; public /search ordering unchanged
+- [x] Close matches (`closeTo`): same hard gates, right profession at another level OR another profession holding at least a third of the required skills; limit 20, labelled, never in "Select all" / "Select top N", never in the supply count
+- [x] One shared WHERE builder for the list and the honest-supply count (the count's private copy returned 0 for KwaZulu-Natal and counted paused, blocked and suspended profiles)
+- [x] Match list now passes `callerOrgId`, so a seeker who blocked the org no longer surfaces on its match page
+- [x] Seeker skills editor: one-tap suggested skills (were never shown: the page passed the profession LABEL to a SLUG-keyed map), comma commits an entry, 36px level targets with words, no duplicate chip row, all strings in en/zu/xh/af
+- [x] Tests: `tests/integration/vacancy-match-ranking.test.ts` (7); full suite green (660)
+- [ ] E2E (Playwright, desktop + 360px) not re-run for this change
+- [ ] zu/xh/af strings are drafts pending the usual human review
+
 ## TASKS
 
 - [x] Migration 0076: skills.category + backfill; schema; test DB + seed carries categories (harness re-seeds!)

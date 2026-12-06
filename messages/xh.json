@@ -428,6 +428,7 @@
         "identity": "Iziseko zobuwena",
         "professional": "Isishwankathelo somsebenzi",
         "skillsTitle": "Izakhono",
+        "skillsHint": "Yongeza izakhono onokuzenza ngokwenene. Abaqeshi bafaniswa nawe ngazo, ngoko izakhono ezichanekileyo zithetha izimemo ezingcono.",
         "locationTitle": "Indawo",
         "academicTitle": "Izifundo"
       },
@@ -739,7 +740,25 @@
       "statusError": "Ayikwazanga ukugcina. Zama kwakhona.",
       "autosaveHint": "Utshintsho luzigcina ngokwalo umzuzwana emva kokulwenza.",
       "saveButton": "Gcina izakhono",
-      "overCap": "Izakhono ezininzi kakhulu: {n} kwezingu-{max}. Susa ezimbalwa kwaye iya kugcina."
+      "overCap": "Izakhono ezininzi kakhulu: {n} kwezingu-{max}. Susa ezimbalwa kwaye iya kugcina.",
+      "empty": "Akukho zakhono okwangoku. Cofa isiphakamiso okanye ukhangele ngezantsi ukuze wongeze esokuqala.",
+      "suggestedFor": "Ezihlala zicelwa: {profession}",
+      "suggested": "Ezihlala zicelwa",
+      "addLabel": "Yongeza izakhono ({n} kwezi-{max})",
+      "addPlaceholder": "Khangela okanye uchwetheze isakhono",
+      "addHelp": "Yongeza esinye ngexesha okanye ezininzi kunye: chwetheza ikoma emva kwesinye nesinye. Awusifumani esakho? Sichwetheze uze usongeze nokuba kunjalo. Iqela lethu lihlola izakhono ezintsha lize likwazise xa sele sivunyiwe.",
+      "otherLabel": "Isakhono asikho kuluhlu?",
+      "otherHint": "Awusifumani isakhono sakho? Qhubeka usichwetheza uze usongeze. Iqela lethu lihlola izakhono ezintsha.",
+      "remove": "Susa {skill}",
+      "levelFor": "Inqanaba lakho kwi-{skill}",
+      "level1": "Ndisafunda",
+      "level2": "Esisiseko",
+      "level3": "Kulungile",
+      "level4": "Ndomelele",
+      "level5": "Ingcali",
+      "years": "Iminyaka",
+      "yearsPlaceholder": "0",
+      "yearsFor": "Iminyaka ye-{skill}"
     }
   },
   "employerDash": {
@@ -1370,7 +1389,19 @@
       },
       "openDossier": "Vula idosiye",
       "secondary": "kuhambelaniswe ngomsebenzi wesibini: {profession}",
-      "skillCoverage": "Izakhono {matched}/{total}"
+      "skillCoverage": "Izakhono {matched}/{total}",
+      "skillsRank": "Kucwangciswe ngokuba umntu ngamnye unezakhono ezingaphi kwezi-{total} zifunekayo. Izakhono zicwangcisa uluhlu; azisusi mntu kulo.",
+      "closeHeading": "Abasondeleyo ekufanelekeni",
+      "closeSub": "Aba bantu bayahlangabezana neemfuno zakho zendawo nokufumaneka, kodwa bangaphandle kancinci kokufanelana ngqo. Ukukhetha bonke akubaquki: zikhethele abo ubafunayo.",
+      "closeLevel": "Umsebenzi ofanayo, inqanaba: {level}",
+      "closeLevelUnstated": "Umsebenzi ofanayo, inqanaba alichazwanga",
+      "closeSkills": "Omnye umsebenzi, unezakhono ezi-{matched} kwezi-{total}",
+      "noExactTitle": "Akukho bafanelana ngqo okwangoku",
+      "noExactBody": "Akukho mntu e-{location} obhalise {profession} kwinqanaba elifunwa sesi sithuba okwangoku. Abasondeleyo ekufanelekeni ngezantsi bafanele ukujongwa.",
+      "emptyTitle": "Akukho bantu okwangoku",
+      "emptyBody": "Akukho mntu e-{location} obhalise {profession} ngezi mfuno okwangoku, kwaye akukho mntu usondeleyo kuzo. Lo ngumfanekiso onyanisekileyo wabantu abakhoyo. Njengoko abantu abaninzi bejoyina kwaye beqinisekisa ukufumaneka kwabo, abafanelekileyo baza kuvela apha.",
+      "emptyTip": "Icebiso: imfuno yeminyaka yamava okanye ye-NQF isusa wonke umntu ongayichazanga. Yithambise kwisithuba ukuba ayibalulekanga kakhulu.",
+      "emptyEdit": "Hlela iimfuno zesithuba"
     },
     "status": {
       "draft": "Uyilo",

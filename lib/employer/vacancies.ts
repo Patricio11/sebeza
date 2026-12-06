@@ -1073,11 +1073,22 @@ async function maybeSubmitSkillSuggestion(args: {
 const VALID_SENIORITY: Seniority[] = ["junior", "intermediate", "senior"];
 
 /**
- * Build the public-search filter set from a vacancy. One ranking source of
+ * Build the search filter set from a vacancy. One ranking source of
  * truth: the same `searchProfilesQuery` used by /search runs against these
- * filters. Profession + required skills get concatenated into the FTS
- * `query` (they live in the search_vector index already). Province is the
- * slug; the query layer ILIKE-matches it against the human label.
+ * filters.
+ *
+ * 2026-12-06 rebuild (founder call): required skills RANK candidates,
+ * they never exclude one. Before this, the profession label and every
+ * required skill label were concatenated into one free-text query, and
+ * `websearch_to_tsquery` ANDs every word: a vacancy asking for five
+ * skills only matched people holding all five, so each skill an
+ * employer added made the list SHORTER (the demo IT Support vacancy
+ * showed 0 matches while 12 local seekers held at least one of its
+ * skills). Now:
+ *   - the profession is an exact filter (primary or secondary);
+ *   - skills travel as `skillGroups` and order the list by coverage;
+ *   - people just outside the exact set come back as close matches.
+ * Province is the slug; the query layer maps it to the stored label.
  *
  * Seniority is only forwarded if the vacancy uses the canonical lowercase
  * value (`junior` / `intermediate` / `senior`)  the create-form catalog
@@ -1087,9 +1098,16 @@ const VALID_SENIORITY: Seniority[] = ["junior", "intermediate", "senior"];
 // callers. This is a pure sync mapping used by matchVacancyCandidates()
 // below; if a caller ever needs the filters directly, move to a sibling
 // plain module rather than re-exporting from here.
-async function vacancyToSearchFilters(
-  vacancy: VacancyRow,
-): Promise<SearchFilters> {
+async function vacancyToSearchFilters(vacancy: VacancyRow): Promise<{
+  filters: SearchFilters;
+  professionLabel: string;
+  seniority: Seniority | null;
+  /** One inner array per required skill: its slug plus aliases. */
+  skillGroups: string[][];
+  /** The old concatenated string, kept ONLY as the demand term on the
+   *  search_events row so national skills-demand reads are unchanged. */
+  demandTerms: string;
+}> {
   // 2026-08-24 (docs/SKILLS_CATEGORIES_MATCHING_PLAN.md)  resolve
   // labels through the LIVE taxonomy, not the frozen mock. The old
   // MOCK_SKILLS lookup silently dropped every admin-promoted skill
@@ -1110,7 +1128,10 @@ async function vacancyToSearchFilters(
   const skillLabels = expandedSlugs
     .map((slug) => labelBySlug.get(slug) ?? MOCK_SKILLS.find((sk) => sk.slug === slug)?.label)
     .filter((label): label is string => Boolean(label));
-  const query = [professionLabel, ...skillLabels].join(" ").trim();
+  const demandTerms = [professionLabel, ...skillLabels].join(" ").trim();
+  const skillGroups = vacancy.skillSlugs.map((slug) =>
+    matcher.expandSlugs([slug]),
+  );
 
   const seniorityNormalised =
     vacancy.seniority && VALID_SENIORITY.includes(
@@ -1119,8 +1140,9 @@ async function vacancyToSearchFilters(
       ? (vacancy.seniority.toLowerCase() as Seniority)
       : null;
 
-  return {
-    query: query || undefined,
+  const filters: SearchFilters = {
+    // Exact profession (primary or secondary), NOT free text.
+    profession: professionLabel,
     province: vacancy.provinceSlug,
     city: vacancy.citySlug ?? null,
     seniority: seniorityNormalised,
@@ -1135,10 +1157,20 @@ async function vacancyToSearchFilters(
         : undefined,
     minYearsExperience: vacancy.minYearsExperience,
     minNqfLevel: vacancy.minNqfLevel,
-    // Informational matched-count on the match page; never ordering.
     skillSlugs: expandedSlugs.length > 0 ? expandedSlugs : undefined,
   };
+  return {
+    filters,
+    professionLabel,
+    seniority: seniorityNormalised,
+    skillGroups,
+    demandTerms,
+  };
 }
+
+/** Close matches shown under the exact list. Small on purpose: it is a
+ *  second look, not a second haystack. */
+const CLOSE_MATCH_LIMIT = 20;
 
 export interface VacancyMatchResult {
   filters: SearchFilters;
@@ -1146,6 +1178,13 @@ export interface VacancyMatchResult {
   candidates: SearchResultRow[];
   /** Honest-supply counts over the full match set (not just the visible page). */
   counts: { total: number; saCitizen: number; foreignNational: number };
+  /**
+   * People who pass every hard gate (place, availability, years, NQF)
+   * but sit just outside the exact set: the right profession at another
+   * level, or another profession holding enough of the required skills.
+   * Never counted in `counts` and never swept up by "Select all".
+   */
+  closeMatches: SearchResultRow[];
 }
 
 /**
@@ -1174,12 +1213,47 @@ export async function matchVacancyCandidates(
 ): Promise<VacancyMatchResult | null> {
   const vacancy = await getMyVacancy(vacancyId);
   if (!vacancy) return null;
-  const filters = await vacancyToSearchFilters(vacancy);
-  const [search, counts] = await Promise.all([
-    searchProfilesQuery(filters),
-    countMatchesByCitizenship(filters),
+  const { filters, professionLabel, seniority, skillGroups, demandTerms } =
+    await vacancyToSearchFilters(vacancy);
+  // Block enforcement: a seeker who blocked this org must not surface
+  // on its match list (the public /search path already honours this
+  // when it knows the caller's org).
+  const scoped: SearchFilters = {
+    ...filters,
+    callerOrgId: vacancy.organizationId,
+  };
+  // The close set drops the two "exact" axes and keeps every hard gate.
+  const closeFilters: SearchFilters = {
+    ...scoped,
+    profession: null,
+    seniority: null,
+  };
+  const [search, counts, close] = await Promise.all([
+    searchProfilesQuery(scoped, {
+      rankBySkills: true,
+      skillGroups,
+      eventTerms: demandTerms,
+    }),
+    countMatchesByCitizenship(scoped),
+    searchProfilesQuery(closeFilters, {
+      skillGroups,
+      closeTo: {
+        profession: professionLabel,
+        seniority,
+        // A third of the required skills, at least one: on a 9-skill
+        // vacancy one shared "Microsoft Excel" is noise, three is a lead.
+        minSharedSkills: Math.max(1, Math.ceil(skillGroups.length / 3)),
+      },
+      recordEvent: false,
+      limit: CLOSE_MATCH_LIMIT,
+    }),
   ]);
-  return { filters, candidates: search.profiles, counts };
+  return {
+    filters,
+    candidates: search.profiles,
+    counts,
+    closeMatches: close.profiles,
+  };
 }
 
 export async function transitionVacancyStatus(

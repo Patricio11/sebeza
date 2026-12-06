@@ -18,7 +18,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { MultiSelectComboboxField } from "@/components/ui/MultiSelectComboboxField";
 import { Button } from "@/components/ui/Button";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { updateSkills } from "@/lib/profile/actions";
 import { SKILLS, PROFESSION_SKILLS_MAP } from "@/lib/mock/taxonomy";
 import { useSessionDraft } from "@/lib/hooks/useSessionDraft";
@@ -47,6 +47,8 @@ interface Props {
    *  first in the picker. Optional; when missing, the picker falls
    *  back to alphabetical only. */
   professionSlug?: string;
+  /** Human label for the "Suggested for ..." line. */
+  professionLabel?: string;
   /** Phase 23.4  the LIVE skill catalogue from the `skills` table (via
    *  `getSkills()`), so admin-added + Phase-19 canonicalized skills appear.
    *  Falls back to the frozen constant when not passed (old callers/tests).
@@ -55,7 +57,12 @@ interface Props {
   skillOptions?: Array<{ slug: string; label: string; category?: string }>;
 }
 
-export function SkillsEditor({ initial, professionSlug, skillOptions }: Props) {
+export function SkillsEditor({
+  initial,
+  professionSlug,
+  professionLabel,
+  skillOptions,
+}: Props) {
   const t = useTranslations("seekerDash.skillsGroups");
   const catalogue = skillOptions ?? SKILLS;
   const [items, setItems] = useState<SkillState[]>(initial);
@@ -255,68 +262,89 @@ export function SkillsEditor({ initial, professionSlug, skillOptions }: Props) {
     },
   ];
 
+  // One-tap suggestions for the seeker's profession. A first-time
+  // seeker (a new graduate above all) should not have to guess what to
+  // type: the skills employers ask for in their field are right there.
+  const heldSlugs = new Set(items.map((i) => i.slug));
+  const atCap = items.length >= MAX_PROFILE_SKILLS;
+  const quickAdds = (
+    professionSlug ? (PROFESSION_SKILLS_MAP[professionSlug] ?? []) : []
+  )
+    .filter((slug) => canonicalSlugs.has(slug) && !heldSlugs.has(slug))
+    .slice(0, 8)
+    .map((slug) => ({
+      slug,
+      label: catalogue.find((c) => c.slug === slug)?.label ?? slug,
+    }));
+
   const renderCard = (s: SkillState) => (
     <li
       key={s.slug}
-      className="flex items-center justify-between gap-4 rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] px-4 py-3"
+      className="rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] px-4 py-3"
     >
-      <div className="min-w-0">
-        <div className="truncate font-medium">{s.label}</div>
-        <div className="text-xs text-[color:var(--color-ink-soft)]">
-          Proficiency: {s.proficiency}/5
-          {s.yearsOfExperience !== null && (
-            <>
-              {" "}
-              {s.yearsOfExperience === 0
-                ? "<1 yr"
-                : `${s.yearsOfExperience} yr${s.yearsOfExperience === 1 ? "" : "s"}`}
-            </>
-          )}
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 pt-1.5 font-medium [overflow-wrap:anywhere]">
+          {s.label}
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div
-          className="flex items-center gap-0.5"
-          role="group"
-          aria-label="Proficiency"
-        >
-          {[1, 2, 3, 4, 5].map((level) => (
-            <button
-              key={level}
-              type="button"
-              aria-label={`Set proficiency ${level}`}
-              onClick={() => setProficiency(s.slug, level)}
-              className="size-3 rounded-full"
-              style={{
-                background:
-                  level <= s.proficiency
-                    ? "var(--color-brand)"
-                    : "var(--color-hairline)",
-              }}
-            />
-          ))}
-        </div>
-        {/* Phase 9.9  per-skill years input. 5ch wide so the
-                    row stays single-line at 360px. NULL when blank. */}
-        <input
-          type="number"
-          min={0}
-          max={60}
-          inputMode="numeric"
-          placeholder="yrs"
-          aria-label={`Years of ${s.label}`}
-          value={s.yearsOfExperience ?? ""}
-          onChange={(e) => setYears(s.slug, e.target.value)}
-          className="h-7 w-14 rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] px-1.5 text-xs"
-        />
         <button
           type="button"
-          aria-label={`Remove ${s.label}`}
+          aria-label={t("remove", { skill: s.label })}
           onClick={() => removeSkill(s.slug)}
-          className="text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-danger)]"
+          className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[color:var(--color-ink-soft)] hover:bg-[color:var(--color-surface-sunk)] hover:text-[color:var(--color-danger)]"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+        {/* Level: five 36px tap targets (the old dots were 12px, which
+            no thumb hits), with the level in words beside them. */}
+        <div className="flex items-center gap-2">
+          <div
+            className="-ml-1.5 flex items-center"
+            role="radiogroup"
+            aria-label={t("levelFor", { skill: s.label })}
+          >
+            {[1, 2, 3, 4, 5].map((level) => (
+              <button
+                key={level}
+                type="button"
+                role="radio"
+                aria-checked={s.proficiency === level}
+                aria-label={t(`level${level}`)}
+                onClick={() => setProficiency(s.slug, level)}
+                className="flex h-9 w-6 items-center justify-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-3.5 rounded-full"
+                  style={{
+                    background:
+                      level <= s.proficiency
+                        ? "var(--color-brand)"
+                        : "var(--color-hairline)",
+                  }}
+                />
+              </button>
+            ))}
+          </div>
+          <span className="min-w-[3.25rem] text-xs text-[color:var(--color-ink-soft)]">
+            {t(`level${s.proficiency}`)}
+          </span>
+        </div>
+        <label className="flex items-center gap-2 text-xs text-[color:var(--color-ink-soft)]">
+          {t("years")}
+          <input
+            type="number"
+            min={0}
+            max={60}
+            inputMode="numeric"
+            placeholder={t("yearsPlaceholder")}
+            aria-label={t("yearsFor", { skill: s.label })}
+            value={s.yearsOfExperience ?? ""}
+            onChange={(e) => setYears(s.slug, e.target.value)}
+            className="h-9 w-14 rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] px-2 text-sm text-[color:var(--color-ink)]"
+          />
+        </label>
       </div>
     </li>
   );
@@ -325,7 +353,7 @@ export function SkillsEditor({ initial, professionSlug, skillOptions }: Props) {
     <div className="space-y-4">
       {items.length === 0 ? (
         <p className="rounded-[var(--radius-sm)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-4 text-sm text-[color:var(--color-ink-soft)]">
-          No skills yet. Pick one or two below to start.
+          {t("empty")}
         </p>
       ) : (
         groups
@@ -357,20 +385,46 @@ export function SkillsEditor({ initial, professionSlug, skillOptions }: Props) {
           list above with default proficiency=3 and null years;
           inline UI on each row lets the user adjust. */}
       <div className="border-t border-dashed border-[color:var(--color-hairline)] pt-4">
+        {quickAdds.length > 0 && !atCap && (
+          <div className="mb-4">
+            <p className="mb-2 text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]">
+              {professionLabel
+                ? t("suggestedFor", { profession: professionLabel })
+                : t("suggested")}
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              {quickAdds.map((q) => (
+                <li key={q.slug}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handlePickerChange([...items.map((i) => i.slug), q.slug])
+                    }
+                    className="inline-flex h-9 items-center gap-1 rounded-[var(--radius-pill)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-ink)] hover:border-[color:var(--color-ink)]"
+                  >
+                    <Plus className="size-3.5" aria-hidden="true" />
+                    {q.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <MultiSelectComboboxField
           id="skill-picker"
-          label="Add skills"
-          helpText="Type to search the catalogue. Can't find a skill? Type it anyway and add it - it goes to our team for review, shows as pending on your profile, and you'll be notified the moment it's approved."
+          label={t("addLabel", { n: items.length, max: MAX_PROFILE_SKILLS })}
+          hideSelectedChips
+          helpText={t("addHelp")}
           values={items.map((i) => i.slug)}
           onChange={handlePickerChange}
           options={catalogue.map((s) => ({ value: s.slug, label: s.label }))}
           suggestedValues={
             professionSlug ? (PROFESSION_SKILLS_MAP[professionSlug] ?? []) : []
           }
-          placeholder="Type to search skills…"
+          placeholder={t("addPlaceholder")}
           allowOther
-          otherLabel="Skill not listed?"
-          otherHint="Can't find your skill? Just keep typing it and add it - our team reviews new skills."
+          otherLabel={t("otherLabel")}
+          otherHint={t("otherHint")}
           splitOtherOnComma
         />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
