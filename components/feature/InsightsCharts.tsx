@@ -40,10 +40,10 @@ export function InsightsCharts({ trend, demand }: Props) {
   };
 
   return (
-    <div className="grid gap-10 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
       {/* Trend */}
-      <figure>
-        <figcaption className="mb-3 flex items-baseline justify-between border-b border-[color:var(--color-hairline)] pb-2">
+      <figure className="min-w-0">
+        <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-[color:var(--color-hairline)] pb-2">
           <div>
             <div className="text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--color-ink-soft)]">
               Trend
@@ -107,8 +107,8 @@ export function InsightsCharts({ trend, demand }: Props) {
       </figure>
 
       {/* Skills gap */}
-      <figure>
-        <figcaption className="mb-3 flex items-baseline justify-between border-b border-[color:var(--color-hairline)] pb-2">
+      <figure className="min-w-0">
+        <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-[color:var(--color-hairline)] pb-2">
           <div>
             <div className="text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--color-ink-soft)]">
               Demand

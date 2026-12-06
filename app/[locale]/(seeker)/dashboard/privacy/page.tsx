@@ -195,15 +195,20 @@ export default async function PrivacyPage({
             const c = rows[purpose] ?? FALLBACK_CONSENT[purpose];
             return (
               <li key={purpose}>
-                <ConsentRow
-                  purpose={purpose}
-                  label={PURPOSE_LABEL[purpose]}
-                  body={PURPOSE_BODY[purpose]}
-                  explainer={PURPOSE_EXPLAINER[purpose]}
-                  initialState={c.state}
-                  grantedAt={c.grantedAt}
-                  version={c.version}
-                />
+                {/* ConsentRow renders its own <li>. Nesting it directly in
+                    this <li> is invalid HTML and raised a hydration error
+                    on every load, so it gets its own list. */}
+                <ul>
+                  <ConsentRow
+                    purpose={purpose}
+                    label={PURPOSE_LABEL[purpose]}
+                    body={PURPOSE_BODY[purpose]}
+                    explainer={PURPOSE_EXPLAINER[purpose]}
+                    initialState={c.state}
+                    grantedAt={c.grantedAt}
+                    version={c.version}
+                  />
+                </ul>
                 {/* Phase 11.3.1  pause control sits directly under the
                     searchability toggle. Hidden when consent is off. */}
                 {purpose === "searchability" && (

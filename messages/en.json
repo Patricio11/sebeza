@@ -10,17 +10,21 @@
     "signUp": "Get started",
     "insights": "Insights",
     "menu": "Menu",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "howItWorks": "How it works",
+    "contact": "Contact"
   },
   "landing": {
     "hero": {
       "subhead": "Sebenza matches South African talent to work by skill and place, with employment data you can actually trust.",
-      "eyebrow": "A national talent register · 2026",
+      "eyebrow": "A national talent register",
       "h1a": "South Africa's",
       "h1b": "talent.",
       "h1cItalic": "Visible.",
       "h1cRest": "In real time.",
-      "scrollCue": "Scroll · the bulletin"
+      "scrollCue": "Scroll · the bulletin",
+      "seekerLead": "Looking for work?",
+      "seekerCta": "Create your free profile"
     },
     "chips": {
       "chefs": "Chefs",
@@ -40,7 +44,8 @@
       "trackedSkills": "Tracked skills",
       "freshnessConfidence": "Freshness confidence",
       "freshnessBody": "Weighted share of statuses confirmed in the last 30 days. Stale data is honestly down-ranked, never spun.",
-      "insightsLink": "See the national insights"
+      "insightsLink": "See the national insights",
+      "lmiLabel": "Sebenza labour market index"
     },
     "pulse": {
       "bulletin": "Bulletin",
@@ -70,7 +75,7 @@
       "d4": "Works on",
       "c4": "360 px Android, 3G, four launch languages.",
       "quote": "The trustworthy, real-time layer for South African work.",
-      "cite": "Sebenza · strategy brief, 2026"
+      "cite": "Sebenza · our founding commitment"
     },
     "pillarsHeader": {
       "eyebrow": "What we do",
@@ -92,7 +97,23 @@
       "q5": "How is my personal information protected?",
       "a5": "Sebenza is built around POPIA, South Africa's data protection law. You give specific consent for each way your information is used, and you can pause your visibility or withdraw consent at any time. Sensitive fields are encrypted, public pages are redacted, and every access to your personal information is logged.",
       "q6": "What does “verified” mean on a profile?",
-      "a6": "A verification badge means the platform actually verified something, for example an employer confirming a work record. Every profile starts as “unverified” and we say so honestly; badges are never bought or assumed. Statistics count a hire only when it is confirmed through the platform."
+      "a6": "A badge appears only when the platform has actually checked something. Every profile starts as “unverified” and we say so honestly; badges are never bought or assumed. Qualifications are self-declared unless they are marked as checked. Statistics count a hire only when it is confirmed through the platform.",
+      "q7": "What happens after I create a profile?",
+      "a7": "Your profile becomes searchable once you give consent. Verified employers can then find you by profession, skills and location, and invite you to a specific vacancy. You get a notification, read the role, and choose to accept or decline. Keeping your status and skills up to date moves you higher in search.",
+      "q8": "Can I apply for jobs on Sebenza?",
+      "a8": "Sebenza is not a job board, so there is no list of adverts to scroll through. Employers search for people and invite them. If an employer shares a Sebenza application link with you, you can apply to that role directly.",
+      "q9": "I am a student or a new graduate with no experience. Can I join?",
+      "a9": "Yes. List your qualification, your skills and when you expect to finish, and say what work you are open to, including internships and graduate roles. Employers can search for exactly that. The Career Compass in your dashboard shows which skills employers are looking for, so you know what to learn next.",
+      "q10": "Will I ever be asked to pay?",
+      "a10": "No. Sebenza never charges job seekers. No genuine employer will ask you for money for a job, an interview, training or a uniform. If anyone does, do not pay, and report it to info@sebenzasa.com.",
+      "q11": "How do I delete my profile or my data?",
+      "a11": "Open Privacy and consent in your dashboard. From there you can download your data, pause your visibility, or erase your account. Erasing hides your profile immediately and deletes it permanently after 30 days.",
+      "q12": "How much data does Sebenza use?",
+      "a12": "Sebenza is built for entry-level Android phones and slow connections: pages are light and photos are compressed. It is not data-free, so your network's normal data charges apply.",
+      "q13": "I am an employer. How do I start?",
+      "a13": "Register your organisation and upload your company documents. Our team reviews them, and once you are approved you can search, create vacancies and invite people. Contact details are revealed only with the candidate's consent, and every reveal is recorded.",
+      "moreLead": "Still have a question?",
+      "moreCta": "Contact us"
     },
     "finalCta": {
       "eyebrow": "Built for South Africa · by South Africa",
@@ -148,7 +169,15 @@
       "terms": "Terms",
       "accessibility": "Accessibility",
       "language": "Language",
-      "rights": "© {year} Sebenza. A national talent platform for South Africa."
+      "rights": "© {year} Sebenza. A national talent platform for South Africa.",
+      "platform": "Platform",
+      "forSeekers": "For job seekers",
+      "forEmployers": "For employers",
+      "contact": "Contact",
+      "contactPage": "Contact us",
+      "followUs": "Follow Sebenza",
+      "languageNote": "Legal and consent text stays in English until it has been professionally translated. It is never machine-translated.",
+      "signoff": "South African talent. Visible. In real time."
     }
   },
   "marketing": {
@@ -528,7 +557,7 @@
       "seekerHint": "We never show your ID number, documents, or contact details in search results, even to verified employers, until you consent."
     },
     "report": "Report this profile",
-    "redacted": "(Surname is hidden in public search until you consent to be contacted.)",
+    "redacted": "Surname is hidden. It is shared only with a verified employer, and only with this person's consent.",
     "projectsEyebrow": "Evidence",
     "projects": "Work & projects",
     "projectsSelfDeclared": "Self-declared by the candidate. Sebenza does not verify project links or images."
@@ -1619,5 +1648,37 @@
       "logHire": "Log this hire"
     },
     "footer": "Cancelling tells the candidate straight away. To reschedule, cancel the old time and schedule a new one; the seeker sees every change on their invitation."
+  },
+  "contact": {
+    "meta": {
+      "title": "Contact",
+      "description": "How to reach the Sebenza team: general questions, employers and partners, and privacy requests."
+    },
+    "eyebrow": "Get in touch",
+    "h1": "Contact Sebenza",
+    "lead": "One inbox, read by people. Tell us who you are and what you need, and we will reply by email.",
+    "responseTime": "We aim to reply within 5 business days.",
+    "general": {
+      "title": "General questions",
+      "body": "Help with your account or profile, something that is not working, or feedback about the platform."
+    },
+    "employers": {
+      "title": "Employers and partners",
+      "body": "Hiring through Sebenza, organisation verification, or working with us as a college, department or programme."
+    },
+    "privacy": {
+      "title": "Privacy and your data",
+      "body": "Requests to our Information Officer under POPIA or PAIA: access, correction, deletion, or a complaint."
+    },
+    "report": {
+      "title": "Report a scam or abuse",
+      "body": "Sebenza never charges job seekers. If someone using Sebenza asks you for money or behaves badly, tell us."
+    },
+    "emailCta": "Email {email}",
+    "social": {
+      "title": "Follow Sebenza",
+      "body": "News and tips, on the platforms you already use. For help with your account, email is fastest."
+    },
+    "operator": "Sebenza is operated by Yetotec (Pty) Ltd, South Africa."
   }
 }

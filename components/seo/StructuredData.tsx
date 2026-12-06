@@ -9,8 +9,7 @@
  * Rules:
  *   - Every builder states only facts the page already renders
  *     (Redaction Rule: no fields beyond the public payload).
- *   - `sameAs` ships empty until real social profiles exist
- *     (SOCIAL_PROFILES flagged UNKNOWN in the plan's §1 inputs).
+ *   - `sameAs` lists only the live profiles in SOCIAL_LINKS (lib/seo).
  *   - PersonJsonLd is mounted ONLY when the profile is indexable
  *     (searchability consent granted  D3): structured data must not
  *     out-reach the robots meta.
@@ -26,6 +25,7 @@ import {
   LEGAL_NAME,
   SITE_DESCRIPTION,
   SITE_URL,
+  SOCIAL_LINKS,
   SUPPORT_EMAIL,
   TAGLINE,
 } from "@/lib/seo";
@@ -63,7 +63,7 @@ export function OrganizationJsonLd() {
           contactType: "customer support",
           availableLanguage: ["en", "zu", "xh", "af"],
         },
-        sameAs: [],
+        sameAs: SOCIAL_LINKS.map((s) => s.href),
       }}
     />
   );

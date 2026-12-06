@@ -327,7 +327,7 @@ async function ProfileHero({
         className="pointer-events-none absolute -right-32 -top-20 size-[460px] opacity-[0.06]"
       />
 
-      <div className="relative mx-auto grid max-w-[1320px] grid-cols-12 gap-8 px-5 py-10 md:gap-12 md:px-10 md:py-14">
+      <div className="relative mx-auto grid max-w-[1320px] grid-cols-12 gap-x-0 gap-y-8 px-5 py-10 md:gap-12 md:px-10 md:py-14">
         {/* Identity column */}
         <div className="col-span-12 md:col-span-7">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-end">
@@ -371,7 +371,7 @@ async function ProfileHero({
                     className="size-3.5 text-[color:var(--color-brand)]"
                     aria-hidden="true"
                   />
-                  {profile.city}, {profile.province}
+                  {[profile.city?.trim(), profile.province].filter(Boolean).join(", ")}
                 </span>
                 {profile.nationality && (
                   <>
@@ -737,7 +737,9 @@ async function ProfileBody({
 }) {
   return (
     <div className="mx-auto max-w-[1320px] px-5 py-16 md:px-10 md:py-24">
-      <div className="grid grid-cols-12 gap-8 md:gap-16">
+      {/* gap-x-0 on phones: 11 column gaps of 32px exceed a 360px screen
+          and pushed every section 13px past the right edge. */}
+      <div className="grid grid-cols-12 gap-x-0 gap-y-8 md:gap-16">
         {/* Single main column  sections stacked, full-width, editorial */}
         <div className="col-span-12 space-y-20 md:col-span-9">
           {profile.academic && (
@@ -748,7 +750,11 @@ async function ProfileBody({
             />
           )}
 
-          <SkillsSection skills={profile.topSkills} />
+          {/* Hidden when empty: a bare "Skills" heading over nothing reads
+              as a broken page. */}
+          {profile.topSkills && profile.topSkills.length > 0 && (
+            <SkillsSection skills={profile.topSkills} />
+          )}
 
           {/* Languages (docs/PROFILE_LANGUAGES_PLAN.md)  self-declared
               spoken/written levels, review-time info for recruiters.

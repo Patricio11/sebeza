@@ -11,17 +11,21 @@
     "signUp": "Qalisa",
     "insights": "Imininingwane",
     "menu": "Imenyu",
-    "skipToContent": "Yeqela kokuqukethwe"
+    "skipToContent": "Yeqela kokuqukethwe",
+    "howItWorks": "Isebenza kanjani",
+    "contact": "Xhumana nathi"
   },
   "landing": {
     "hero": {
       "subhead": "USebenza uhlanganisa ithalente lase-South Africa nomsebenzi ngekhono nangendawo, ngedatha yezomsebenzi ongayethemba ngempela.",
-      "eyebrow": "Uhlu lwethalente lukazwelonke · 2026",
+      "eyebrow": "Uhlu lwethalente lukazwelonke",
       "h1a": "Ithalente",
       "h1b": "lase-South Africa.",
       "h1cItalic": "Liyabonakala.",
       "h1cRest": "Khona manje.",
-      "scrollCue": "Skrola · ibhulethini"
+      "scrollCue": "Skrola · ibhulethini",
+      "seekerLead": "Ufuna umsebenzi?",
+      "seekerCta": "Yakha iphrofayela yakho mahhala"
     },
     "search": {
       "professionLabel": "Umsebenzi noma ikhono",
@@ -65,7 +69,15 @@
       "terms": "Imigomo",
       "accessibility": "Ukufinyeleleka",
       "language": "Ulimi",
-      "rights": "© {year} Sebenza. Iplatifomu kazwelonke yethalente yase-South Africa."
+      "rights": "© {year} Sebenza. Iplatifomu kazwelonke yethalente yase-South Africa.",
+      "platform": "Iplatifomu",
+      "forSeekers": "Abafuna umsebenzi",
+      "forEmployers": "Abaqashi",
+      "contact": "Xhumana",
+      "contactPage": "Xhumana nathi",
+      "followUs": "Landela uSebenza",
+      "languageNote": "Imibhalo yezomthetho neyemvume ihlala ingesiNgisi ize ihunyushwe ngochwepheshe. Ayilokothi ihunyushwe ngomshini.",
+      "signoff": "Ithalente lase-South Africa. Liyabonakala. Khona manje."
     },
     "chips": {
       "chefs": "Abapheki",
@@ -115,7 +127,7 @@
       "d4": "Kusebenza ku",
       "c4": "I-Android engu-360 px, i-3G, izilimi ezine zokwethulwa.",
       "quote": "Isendlalelo esithembekile, sesikhathi sangempela somsebenzi wase-South Africa.",
-      "cite": "Sebenza · umbiko wesu, 2026"
+      "cite": "Sebenza · isibopho sethu"
     },
     "pillarsHeader": {
       "eyebrow": "Esikwenzayo",
@@ -137,7 +149,23 @@
       "q5": "Ulwazi lwami lomuntu siqu luvikelwa kanjani?",
       "a5": "USebenza wakhiwe ngokuzungeza i-POPIA, umthetho wase-South Africa wokuvikela idatha. Unikeza imvume ethile ngendlela ngayinye ulwazi lwakho olusetshenziswa ngayo, futhi ungamisa ukubonakala kwakho noma uhoxise imvume noma nini. Amasimu abucayi ayabethelwa, amakhasi omphakathi ayafihlwa, futhi konke ukufinyelela kulwazi lwakho kuyarekhodwa.",
       "q6": "Kusho ukuthini “kuqinisekisiwe” kwiphrofayela?",
-      "a6": "Ibheji lokuqinisekisa lisho ukuthi iplatifomu iqinisekise into ngempela, isibonelo umqashi eqinisekisa irekhodi lomsebenzi. Yonke iphrofayela iqala ithi “akuqinisekisiwe” futhi sikusho lokho ngobuqotho; amabheji awathengwa futhi awacatshangelwa. Izibalo zibala ukuqashwa kuphela uma kuqinisekisiwe ngeplatifomu."
+      "a6": "Ibheji lokuqinisekisa lisho ukuthi iplatifomu iqinisekise into ngempela, isibonelo umqashi eqinisekisa irekhodi lomsebenzi. Yonke iphrofayela iqala ithi “akuqinisekisiwe” futhi sikusho lokho ngobuqotho; amabheji awathengwa futhi awacatshangelwa. Izibalo zibala ukuqashwa kuphela uma kuqinisekisiwe ngeplatifomu.",
+      "moreLead": "Usenombuzo?",
+      "moreCta": "Xhumana nathi",
+      "q7": "Kwenzekani ngemva kokwakha iphrofayela?",
+      "a7": "Iphrofayela yakho iyatholakala ekusesheni uma usunikeze imvume. Abaqashi abaqinisekisiwe bangakuthola ngomsebenzi wakho, amakhono nendawo, bese bekumema esikhaleni esithile somsebenzi. Uthola isaziso, ufunde ngomsebenzi, bese ukhetha ukwamukela noma ukwenqaba. Ukugcina isimo sakho namakhono akho kusesikhathini kukukhuphulela phezulu ekusesheni.",
+      "q8": "Ngingafaka isicelo somsebenzi kuSebenza?",
+      "a8": "USebenza akuyona ibhodi yemisebenzi, ngakho alukho uhlu lwezikhangiso ongaludlulisa. Abaqashi bafuna abantu bese bebamema. Uma umqashi ekuthumelela isixhumanisi sokufaka isicelo sikaSebenza, ungafaka isicelo salowo msebenzi ngqo.",
+      "q9": "Ngingumfundi noma ngisanda kuthola iziqu, anginalo ulwazi lomsebenzi. Ngingajoyina?",
+      "a9": "Yebo. Bhala iziqu zakho, amakhono akho nokuthi ulindele ukuqeda nini, bese usho ukuthi uvulekele muphi umsebenzi, kuhlanganise ama-internship nezikhundla zabasanda kuthola iziqu. Abaqashi bangasesha khona lokho. I-Career Compass kudeshibhodi yakho ikhombisa amakhono afunwa ngabaqashi, ukuze wazi ukuthi ufunde ini ngokulandelayo.",
+      "q10": "Ngiyoke ngicelwe ukukhokha?",
+      "a10": "Cha. USebenza akalokothi akhokhise abafuna umsebenzi. Akekho umqashi wangempela oyokucela imali ngomsebenzi, inhlolokhono, ukuqeqeshwa noma iyunifomu. Uma kukhona okwenzayo, ungakhokhi, futhi ukubike ku-info@sebenzasa.com.",
+      "q11": "Ngiyisusa kanjani iphrofayela yami noma idatha yami?",
+      "a11": "Vula okuthi Ubumfihlo nemvume kudeshibhodi yakho. Lapho ungalanda idatha yakho, umise okwesikhashana ukubonakala kwakho, noma usule i-akhawunti yakho. Ukusula kufihla iphrofayela yakho ngokushesha, bese kuyisusa unomphela ngemva kwezinsuku ezingu-30.",
+      "q12": "USebenza usebenzisa idatha engakanani?",
+      "a12": "USebenza wakhelwe amafoni e-Android ashibhile noxhumano oluhamba kancane: amakhasi alula nezithombe ziyancishiswa. Akuyona into engasebenzisi idatha, ngakho izindleko ezijwayelekile zedatha zenethiwekhi yakho ziyasebenza.",
+      "q13": "Ngingumqashi. Ngiqala kanjani?",
+      "a13": "Bhalisa inhlangano yakho bese ulayisha imibhalo yenkampani yakho. Ithimba lethu liyayibuyekeza, futhi uma usuvunyelwe ungasesha, wakhe izikhala zomsebenzi futhi umeme abantu. Imininingwane yokuxhumana ivezwa kuphela ngemvume yalowo ofuna umsebenzi, futhi konke ukuvezwa kuyaqoshwa."
     },
     "finalCta": {
       "eyebrow": "Yakhelwe i-South Africa · yi-South Africa",
@@ -360,7 +388,6 @@
       "seekerHint": "Asilokothi sibonise inombolo yakho kamazisi, amadokhumenti noma imininingwane yokuxhumana emiphumeleni yokusesha, ngisho nakubaqashi abaqinisekisiwe, uze uvume."
     },
     "report": "Bika le phrofayela",
-    "redacted": "(Isibongo sifihliwe ekusesheni komphakathi uze uvume ukuxhunywa.)",
     "projectsEyebrow": "Ubufakazi",
     "projects": "Umsebenzi namaphrojekthi",
     "projectsSelfDeclared": "Kushiwo umuntu ngokwakhe. I-Sebenza ayiziqinisekisi izixhumanisi noma izithombe zephrojekthi."
@@ -1562,5 +1589,31 @@
       "logHire": "Bhala lokhu kuqashwa"
     },
     "footer": "Ukukhansela kutshela umuntu ngokushesha. Ukuhlela kabusha, khansela isikhathi esidala bese uhlela esisha; umfuni-msebenzi ubona lonke ushintsho esimemeni sakhe."
+  },
+  "contact": {
+    "meta": {
+      "title": "Xhumana nathi"
+    },
+    "eyebrow": "Xhumana nathi",
+    "h1": "Xhumana noSebenza",
+    "emailCta": "Thumela i-imeyili ku-{email}",
+    "general": {
+      "title": "Imibuzo ejwayelekile",
+      "body": "Usizo nge-akhawunti noma iphrofayela yakho, okuthile okungasebenzi, noma umbono ngeplatifomu."
+    },
+    "employers": {
+      "title": "Abaqashi nozakwethu",
+      "body": "Ukuqasha ngoSebenza, ukuqinisekiswa kwenhlangano, noma ukusebenzisana nathi njengekolishi, umnyango noma uhlelo."
+    },
+    "social": {
+      "title": "Landela uSebenza",
+      "body": "Izindaba namathiphu, ezinkundleni osuvele uzisebenzisa. Ukuze uthole usizo nge-akhawunti yakho, i-imeyili iyashesha kakhulu."
+    },
+    "lead": "Ibhokisi elilodwa lemiyalezo, elifundwa ngabantu. Sitshele ukuthi ungubani nokuthi udingani, sizokuphendula nge-imeyili.",
+    "responseTime": "Sihlose ukuphendula zingakapheli izinsuku ezingu-5 zomsebenzi.",
+    "report": {
+      "title": "Bika ukukhwabanisa noma ukuhlukumeza",
+      "body": "USebenza akalokothi akhokhise abafuna umsebenzi. Uma othile osebenzisa uSebenza ekucela imali noma eziphatha kabi, sitshele."
+    }
   }
 }

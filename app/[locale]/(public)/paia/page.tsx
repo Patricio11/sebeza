@@ -65,7 +65,7 @@ export default async function PaiaManualPage({
                 <Row k="Postal address" v="8 Hans Strijdom Ave, Cape Town City Centre, Cape Town, 8000" />
                 <Row k="Physical address" v="8 Hans Strijdom Ave, Cape Town City Centre, Cape Town, 8000" />
                 <Row k="Telephone" v="To be published with commercial launch" />
-                <Row k="Email (Information Officer)" v="popia@sebenzasa.com" />
+                <Row k="Email (Information Officer)" v="info@sebenzasa.com" />
                 <Row k="Website" v="https://sebenzasa.com" />
               </tbody>
             </table>
@@ -80,7 +80,7 @@ export default async function PaiaManualPage({
               <tbody>
                 <Row k="Information Officer" v="Patricio Cristo Manuel, Chief Executive Officer, Yetotec (Pty) Ltd" />
                 <Row k="Deputy Information Officer" v="To be designated" />
-                <Row k="Email" v="popia@sebenzasa.com" />
+                <Row k="Email" v="info@sebenzasa.com" />
               </tbody>
             </table>
           </Section>
@@ -205,8 +205,8 @@ export default async function PaiaManualPage({
             <p>
               Complete Form 2 of the PAIA Regulations and submit it to the
               Information Officer at{" "}
-              <a href="mailto:popia@sebenzasa.com" className="underline">
-                popia@sebenzasa.com
+              <a href="mailto:info@sebenzasa.com" className="underline">
+                info@sebenzasa.com
               </a>
               . We respond within{" "}
               <strong>30 calendar days</strong> as required by PAIA, and

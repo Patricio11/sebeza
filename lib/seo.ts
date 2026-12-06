@@ -39,7 +39,20 @@ export const TAGLINE = "South Africa's National Talent Platform";
 export const SITE_TITLE = `${BRAND_NAME} · ${TAGLINE}`;
 export const SITE_DESCRIPTION =
   "Find skilled people near you, or get found for the work you do. South Africa's POPIA-first talent platform. Free for job seekers, honest by design.";
-export const SUPPORT_EMAIL = "popia@sebenzasa.com";
+/** The one public inbox (founder decision 2026-12-06): general, employer,
+ *  privacy and abuse reports all go here until more mailboxes exist. */
+export const SUPPORT_EMAIL = "info@sebenzasa.com";
+
+/**
+ * Official social profiles. Feeds the footer, /contact, and the
+ * Organization JSON-LD `sameAs`. List ONLY accounts that exist and are
+ * posting: a dead or wrong link on a trust-first platform is worse than
+ * no link. Add LinkedIn / TikTok / X here when those pages go live.
+ */
+export const SOCIAL_LINKS: { name: string; href: string }[] = [
+  { name: "Instagram", href: "https://www.instagram.com/sebenzasa" },
+  { name: "Facebook", href: "https://www.facebook.com/sebenzasa" },
+];
 
 /**
  * Keyword set from the Phase 33 plan's §1 inputs. Covers both sides

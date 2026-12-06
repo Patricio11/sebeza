@@ -30,7 +30,15 @@ import { localeUrl } from "@/lib/seo";
  * Bump when static-page CONTENT meaningfully changes (legal-page
  * updates, landing rewrites)  not on every deploy.
  */
-const CONTENT_UPDATED = new Date("2026-07-28");
+const CONTENT_UPDATED = new Date("2026-12-06");
+
+/**
+ * A sitemap route is cached at BUILD time unless told otherwise. With no
+ * revalidate the profile list froze at each deploy: on 2026-12-06 it still
+ * listed 44 profiles from October (the register had 75) and kept
+ * advertising profiles that no longer existed. Rebuild hourly.
+ */
+export const revalidate = 3600;
 
 function localised(path: string): {
   url: string;
@@ -59,6 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/paia", priority: 0.5, changeFrequency: "monthly" },
     { path: "/terms", priority: 0.5, changeFrequency: "monthly" },
     { path: "/accessibility", priority: 0.4, changeFrequency: "monthly" },
+    { path: "/contact", priority: 0.4, changeFrequency: "monthly" },
   ];
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map((s) => ({

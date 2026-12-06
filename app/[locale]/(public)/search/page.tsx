@@ -264,7 +264,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
           query.toLowerCase().includes(p.label.toLowerCase())),
     )?.label ??
     query ??
-    "results";
+    "all professions";
 
   return (
     <>
@@ -297,6 +297,11 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
               <h1 className="mt-3 text-balance font-display text-[clamp(2rem,5.5vw,4.2rem)] leading-[1.05] tracking-[-0.02em]">
                 <span className="tabular text-[color:var(--color-accent)]">
                   {nfmt.format(result.total)}
+                </span>{" "}
+                {/* "4 matches for chef in ..." reads correctly for any count
+                    and any term; the old "4 chef in ..." did not. */}
+                <span className="italic font-light text-[color:var(--color-ink-soft)]">
+                  {result.total === 1 ? "match for" : "matches for"}
                 </span>{" "}
                 <span className="text-[color:var(--color-ink)]">
                   {inferredRole.toLowerCase()}

@@ -4,8 +4,15 @@
  * Replaces the hardcoded "+8.2% MoM" / "+11% MoM" hero chips with computed
  * month-over-month deltas: new active profiles (member_since) and confirmed
  * placements (employer_confirmed, hired_at). Honesty rule: when last month has
- * no baseline (0), we return null and the chip is simply not rendered  we
+ * no usable baseline, we return null and the chip is simply not rendered  we
  * never invent a percentage.
+ *
+ * LIKE FOR LIKE: this month so far is compared with the SAME number of days
+ * of last month (month-to-date vs month-to-date). Comparing a partial month
+ * with a full one reads as a collapse on every 1st-to-20th of the month (the
+ * landing showed "-76.3% MoM" on a 6 December for exactly this reason).
+ * A baseline under MIN_BASELINE is treated as no baseline: a percentage of
+ * two or three sign-ups is noise, not a trend.
  */
 
 import "server-only";
@@ -18,8 +25,10 @@ export interface LandingTrends {
   hiresTrend: string | null;
 }
 
-function formatTrend(thisMonth: number, lastMonth: number): string | null {
-  if (lastMonth <= 0) return null;
+const MIN_BASELINE = 5;
+
+export function formatTrend(thisMonth: number, lastMonth: number): string | null {
+  if (lastMonth < MIN_BASELINE) return null;
   const pct = ((thisMonth - lastMonth) / lastMonth) * 100;
   const rounded = Math.round(pct * 10) / 10;
   const sign = rounded > 0 ? "+" : "";
@@ -35,7 +44,7 @@ export async function getLandingTrends(): Promise<LandingTrends> {
       )::int AS profiles_this,
       COUNT(*) FILTER (
         WHERE member_since >= date_trunc('month', now()) - interval '1 month'
-          AND member_since <  date_trunc('month', now())
+          AND member_since <  now() - interval '1 month'
       )::int AS profiles_last,
       (SELECT COUNT(*)::int FROM placements
         WHERE source = 'employer_confirmed'
@@ -43,7 +52,7 @@ export async function getLandingTrends(): Promise<LandingTrends> {
       (SELECT COUNT(*)::int FROM placements
         WHERE source = 'employer_confirmed'
           AND hired_at >= date_trunc('month', now()) - interval '1 month'
-          AND hired_at <  date_trunc('month', now())) AS hires_last
+          AND hired_at <  now() - interval '1 month') AS hires_last
     FROM profiles
     WHERE deleted_at IS NULL
   `);

@@ -39,7 +39,7 @@ export default async function TermsOfServicePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const lastUpdated = "2026-07-02";
+  const lastUpdated = "2026-12-06";
 
   return (
     <>
@@ -71,7 +71,7 @@ export default async function TermsOfServicePage({
         <article className="mx-auto max-w-[820px] px-6 py-12 md:py-16">
           <Section title="1. Who we are">
             <p>
-              Sebenza (working name) is a South African national
+              Sebenza is a South African national
               talent-intelligence platform operated by{" "}
               <strong>Yetotec (Pty) Ltd</strong>, a company registered in
               South Africa. &ldquo;We&rdquo;, &ldquo;us&rdquo; and
@@ -80,8 +80,8 @@ export default async function TermsOfServicePage({
             </p>
             <p>
               Questions about these terms:{" "}
-              <a href="mailto:popia@sebenzasa.com" className="underline">
-                popia@sebenzasa.com
+              <a href="mailto:info@sebenzasa.com" className="underline">
+                info@sebenzasa.com
               </a>
               .
             </p>
@@ -120,9 +120,8 @@ export default async function TermsOfServicePage({
           <Section title="3. Your account">
             <ul className="my-4 list-disc pl-6 space-y-2">
               <li>
-                You must be at least <strong>14 years old</strong> (the
-                minimum working age under the Basic Conditions of
-                Employment Act) to create a seeker account.
+                You must be at least <strong>18 years old</strong> to
+                create an account. Sebenza does not register children.
               </li>
               <li>
                 The information you provide must be true. Claiming
@@ -132,8 +131,8 @@ export default async function TermsOfServicePage({
               <li>
                 Keep your password to yourself. You are responsible for
                 activity on your account; tell us immediately at{" "}
-                <a href="mailto:popia@sebenzasa.com" className="underline">
-                  popia@sebenzasa.com
+                <a href="mailto:info@sebenzasa.com" className="underline">
+                  info@sebenzasa.com
                 </a>{" "}
                 if you suspect it has been compromised.
               </li>
@@ -277,8 +276,8 @@ export default async function TermsOfServicePage({
               privacy controls. Where practical we warn first; serious
               abuse may result in immediate suspension. Moderation
               decisions can be queried at{" "}
-              <a href="mailto:popia@sebenzasa.com" className="underline">
-                popia@sebenzasa.com
+              <a href="mailto:info@sebenzasa.com" className="underline">
+                info@sebenzasa.com
               </a>
               .
             </p>

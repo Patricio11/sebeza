@@ -57,10 +57,12 @@ export function CookieConsentBanner({ alreadyDecided }: Props) {
       aria-label="Cookie preferences"
       className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-[color:var(--color-ink)] bg-[color:var(--color-surface)] shadow-lg"
     >
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-6 py-5 md:flex-row md:items-center md:justify-between">
-        <div className="max-w-[640px] text-sm text-[color:var(--color-ink)]">
-          <p className="font-medium">Cookies</p>
-          <p className="mt-1 text-[color:var(--color-ink-soft)]">
+      {/* Compact on phones: at 360px the old banner took a third of the
+          first screen and sat on top of the hero search box. */}
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-2.5 px-4 py-3 md:flex-row md:items-center md:justify-between md:gap-4 md:px-6 md:py-5">
+        <div className="max-w-[640px] text-[0.8rem] leading-snug text-[color:var(--color-ink)] md:text-sm md:leading-normal">
+          <p className="hidden font-medium md:block">Cookies</p>
+          <p className="text-[color:var(--color-ink-soft)] md:mt-1">
             We use essential cookies (sign-in session, locale, this consent
             choice). Optional analytics cookies help us count anonymous page
             views, no profile is built from your browsing. Read the{" "}
@@ -70,12 +72,12 @@ export function CookieConsentBanner({ alreadyDecided }: Props) {
             .
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2">
           <button
             type="button"
             onClick={() => choose(false)}
             disabled={pending}
-            className="rounded-[var(--radius-pill)] border border-[color:var(--color-ink)] px-5 py-2.5 text-sm font-medium text-[color:var(--color-ink)] hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-paper)] disabled:opacity-60"
+            className="flex-1 whitespace-nowrap rounded-[var(--radius-pill)] border border-[color:var(--color-ink)] px-4 py-2 text-sm md:flex-none md:px-5 md:py-2.5 font-medium text-[color:var(--color-ink)] hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-paper)] disabled:opacity-60"
           >
             Essential only
           </button>
@@ -83,7 +85,7 @@ export function CookieConsentBanner({ alreadyDecided }: Props) {
             type="button"
             onClick={() => choose(true)}
             disabled={pending}
-            className="rounded-[var(--radius-pill)] bg-[color:var(--color-ink)] px-5 py-2.5 text-sm font-medium text-[color:var(--color-paper)] disabled:opacity-60"
+            className="flex-1 whitespace-nowrap rounded-[var(--radius-pill)] bg-[color:var(--color-ink)] px-4 py-2 text-sm md:flex-none md:px-5 md:py-2.5 font-medium text-[color:var(--color-paper)] disabled:opacity-60"
           >
             Accept all
           </button>

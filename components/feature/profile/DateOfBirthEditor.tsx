@@ -37,7 +37,7 @@ function displayDob(iso: string | null): string {
 const TODAY = new Date();
 const MIN_DATE = `${TODAY.getUTCFullYear() - 100}-01-01`;
 const MAX_DATE = (() => {
-  const y = TODAY.getUTCFullYear() - 14;
+  const y = TODAY.getUTCFullYear() - 18;
   const m = String(TODAY.getUTCMonth() + 1).padStart(2, "0");
   const d = String(TODAY.getUTCDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;

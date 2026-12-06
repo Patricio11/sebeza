@@ -19,7 +19,7 @@ CEO directly.
 - **Name:** Patricio Cristo Manuel
 - **Role:** Chief Executive Officer, Yetotec (Pty) Ltd (responsible party)
 - **Work address:** 8 Hans Strijdom Ave, Cape Town City Centre, Cape Town, 8000
-- **Rights/requests email:** `popia@sebenzasa.com`
+- **Rights/requests email:** `info@sebenzasa.com`
 
 Still outstanding before commercial pilot (the designation alone is not the
 finish line):
@@ -36,7 +36,7 @@ finish line):
       `BREACH_RESPONSE.md`: done 2026-07-28.
 - [ ] Sign off `DPIA.md` (the signature block at the end awaits the IO).
 
-A working email is published already at `popia@sebenzasa.com` and surfaced on
+A working email is published already at `info@sebenzasa.com` and surfaced on
 `/privacy` and `/paia` so individuals can exercise their rights today.
 
 ## What this role does

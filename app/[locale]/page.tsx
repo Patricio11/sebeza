@@ -65,7 +65,7 @@ export default async function LandingPage({
 
   // The FAQ strings feed BOTH the visible accordion and the FAQPage
   // JSON-LD, from the catalog, so the two can never drift.
-  const faqItems = ([1, 2, 3, 4, 5, 6] as const).map((i) => ({
+  const faqItems = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] as const).map((i) => ({
     question: t(`faq.q${i}`),
     answer: t(`faq.a${i}`),
   }));
@@ -226,6 +226,20 @@ async function Hero({
               </Link>
             ))}
           </div>
+
+          {/* Seeker path. The search box above serves employers; a job
+              seeker arriving from social media needs their own first
+              step in the first screen, not at the bottom of the page. */}
+          <p className="anim-fade anim-delay-7 mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[color:var(--color-ink-soft)]">
+            <span>{t("hero.seekerLead")}</span>
+            <Link
+              href="/sign-up/seeker"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--color-sa-green-deep)] px-5 py-2.5 font-medium text-[color:var(--color-sa-cream)] shadow-press transition-transform hover:-translate-y-0.5"
+            >
+              {t("hero.seekerCta")}
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </p>
         </div>
 
         {/* Right column  floating "live national pulse" mini-dossier */}
@@ -353,7 +367,16 @@ function DossierStat({
       </dt>
       <dd className="flex items-baseline gap-3">
         {trend && (
-          <span className="text-[0.68rem] uppercase tracking-[0.2em] text-[color:var(--color-sa-green)]">
+          <span
+            className={
+              "text-[0.68rem] uppercase tracking-[0.2em] " +
+              // Green is for growth only; a decline is stated plainly in
+              // neutral ink, never dressed as good news.
+              (trend.startsWith("+")
+                ? "text-[color:var(--color-sa-green)]"
+                : "text-[color:var(--color-ink-soft)]")
+            }
+          >
             {trend}
           </span>
         )}
@@ -401,7 +424,7 @@ async function PulseStrip({
               <SAChevron variant="mark" className="size-3" />
               {t("pulse.bulletin")} · {new Date().toISOString().slice(0, 10)}
               <span className="rounded-[var(--radius-pill)] border border-[color:var(--color-sa-gold)]/40 px-2 py-0.5 text-[0.6rem] normal-case tracking-normal text-[color:var(--color-sa-cream)]/90">
-                Sebenza LMI{" "}
+                {t("dossier.lmiLabel")}{" "}
                 <span className="font-mono tabular text-[color:var(--color-sa-gold)]">
                   {lmi.current.value.toFixed(2)}
                 </span>
@@ -845,6 +868,16 @@ function FAQ({ t, items }: { t: LandingT; items: { question: string; answer: str
             </details>
           ))}
         </div>
+
+        <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-[color:var(--color-ink-soft)]">
+          <span>{t("faq.moreLead")}</span>
+          <Link
+            href="/contact"
+            className="font-medium text-[color:var(--color-sa-green-deep)] underline underline-offset-4 hover:no-underline"
+          >
+            {t("faq.moreCta")}
+          </Link>
+        </p>
       </div>
     </section>
   );

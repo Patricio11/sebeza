@@ -147,8 +147,8 @@ export default async function AccessibilityPage({
               If any part of Sebenza is hard or impossible for you to
               use, with a screen reader, keyboard, switch device,
               magnification, or anything else, we want to know. Email{" "}
-              <a href="mailto:popia@sebenzasa.com" className="underline">
-                popia@sebenzasa.com
+              <a href="mailto:info@sebenzasa.com" className="underline">
+                info@sebenzasa.com
               </a>{" "}
               with the page and what happened. Accessibility reports are
               treated as defects, not feedback, they get fixed, not

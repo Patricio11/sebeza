@@ -41,12 +41,12 @@ describe("validateDob()", () => {
     if (!out.ok) expect(out.message).toMatch(/doesn't exist/);
   });
 
-  test("rejects ages under 14 (SA Basic Conditions of Employment)", () => {
+  test("rejects ages under 18 (POPIA: adults only)", () => {
     const recent = new Date();
     const tooYoung = `${recent.getUTCFullYear() - 10}-01-01`;
     const out = validateDob(tooYoung);
     expect(out.ok).toBe(false);
-    if (!out.ok) expect(out.message).toMatch(/14/);
+    if (!out.ok) expect(out.message).toMatch(/18/);
   });
 
   test("rejects ages over 100", () => {
@@ -59,12 +59,12 @@ describe("validateDob()", () => {
     expect(validateDob("1990-06-15")).toEqual({ ok: true });
   });
 
-  test("accepts the boundary, exactly 14", () => {
+  test("accepts the boundary, exactly 18", () => {
     const today = new Date();
-    const fourteen = `${today.getUTCFullYear() - 14}-${String(
+    const eighteen = `${today.getUTCFullYear() - 18}-${String(
       today.getUTCMonth() + 1,
     ).padStart(2, "0")}-${String(today.getUTCDate()).padStart(2, "0")}`;
-    expect(validateDob(fourteen)).toEqual({ ok: true });
+    expect(validateDob(eighteen)).toEqual({ ok: true });
   });
 });
 

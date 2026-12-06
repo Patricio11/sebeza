@@ -70,7 +70,7 @@ export default function GlobalError({
             }}
           >
             It has been logged on our side. Trying again usually fixes it;
-            if it keeps happening, email popia@sebenzasa.com
+            if it keeps happening, email info@sebenzasa.com
             {error.digest ? ` and mention the code ${error.digest}` : ""}.
           </p>
           <button

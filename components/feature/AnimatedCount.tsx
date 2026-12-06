@@ -19,6 +19,13 @@ interface Props {
  * Count-up number that animates only once, when it enters the viewport.
  * Single client island  cheap, no library. Honours prefers-reduced-motion:
  * users who don't want motion see the final number immediately.
+ *
+ * The REAL value is what the server renders. Crawlers, link previews,
+ * no-JS visitors and anyone waiting on hydration over 3G must never read
+ * a national statistic as "0". The count-up is an enhancement only: a
+ * number already on screen at hydration stays put (no flash to zero); a
+ * number below the fold is reset while off-screen and counts up when it
+ * scrolls into view.
  */
 export function AnimatedCount({
   value,
@@ -29,7 +36,7 @@ export function AnimatedCount({
   className,
 }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState(triggerOnView ? 0 : value);
+  const [display, setDisplay] = useState(value);
 
   useEffect(() => {
     const node = ref.current;
@@ -45,6 +52,7 @@ export function AnimatedCount({
 
     let rafId = 0;
     let started = false;
+    let firstReading = true;
 
     const run = () => {
       const start = performance.now();
@@ -59,14 +67,22 @@ export function AnimatedCount({
       rafId = requestAnimationFrame(tick);
     };
 
-    if (!triggerOnView) {
-      run();
-      return () => cancelAnimationFrame(rafId);
-    }
+    if (!triggerOnView) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          if (firstReading) {
+            firstReading = false;
+            if (entry.isIntersecting) {
+              // Already visible with the true value: leave it alone.
+              observer.disconnect();
+              return;
+            }
+            // Off-screen: safe to reset, nobody can see it.
+            setDisplay(0);
+            continue;
+          }
           if (entry.isIntersecting && !started) {
             started = true;
             run();

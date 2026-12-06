@@ -55,6 +55,12 @@ export async function LandingHeader() {
           >
             {t("insights")}
           </Link>
+          <Link
+            href="/marketing"
+            className="rounded-sm transition-colors hover:text-[color:var(--color-sa-green)]"
+          >
+            {t("howItWorks")}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2 md:gap-3">

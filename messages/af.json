@@ -11,17 +11,21 @@
     "signUp": "Begin",
     "insights": "Insigte",
     "menu": "Kieslys",
-    "skipToContent": "Spring na hoofinhoud"
+    "skipToContent": "Spring na hoofinhoud",
+    "howItWorks": "Hoe dit werk",
+    "contact": "Kontak"
   },
   "landing": {
     "hero": {
       "subhead": "Sebenza verbind Suid-Afrikaanse talent met werk volgens vaardigheid en plek, met indiensnemingsdata wat jy werklik kan vertrou.",
-      "eyebrow": "'n Nasionale talentregister · 2026",
+      "eyebrow": "'n Nasionale talentregister",
       "h1a": "South Africa se",
       "h1b": "talent.",
       "h1cItalic": "Sigbaar.",
       "h1cRest": "In reële tyd.",
-      "scrollCue": "Rol af · die bulletin"
+      "scrollCue": "Rol af · die bulletin",
+      "seekerLead": "Soek jy werk?",
+      "seekerCta": "Skep jou gratis profiel"
     },
     "search": {
       "professionLabel": "Beroep of vaardigheid",
@@ -65,7 +69,15 @@
       "terms": "Bepalings",
       "accessibility": "Toeganklikheid",
       "language": "Taal",
-      "rights": "© {year} Sebenza. 'n Nasionale talentplatform vir South Africa."
+      "rights": "© {year} Sebenza. 'n Nasionale talentplatform vir South Africa.",
+      "platform": "Platform",
+      "forSeekers": "Vir werksoekers",
+      "forEmployers": "Vir werkgewers",
+      "contact": "Kontak",
+      "contactPage": "Kontak ons",
+      "followUs": "Volg Sebenza",
+      "signoff": "Suid-Afrikaanse talent. Sigbaar. In reële tyd.",
+      "languageNote": "Regs- en toestemmingsteks bly in Engels totdat dit professioneel vertaal is. Dit word nooit masjienvertaal nie."
     },
     "chips": {
       "chefs": "Sjefs",
@@ -85,7 +97,8 @@
       "trackedSkills": "Nagevolgde vaardighede",
       "freshnessConfidence": "Varsheidsvertroue",
       "freshnessBody": "Geweegde aandeel statusse wat in die afgelope 30 dae bevestig is. Verouderde data sak eerlik in die ranglys, dit word nooit verdraai nie.",
-      "insightsLink": "Sien die nasionale insigte"
+      "insightsLink": "Sien die nasionale insigte",
+      "lmiLabel": "Sebenza-arbeidsmarkindeks"
     },
     "pulse": {
       "bulletin": "Bulletin",
@@ -115,7 +128,7 @@
       "d4": "Werk op",
       "c4": "360 px Android, 3G, vier bekendstellingstale.",
       "quote": "Die betroubare, intydse laag vir Suid-Afrikaanse werk.",
-      "cite": "Sebenza · strategie-opsomming, 2026"
+      "cite": "Sebenza · ons stigtingsverbintenis"
     },
     "pillarsHeader": {
       "eyebrow": "Wat ons doen",
@@ -137,7 +150,23 @@
       "q5": "Hoe word my persoonlike inligting beskerm?",
       "a5": "Sebenza is om POPIA gebou, South Africa se databeskermingswet. Jy gee spesifieke toestemming vir elke manier waarop jou inligting gebruik word, en jy kan jou sigbaarheid onderbreek of toestemming te eniger tyd terugtrek. Sensitiewe velde word geënkripteer, openbare bladsye word verkort, en elke toegang tot jou persoonlike inligting word aangeteken.",
       "q6": "Wat beteken “geverifieer” op 'n profiel?",
-      "a6": "'n Verifikasiekenteken beteken die platform het werklik iets geverifieer, byvoorbeeld 'n werkgewer wat 'n werksrekord bevestig. Elke profiel begin as “ongeverifieer” en ons sê dit eerlik; kentekens word nooit gekoop of aangeneem nie. Statistiek tel 'n aanstelling slegs wanneer dit deur die platform bevestig is."
+      "a6": "'n Verifikasiekenteken beteken die platform het werklik iets geverifieer, byvoorbeeld 'n werkgewer wat 'n werksrekord bevestig. Elke profiel begin as “ongeverifieer” en ons sê dit eerlik; kentekens word nooit gekoop of aangeneem nie. Statistiek tel 'n aanstelling slegs wanneer dit deur die platform bevestig is.",
+      "q7": "Wat gebeur nadat ek 'n profiel geskep het?",
+      "a7": "Jou profiel word soekbaar sodra jy toestemming gee. Geverifieerde werkgewers kan jou dan volgens beroep, vaardighede en plek vind en jou na 'n spesifieke vakature nooi. Jy kry 'n kennisgewing, lees die rol en kies om te aanvaar of af te wys. Hou jou status en vaardighede op datum om hoër in soektogte te verskyn.",
+      "q8": "Kan ek op Sebenza vir werk aansoek doen?",
+      "a8": "Sebenza is nie 'n werkbord nie, so daar is geen lys advertensies om deur te blaai nie. Werkgewers soek mense en nooi hulle. As 'n werkgewer 'n Sebenza-aansoekskakel met jou deel, kan jy direk vir daardie rol aansoek doen.",
+      "q9": "Ek is 'n student of pas gegradueer sonder ondervinding. Kan ek aansluit?",
+      "a9": "Ja. Lys jou kwalifikasie, jou vaardighede en wanneer jy verwag om klaar te maak, en sê watter werk jy oorweeg, insluitend internskappe en gegradueerde rolle. Werkgewers kan presies daarvoor soek. Die Loopbaankompas in jou paneelbord wys watter vaardighede werkgewers soek, sodat jy weet wat om volgende te leer.",
+      "q10": "Sal ek ooit gevra word om te betaal?",
+      "a10": "Nee. Sebenza hef nooit fooie van werksoekers nie. Geen egte werkgewer sal jou geld vra vir 'n werk, 'n onderhoud, opleiding of 'n uniform nie. As iemand dit doen, moenie betaal nie, en rapporteer dit by info@sebenzasa.com.",
+      "q11": "Hoe verwyder ek my profiel of my data?",
+      "a11": "Maak Privaatheid en toestemming in jou paneelbord oop. Daar kan jy jou data aflaai, jou sigbaarheid onderbreek of jou rekening uitvee. Uitvee versteek jou profiel onmiddellik en verwyder dit permanent ná 30 dae.",
+      "q12": "Hoeveel data gebruik Sebenza?",
+      "a12": "Sebenza is gebou vir intreevlak-Android-fone en stadige verbindings: bladsye is lig en foto's word saamgepers. Dit is nie datavry nie, so jou netwerk se gewone datakoste geld.",
+      "q13": "Ek is 'n werkgewer. Hoe begin ek?",
+      "a13": "Registreer jou organisasie en laai jou maatskappydokumente op. Ons span hersien dit, en sodra jy goedgekeur is, kan jy soek, vakatures skep en mense nooi. Kontakbesonderhede word slegs met die kandidaat se toestemming onthul, en elke onthulling word aangeteken.",
+      "moreLead": "Het jy nog 'n vraag?",
+      "moreCta": "Kontak ons"
     },
     "finalCta": {
       "eyebrow": "Gebou vir South Africa · deur South Africa",
@@ -360,7 +389,7 @@
       "seekerHint": "Ons wys nooit jou ID-nommer, dokumente of kontakbesonderhede in soekresultate nie, selfs nie vir geverifieerde werkgewers nie, totdat jy toestem."
     },
     "report": "Rapporteer hierdie profiel",
-    "redacted": "(Jou van word in openbare soektogte versteek totdat jy tot kontak toestem.)",
+    "redacted": "Van is versteek. Dit word slegs met 'n geverifieerde werkgewer gedeel, en slegs met hierdie persoon se toestemming.",
     "projectsEyebrow": "Bewys",
     "projects": "Werk en projekte",
     "projectsSelfDeclared": "Self verklaar deur die kandidaat. Sebenza verifieer nie projekskakels of beelde nie."
@@ -1562,5 +1591,31 @@
       "logHire": "Teken hierdie aanstelling aan"
     },
     "footer": "Kansellasie laat weet die kandidaat dadelik. Om te herskeduleer, kanselleer die ou tyd en skeduleer 'n nuwe een; die werksoeker sien elke verandering op hul uitnodiging."
+  },
+  "contact": {
+    "meta": {
+      "title": "Kontak"
+    },
+    "eyebrow": "Kom in aanraking",
+    "h1": "Kontak Sebenza",
+    "lead": "Een inkassie, deur mense gelees. Sê vir ons wie jy is en wat jy nodig het, en ons antwoord per e-pos.",
+    "responseTime": "Ons mik om binne 5 werksdae te antwoord.",
+    "general": {
+      "title": "Algemene vrae",
+      "body": "Hulp met jou rekening of profiel, iets wat nie werk nie, of terugvoer oor die platform."
+    },
+    "employers": {
+      "title": "Werkgewers en vennote",
+      "body": "Aanstellings deur Sebenza, organisasieverifikasie, of samewerking as 'n kollege, departement of program."
+    },
+    "report": {
+      "title": "Rapporteer 'n bedrogspul of misbruik",
+      "body": "Sebenza hef nooit fooie van werksoekers nie. As iemand wat Sebenza gebruik jou geld vra of hom wangedra, laat weet ons."
+    },
+    "emailCta": "E-pos {email}",
+    "social": {
+      "title": "Volg Sebenza",
+      "body": "Nuus en wenke, op die platforms wat jy reeds gebruik. Vir hulp met jou rekening is e-pos die vinnigste."
+    }
   }
 }

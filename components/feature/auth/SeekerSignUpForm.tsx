@@ -669,15 +669,15 @@ export function SeekerSignUpForm({
             onChange={(v) => setState({ ...state, dateOfBirth: v })}
             minDate={`${new Date().getUTCFullYear() - 100}-01-01`}
             maxDate={(() => {
-              // Latest allowed = today minus 14 years (SA Basic Conditions
-              // of Employment minimum). Computed once per render.
+              // Latest allowed = today minus 18 years (POPIA: adults only;
+              // no guardian-consent path). Computed once per render.
               const d = new Date();
-              const yyyy = d.getUTCFullYear() - 14;
+              const yyyy = d.getUTCFullYear() - 18;
               const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
               const dd = String(d.getUTCDate()).padStart(2, "0");
               return `${yyyy}-${mm}-${dd}`;
             })()}
-            helpText="Used to confirm your age and (for SA IDs) to verify your number."
+            helpText="Used to confirm you are 18 or older. Never shown on your profile."
             error={dobError}
             disabled={pending}
           />

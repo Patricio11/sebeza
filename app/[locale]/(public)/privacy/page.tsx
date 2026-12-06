@@ -32,7 +32,7 @@ export default async function PrivacyPolicyPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const lastUpdated = "2026-05-23";
+  const lastUpdated = "2026-12-06";
 
   return (
     <>
@@ -66,8 +66,8 @@ export default async function PrivacyPolicyPage({
             </p>
             <p>
               Our Information Officer is reachable at{" "}
-              <a href="mailto:popia@sebenzasa.com" className="underline">
-                popia@sebenzasa.com
+              <a href="mailto:info@sebenzasa.com" className="underline">
+                info@sebenzasa.com
               </a>
               . The Information Regulator (South Africa) is the supervisory
               authority for POPIA matters.
@@ -242,23 +242,30 @@ export default async function PrivacyPolicyPage({
               Audit-log entries themselves are retained for{" "}
               <strong>5 years</strong> for accountability, then purged. This
               matches financial-services convention and is documented in our
-              retention policy at <code>docs/popia/RETENTION_POLICY.md</code>.
+              retention policy, available from the Information Officer on
+              request.
             </p>
           </Section>
 
           <Section title="7. Where it lives (data residency)">
             <p>
-              Sebenza is built for South African in-country data residency.
-              During the build phase, the database is hosted on Neon in the
-              EU region; before commercial launch we migrate to AWS Cape
-              Town (<code>af-south-1</code>) so that personal information
-              never leaves South African jurisdiction. The migration
-              runbook is at <code>docs/AWS_MIGRATION_RUNBOOK.md</code>; the
-              code is already structured to make the swap a one-file change.
+              Today the Sebenza database is hosted by Neon in the United
+              States (AWS <code>us-east-1</code>). This means your profile
+              information is stored outside South Africa. It is encrypted
+              in transit and at rest, and Neon processes it only on our
+              instructions, under a data processing agreement, as section
+              72 of POPIA requires for transfers outside the country.
+            </p>
+            <p>
+              We plan to move the database to servers located in South
+              Africa during 2027, so that personal information stays
+              within South African jurisdiction. We will update this
+              section when that move is complete.
             </p>
             <p>
               File uploads (CVs, qualification documents, profile photos)
-              are stored in Supabase Storage with private-bucket-only
+              are stored in a private AWS S3 bucket in Cape Town
+              (<code>af-south-1</code>) with private-bucket-only
               access; reads are gated by short-lived signed URLs issued by
               our server only after the access checks above pass.
             </p>
@@ -323,12 +330,12 @@ export default async function PrivacyPolicyPage({
             </p>
             <ul className="my-4 list-disc pl-6 space-y-2">
               <li>
-                <strong>Database</strong>  Neon (EU, build phase) → AWS
-                Cape Town (<code>af-south-1</code>, launch). See Section 7.
+                <strong>Database</strong>  Neon (United States today), moving to
+                South African hosting during 2027. See Section 7.
               </li>
               <li>
-                <strong>File storage</strong>  Supabase Storage (private
-                buckets, signed-URL reads).
+                <strong>File storage</strong>  AWS S3, Cape Town
+                (<code>af-south-1</code>; private bucket, signed-URL reads).
               </li>
               <li>
                 <strong>Email</strong>  Resend (transactional only;
@@ -340,8 +347,8 @@ export default async function PrivacyPolicyPage({
                 pending partnership confirmation. While the SaaS path is
                 dormant, identity is confirmed by an admin-mediated
                 document review: you upload a copy of your SA ID or
-                passport bio page; a Sebenza administrator reviews it
-                from <code>/admin/verifications</code>; the outcome is
+                passport bio page; a Sebenza administrator reviews it;
+                the outcome is
                 logged in the audit trail and you are notified in-app.
               </li>
               <li>
@@ -354,8 +361,9 @@ export default async function PrivacyPolicyPage({
 
           <Section title="11. Children">
             <p>
-              Sebenza is not directed at children under 18. We do not
-              knowingly collect information from anyone under 18. If you
+              Sebenza is for adults only. You must be 18 or older to
+              create an account, and sign-up checks your date of birth.
+              We do not knowingly collect information from anyone under 18. If you
               believe we have, contact the Information Officer and we will
               remove it.
             </p>
@@ -371,8 +379,8 @@ export default async function PrivacyPolicyPage({
 
           <p className="mt-12 rounded-md border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-4 text-sm text-[color:var(--color-ink-soft)]">
             Questions? Email{" "}
-            <a href="mailto:popia@sebenzasa.com" className="underline">
-              popia@sebenzasa.com
+            <a href="mailto:info@sebenzasa.com" className="underline">
+              info@sebenzasa.com
             </a>{" "}
              our Information Officer responds within 5 business days. For
             a copy of the records-management arrangement see our{" "}

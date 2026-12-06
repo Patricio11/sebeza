@@ -71,6 +71,12 @@ export async function SiteHeader({ variant = "default" }: Props) {
               >
                 {t("insights")}
               </Link>
+              <Link
+                href="/marketing"
+                className="rounded-sm transition-colors hover:text-[color:var(--color-brand)]"
+              >
+                {t("howItWorks")}
+              </Link>
             </nav>
           )}
 

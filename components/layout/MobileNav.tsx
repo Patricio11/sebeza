@@ -167,6 +167,16 @@ export function MobileNav({
                   label={t("insights")}
                   hint="National employment bulletin"
                 />
+                <DrawerLink
+                  href="/marketing"
+                  label={t("howItWorks")}
+                  hint="What Sebenza is and who it is for"
+                />
+                <DrawerLink
+                  href="/contact"
+                  label={t("contact")}
+                  hint="Questions, employers, privacy requests"
+                />
               </ul>
             </nav>
 
@@ -237,7 +247,7 @@ function DrawerLink({
   label,
   hint,
 }: {
-  href: "/search" | "/insights" | "/dashboard";
+  href: "/search" | "/insights" | "/dashboard" | "/marketing" | "/contact";
   label: string;
   hint: string;
 }) {

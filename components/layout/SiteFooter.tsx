@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/feature/LocaleSwitcher";
 import { SAChevron } from "@/components/ui/SAChevron";
 import { SebenzaLogo } from "@/components/ui/SebenzaLogo";
+import { SOCIAL_LINKS, SUPPORT_EMAIL } from "@/lib/seo";
 
 /**
  * Editorial multi-column footer. Carries the same flag stripe at its top edge
@@ -13,6 +14,8 @@ import { SebenzaLogo } from "@/components/ui/SebenzaLogo";
 export function SiteFooter() {
   const t = useTranslations("landing.footer");
   const tMeta = useTranslations("meta");
+  const tNav = useTranslations("nav");
+  const tTrust = useTranslations("landing.finalCta");
 
   return (
     <footer className="relative mt-32 overflow-hidden bg-[color:var(--color-ink)] text-[color:var(--color-paper)]">
@@ -46,19 +49,19 @@ export function SiteFooter() {
 
             {/* Trust strip */}
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-paper)]/60">
-              <li>POPIA-first</li>
+              <li>{tTrust("trust1")}</li>
               <li aria-hidden="true" className="text-[color:var(--color-paper)]/30">
                 ·
               </li>
-              <li>WCAG 2.2 AA</li>
+              <li>{tTrust("trust2")}</li>
               <li aria-hidden="true" className="text-[color:var(--color-paper)]/30">
                 ·
               </li>
-              <li>Works on 3G</li>
+              <li>{tTrust("trust3")}</li>
               <li aria-hidden="true" className="text-[color:var(--color-paper)]/30">
                 ·
               </li>
-              <li>4 launch languages</li>
+              <li>{tTrust("trust4")}</li>
             </ul>
           </div>
 
@@ -71,25 +74,61 @@ export function SiteFooter() {
           </FooterColumn>
 
           {/* Platform */}
-          <FooterColumn heading="Platform">
-            <FooterLink href="/search">Find talent</FooterLink>
-            <FooterLink href="/dashboard">For seekers</FooterLink>
-            <FooterLink href="/employer">For employers</FooterLink>
-            <FooterLink href="/insights">Insights</FooterLink>
+          <FooterColumn heading={t("platform")}>
+            <FooterLink href="/marketing">{tNav("howItWorks")}</FooterLink>
+            <FooterLink href="/search">{tNav("findTalent")}</FooterLink>
+            {/* A logged-out seeker belongs at sign-up, not at the
+                /dashboard sign-in wall the old link sent them to. */}
+            <FooterLink href="/sign-up/seeker">{t("forSeekers")}</FooterLink>
+            <FooterLink href="/sign-up/employer">{t("forEmployers")}</FooterLink>
+            <FooterLink href="/insights">{tNav("insights")}</FooterLink>
           </FooterColumn>
 
-          {/* Language */}
+          {/* Contact: one real inbox plus only the social profiles that
+              exist (SOCIAL_LINKS in lib/seo). */}
           <div className="col-span-2 md:col-span-3">
+            <h2 className="text-[0.72rem] uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
+              {t("contact")}
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-[color:var(--color-paper)]/80">
+              <li>
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="rounded-sm break-all transition-colors hover:text-[color:var(--color-accent)] hover:underline"
+                >
+                  {SUPPORT_EMAIL}
+                </a>
+              </li>
+              <li>
+                <FooterLink href="/contact">{t("contactPage")}</FooterLink>
+              </li>
+              {SOCIAL_LINKS.map((s) => (
+                <li key={s.name}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-sm transition-colors hover:text-[color:var(--color-accent)] hover:underline"
+                  >
+                    {s.name}
+                    <span aria-hidden="true"> ↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Language */}
+          <div className="col-span-2 md:col-span-12">
             <h2 className="text-[0.72rem] uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
               {t("language")}
             </h2>
-            <div className="mt-4">
+            <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
               <LocaleSwitcher />
+              <p className="max-w-xl text-[0.72rem] leading-snug text-[color:var(--color-paper)]/60">
+                {t("languageNote")}
+              </p>
             </div>
-            <p className="mt-4 text-[0.72rem] leading-snug text-[color:var(--color-paper)]/60">
-              More South African languages are on the way.
-              Legal copy is professionally translated, never machine-translated.
-            </p>
           </div>
         </div>
 
@@ -99,7 +138,7 @@ export function SiteFooter() {
               computed server-side so the notice never goes stale. */}
           <span>{t("rights", { year: new Date().getFullYear() })}</span>
           <span className="font-display italic">
-            South African talent. Visible. In real time.
+            {t("signoff")}
           </span>
         </div>
       </div>

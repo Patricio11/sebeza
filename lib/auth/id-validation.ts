@@ -6,7 +6,7 @@
  * action (defence in depth  never trust the client).
  *
  * Three helpers:
- *   - validateDob(iso)              age 14-100
+ *   - validateDob(iso)              age 18-100
  *   - validateSaId(id, iso)         13 digits + Luhn + DOB cross-check
  *   - validatePassport(num, code)   6-20 chars alphanumeric + valid ISO code
  *
@@ -20,7 +20,7 @@ export type ValidationResult =
   | { ok: true }
   | { ok: false; message: string };
 
-const MIN_AGE = 14; // SA Basic Conditions of Employment Act
+const MIN_AGE = 18; // POPIA: under-18s are children; adults only, no guardian-consent path
 const MAX_AGE = 100;
 
 // ─────────────────────────────────────────────────────────────────────

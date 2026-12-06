@@ -41,8 +41,8 @@ function SeekerSignUpDossier() {
   const items = [
     {
       n: "01",
-      title: "Identity, encrypted",
-      body: "Your full name and ID number are captured once, encrypted on save with AES-256-GCM, and never displayed back, even to you, even to admins.",
+      title: "Identity, kept private",
+      body: "Your profile shows your first name and surname initial by default. Your date of birth is used only to confirm you are 18 or older and is never shown publicly.",
     },
     {
       n: "02",
