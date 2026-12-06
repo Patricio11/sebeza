@@ -17,7 +17,12 @@ import {
 
 const QUOTE_MAX = 280;
 
-export function TestimonialPromptCard() {
+export function TestimonialPromptCard({ eligible }: { eligible: boolean }) {
+  // Latched at first render. Submitting revalidates the dashboard, and the
+  // server then says "no longer eligible"; if the page unmounted the card
+  // on that answer the thank-you would never be seen. A reload or a fresh
+  // visit starts from the server's answer again.
+  const [show] = useState(eligible);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [quote, setQuote] = useState("");
@@ -26,7 +31,7 @@ export function TestimonialPromptCard() {
   const [dismissed, setDismissed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (dismissed) return null;
+  if (!show || dismissed) return null;
 
   function dismiss() {
     setDismissed(true);

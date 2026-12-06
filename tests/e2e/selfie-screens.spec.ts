@@ -9,7 +9,9 @@ import postgres from "postgres";
 const FLAG = "feature_flag_selfie_verification";
 const SEED_PASSWORD = "sebenza-dev-2026";
 const OUT = "docs/screenshots/selfie-wave";
+const SEEKER_PROFILE_ID = "prof_andile-z";
 let sql: ReturnType<typeof postgres> | null = null;
+let savedVerifiedAt: Date | null = null;
 
 test.use({
   launchOptions: {
@@ -43,11 +45,25 @@ test.beforeAll(async () => {
   await sql`
     INSERT INTO platform_settings (key, value) VALUES (${FLAG}, 'true'::jsonb)
     ON CONFLICT (key) DO UPDATE SET value = 'true'::jsonb`;
+  // The seed stamps this showcase seeker as already selfie-verified, which
+  // hides the invitation this walk exists to capture. Clear it for the run
+  // and put it back afterwards.
+  const rows = await sql<{ selfie_verified_at: Date | null }[]>`
+    SELECT selfie_verified_at FROM profiles WHERE id = ${SEEKER_PROFILE_ID}`;
+  savedVerifiedAt = rows[0]?.selfie_verified_at ?? null;
+  await sql`
+    UPDATE profiles SET selfie_verified_at = NULL
+    WHERE id = ${SEEKER_PROFILE_ID}`;
 });
 
 test.afterAll(async () => {
   if (!sql) return;
   await sql`DELETE FROM platform_settings WHERE key = ${FLAG}`;
+  if (savedVerifiedAt) {
+    await sql`
+      UPDATE profiles SET selfie_verified_at = ${savedVerifiedAt}
+      WHERE id = ${SEEKER_PROFILE_ID}`;
+  }
   await sql.end();
 });
 

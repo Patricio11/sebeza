@@ -5,8 +5,10 @@
  * configured and `feature_flag_web_push` on, so the opt-in card and the
  * Phone column actually render rather than hiding themselves.
  *
- * Run on demand:
- *   npx playwright test tests/e2e/push-shots.spec.ts --project=desktop
+ * Run on demand (it is a screenshot tool, not a regression test, and it
+ * needs push credentials saved on /admin/integrations first, so the
+ * default suite skips it):
+ *   PUSH_SHOTS=1 npx playwright test tests/e2e/push-shots.spec.ts --project=desktop
  */
 import { test, type Page } from "@playwright/test";
 
@@ -14,6 +16,11 @@ import { test, type Page } from "@playwright/test";
 // "your browser is blocking these" state. Granting shows the state a
 // real first-time visitor sees: the invitation to turn them on.
 test.use({ permissions: ["notifications"] });
+
+test.skip(
+  !process.env.PUSH_SHOTS,
+  "On-demand screenshot walk; set PUSH_SHOTS=1 with push configured.",
+);
 
 const OUT = "docs/screenshots/phase35";
 const SEED_PASSWORD = "sebenza-dev-2026";

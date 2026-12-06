@@ -2,10 +2,11 @@
 
 > POPIA does not mandate a formal DPIA the way GDPR does, but the
 > Information Regulator's guidance is unambiguous: any system processing
-> special-category personal information (ID numbers, qualifications)
-> should document a risk assessment. This is ours.
+> personal information at scale should document a risk assessment. This
+> is ours. Sebenza is adults-only (18+) and does not collect ID numbers,
+> passport numbers or ID documents.
 
-Last updated 2026-05-23. Review cadence: every phase that touches PII
+Last updated 2026-12-06. Review cadence: every phase that touches PII
 columns or adds a sub-processor.
 
 ---
@@ -15,7 +16,8 @@ columns or adds a sub-processor.
 Sebenza is a national talent-intelligence platform. The processing
 covered by this DPIA:
 
-- **Identity capture + storage** (national ID, name, email, phone).
+- **Account details** (name, email, phone, date of birth for the 18+
+  check, nationality label). No ID or passport number, no ID document.
 - **Profile publishing**  making a redacted version of the profile
   searchable to verified employers.
 - **Contact reveal**  disclosing email/phone to a verified employer
@@ -50,14 +52,12 @@ covered by this DPIA:
 - **Residual risk**: low. Asserted in
   `lib/analytics/outcomes-compliance.ts`.
 
-### R2  ID number theft via DB compromise
-- **Risk**: An attacker who gets DB read access could exfiltrate ID
-  numbers in bulk.
-- **Mitigation**: AES-256-GCM at write time (`lib/crypto`); only
-  ciphertext lives in the DB; key in env. DB credentials rotated on
-  every release.
-- **Residual risk**: medium-low. Mitigated further by the AWS Cape Town
-  migration (in-country residency, smaller blast radius).
+### R2  ID number theft via DB compromise (closed for new data)
+- **Position (2026-12-06)**: ID and passport numbers are not collected
+  (R-26.1), so there is nothing new to steal. Any legacy value written
+  before 2026-07 stays AES-256-GCM encrypted (`lib/crypto`) and the owner
+  can remove it at any time.
+- **Residual risk**: low.
 
 ### R3  Surveillance via employer-side metadata
 - **Risk**: An employer shortlisting a seeker is information the seeker
@@ -159,93 +159,27 @@ covered by this DPIA:
   with a concrete operational need rather than a hypothetical
   partnership.
 
-### R10  Identity document at-rest exposure & DOB linkability (Phase 9.16)
+### R10  Date of birth held for the adults-only gate (rewritten 2026-12-06)
 
-- **Risk**: Phase 9.16 captures **date of birth + nationality** at
-  sign-up and introduces an **admin-mediated ID-document upload** path
-  (SA ID book or passport bio page) for the verification flow because
-  the planned KYC-SaaS partnership did not land. Three new exposure
-  surfaces:
-    1. **DOB**. Now stored on `profiles.date_of_birth`. With DOB +
-       province + handle, an attacker who scraped the public profile
-       can attempt linkage attacks against electoral roll or social
-       graph data sources.
-    2. **Nationality**. Captured via a country-picker at sign-up;
-       persisted as country label on `profiles.nationality` + derived
-       boolean `profiles.is_citizen = (code === "ZA")`. Already a
-       displayable field on the existing schema; sign-up just makes
-       sure it's set rather than NULL for fresh accounts. Low new
-       linkage risk on its own  category-level data, not a unique
-       identifier.
-    3. **ID document scan**. When the seeker opts into KYC
-       verification from `/dashboard/profile`, a private object lives
-       at `{userId}/id-documents/{profileId}.{ext}` in the private
-       private bucket. A scan typically reveals: full names, SA ID
-       number (in `national_id_enc` only if the seeker also typed it
-       in), photograph, date of birth, place of birth. A bucket-level
-       compromise would expose the document directly.
-
-  Note (post-trim, 2026-05-27): SA ID and passport NUMBERS are NOT
-  collected at sign-up  the field moved off the form during operator
-  review on the day of ship. They are captured later from
-  `/dashboard/profile` only if and when the seeker chooses to be
-  KYC-verified. This reduces the data we hold for accounts that never
-  reach KYC review and is consistent with POPIA's data-minimisation
-  principle (§19): collect only what's needed for the active purpose.
-- **Decision (operator review, 2026-05-26)**: **PROCEED with the
-  controls listed below.** Identity-confirmation is a precondition for
-  the platform's verification posture (Verification-Honesty Rule). The
-  admin-mediated path is the necessary fallback while the KYC-SaaS
-  partnership is dormant.
-- **Controls**:
-  - **DOB is never published.** The `PublicProfile` projection on the
-    `dataProvider` seam does not carry `dateOfBirth`. A compliance
-    assertion (`dob-never-in-public-payload`) samples 50 random
-    profiles via the public seam on every `runAll()` and fails the
-    suite if the field leaks. DOB is visible only to the owner
-    (`/dashboard/profile`) and to admins on `/admin/verifications`.
-  - **ID document objects are owner-prefixed.** The storage path
-    convention `{userId}/id-documents/...` is asserted by the
-    `kyc-document-private` compliance check so admin oversight can
-    scope audits by prefix and a regression in the path layout fails
-    loudly.
-  - **Signed-URL reads only.** Admin reviewers fetch the document via
-    a short-TTL signed URL minted by `signedDocumentUrl()`. No
-    permanent public URL exists. Every reviewer fetch is paired with a
-    `kyc.review.approve` / `kyc.review.reject` audit row (subject =
-    profile id; meta = reviewer user id + reason text on rejection).
-  - **Magic-byte sniff + 10 MB cap + 5-upload-per-10-min rate limit**
-    on the upload Server Action  identical posture to the qualification
-    + org KYC paths (Phase 3 / 9.10).
-  - **Encryption stays as-is.** SA IDs and passport numbers continue
-    to be encrypted at-rest in `profiles.national_id_enc` under
-    AES-256-GCM (`v1.` prefix). The `id-encryption-mandatory` compliance
-    assertion samples 500 rows on every `runAll()` and fails if any
-    non-null payload is missing the prefix.
-  - **Passport issuer is validated server-side.** The
-    `passport-country-when-passport` assertion confirms every passport
-    profile carries a valid ISO 3166-1 alpha-2 issuer code, so
-    rendering and audit trails never have to handle the empty-string
-    edge case.
-  - **Three new audit kinds**: `kyc.document.upload`,
-    `kyc.review.approve`, `kyc.review.reject`. The seeker receives an
-    in-app notification on every admin action (`kyc.approved` /
-    `kyc.rejected` catalog kinds) so trust runs both ways.
-  - **Defence in depth** on the sign-up Server Action: every
-    client-side validator (`validateDob`, `validateSaId` with Luhn +
-    DOB cross-check, `validatePassport` with ISO issuer check) is
-    re-run server-side before the row is written. A tampered request
-    cannot backdoor through the 14100 age gate.
-- **Residual risk**: low-to-moderate. A bucket-level compromise of
-  (RESOLVED 2026-08-20, see addendum R-28.1: storage is now the
-  responsible party's own S3 bucket in af-south-1 and Supabase was
-  removed entirely.) Supabase storage was the main outstanding concern; it was
-  shared with the existing qualification + org KYC documents and is
-  addressed by Supabase's at-rest encryption + the Phase 9 migration
-  to the `af-south-1` Cape Town region for POPIA in-country residency.
-  When the KYC-SaaS partnership lands, the seeker-facing path swaps
-  to provider verification and admin-mediated upload becomes the
-  break-glass.
+- **Current position**: Sebenza is for adults only. Sign-up refuses anyone
+  under 18 (`MIN_AGE = 18` in `lib/auth/id-validation.ts`, re-checked on the
+  server). There is no guardian-consent path and no processing of children's
+  personal information. Sebenza does NOT collect ID numbers, passport numbers
+  or ID document scans: the whole collection surface is switched off (see
+  R-26.1), and the Server Actions refuse while it is off.
+- **What is still held**: date of birth (to enforce the 18+ rule) and one
+  nationality label with the derived `is_citizen` flag (R-26.2b).
+- **Risk**: date of birth plus province plus handle could support a linkage
+  attempt against outside data sources.
+- **Controls**: date of birth is never published. The `PublicProfile`
+  projection does not carry it, and the `dob-never-in-public-payload`
+  compliance assertion fails the suite if it leaks. It is visible only to the
+  owner and to admins.
+- **Residual risk**: low.
+- **History**: the Phase 9.16 version of this entry assessed an
+  admin-reviewed ID-document upload and a 14+ age gate. Neither exists any
+  more. If ID verification is ever switched on, it needs a fresh assessment
+  under R-26.3 before the flag is flipped.
 
 ### R11  Employer-initiated seeker invitations (Phase 9.17)
 
@@ -729,9 +663,14 @@ alongside the Phase 35 notes.
 
 ## 4. Sign-off
 
-To be signed by the Information Officer once designated. Until then,
-the engineering team owns the open risks above and reviews this
-document at every phase-completion checkpoint.
+To be signed by the Information Officer (the CEO of Yetotec (Pty) Ltd,
+who holds the role). Not yet signed.
+
+**Open item before sign-off (2026-12-06):** the production database is
+hosted in the United States until the planned 2027 move to a South African
+server. File storage is in Cape Town (R-28.1), but account and profile
+records are not. This cross-border transfer (POPIA s.72) has not yet been
+assessed in this document and must be before sign-off.
 
 ---
 

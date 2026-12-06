@@ -99,7 +99,7 @@ test("campaign ON: submit with consent → thanked → never asked again → adm
   await card.getByRole("checkbox").check();
   await card.getByRole("button", { name: "Share" }).click();
   await expect(
-    card.getByText(/Thank you .* review it before anything is shown/i),
+    card.getByText(/Thank you.* review it before anything is shown/i),
   ).toBeVisible({ timeout: 30_000 });
 
   // 2. Reload: the card never comes back after submission.

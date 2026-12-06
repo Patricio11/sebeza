@@ -184,7 +184,7 @@ test("public multi-select → sign-in → create-vacancy detour → bulk invite"
   const vacancyId = rows[0]?.id;
   expect(vacancyId).toBeTruthy();
   await page.goto(`/en/employer/vacancies/${vacancyId}/match`);
-  await expect(page.getByText("2 positions to fill")).toBeVisible({
+  await expect(page.getByText(/2 still to fill/).first()).toBeVisible({
     timeout: 15_000,
   });
   await shoot(page, testInfo, "funnel-6-seat-context");

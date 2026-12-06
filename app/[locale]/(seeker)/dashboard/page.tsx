@@ -283,7 +283,7 @@ export default async function SeekerOverviewPage({
 
       {/* Phase 24  testimonial collection moment (campaign-gated, dismissible,
           never re-asks after submission). */}
-      {promptTestimonial && <TestimonialPromptCard />}
+      <TestimonialPromptCard eligible={promptTestimonial} />
 
       {/* Phase 11.1.6  audit-log link prominence. Surfaces the "who
           looked at me this week" signal as a top-of-page callout when

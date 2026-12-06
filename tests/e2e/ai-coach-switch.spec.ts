@@ -12,6 +12,7 @@ import postgres from "postgres";
 const SEED_PASSWORD = "sebenza-dev-2026";
 const ADMIN_EMAIL = "admin@sebenzasa.com";
 const FLAG = "feature_flag_seeker_ai_coach";
+const CRISIS_FIXTURE_ID = "crisis_e2e_coach_switch";
 
 let sql: ReturnType<typeof postgres> | null = null;
 
@@ -23,11 +24,19 @@ test.beforeAll(async () => {
     );
   }
   sql = postgres(url, { max: 1 });
+  // The switch is hard-gated on at least one ACTIVE crisis resource (the
+  // distress pathway routes there), and the seed ships only an inactive
+  // template. Stage one fixture row so the gate is satisfied honestly.
+  await sql`
+    INSERT INTO crisis_resources (id, name, contact, active)
+    VALUES (${CRISIS_FIXTURE_ID}, 'E2E fixture line', '0800 000 000', true)
+    ON CONFLICT (id) DO UPDATE SET active = true`;
 });
 
 test.afterAll(async () => {
   if (!sql) return;
   await sql`DELETE FROM platform_settings WHERE key = ${FLAG}`;
+  await sql`DELETE FROM crisis_resources WHERE id = ${CRISIS_FIXTURE_ID}`;
   await sql.end();
   sql = null;
 });

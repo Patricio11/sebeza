@@ -288,11 +288,17 @@ test("employer: link panel + Self-applied chip + honest accept-rate + form toggl
 async function pickDob(page: Page, year: number) {
   await page.locator("#dateOfBirth").click();
   const dialog = page.getByRole("dialog").last();
-  // days → months → years
-  await dialog
-    .getByRole("button", { name: "Switch to month picker" })
-    .click();
-  await dialog.getByRole("button", { name: "Switch to year picker" }).click();
+  // The sign-up picker opens on the YEAR grid (openTo="years"); an older
+  // build opened on days. Walk up to years only if we are not there yet.
+  const toMonths = dialog.getByRole("button", {
+    name: "Switch to month picker",
+  });
+  if (await toMonths.isVisible().catch(() => false)) {
+    await toMonths.click();
+    await dialog
+      .getByRole("button", { name: "Switch to year picker" })
+      .click();
+  }
   // Page back until the target year is on the 12-year grid (bounded).
   for (let i = 0; i < 8; i++) {
     const target = dialog.getByRole("button", {

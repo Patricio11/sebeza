@@ -148,7 +148,7 @@ export default async function EmployerOverviewPage({
       }
     >
       {/* Phase 24  testimonial collection moment (campaign-gated). */}
-      {promptTestimonial && <TestimonialPromptCard />}
+      <TestimonialPromptCard eligible={promptTestimonial} />
 
       {/* KPIs  live from DB */}
       <section
