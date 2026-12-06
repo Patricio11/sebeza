@@ -262,8 +262,10 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
         query &&
         (p.label.toLowerCase().includes(query.toLowerCase()) ||
           query.toLowerCase().includes(p.label.toLowerCase())),
-    )?.label ??
-    query ??
+    )?.label ||
+    // `||`, not `??`: an empty search box gives query "" (not null),
+    // which slipped past the fallback and rendered "50 matches for  in".
+    query ||
     "all professions";
 
   return (

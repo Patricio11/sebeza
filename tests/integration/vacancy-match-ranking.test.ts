@@ -191,3 +191,14 @@ describe("honest supply", () => {
     expect((await count()) - before).toBe(1);
   });
 });
+
+describe("search total", () => {
+  test("total is the full match set, not the size of the capped page", async () => {
+    const { searchProfilesQuery } = await import("@/db/queries/profiles");
+    const all = await searchProfilesQuery({});
+    const page = await searchProfilesQuery({}, { limit: 3, recordEvent: false });
+    expect(page.profiles).toHaveLength(3);
+    expect(page.total).toBe(all.total);
+    expect(page.total).toBeGreaterThan(3);
+  });
+});

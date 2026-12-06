@@ -502,7 +502,11 @@ export async function searchProfilesQuery(
       ${matchedSkillCountExpr} AS matched_skill_count,
       ${citizenGroupKey} AS citizen_group,
       ${primaryMatchKey} AS primary_match,
-      ${closeRankKey} AS close_rank
+      ${closeRankKey} AS close_rank,
+      -- The TRUE size of the match set, counted before LIMIT. Until
+      -- 2026-12-06 "total" was the row count of the capped page, so
+      -- /search announced "50 matches" for any pool of 50 or more.
+      COUNT(*) OVER() AS full_count
     FROM profiles p
     LEFT JOIN organizations orgs ON orgs.id = p.current_employer_org_id
     WHERE ${whereClause}
@@ -544,6 +548,7 @@ export async function searchProfilesQuery(
     score: string;
     matched_skill_count: number | string | null;
     close_rank: number | string | null;
+    full_count: number | string | null;
   }> }).rows;
 
   // Pull top-skills for the matched profiles in one extra query.
@@ -653,7 +658,8 @@ export async function searchProfilesQuery(
     },
   });
 
-  return { total: profiles.length, profiles };
+  const total = Math.max(profiles.length, Number(rows[0]?.full_count ?? 0));
+  return { total, profiles };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
