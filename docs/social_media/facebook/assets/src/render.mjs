@@ -266,6 +266,37 @@ const CARDS = [
     headline: "AI drafts. A <em>person</em> approves.",
     sub: "Nothing an AI suggested reaches you until a human has checked it is real.",
   },
+  // ---- Posts 24, 27, 28, 29 (minted 2026-12-06) ----
+  {
+    template: "quote.html", out: "post-24-local-pride.png", w: 1080, h: 1350,
+    theme: "dark", size: 90, eyebrow: "Proudly Mzansi",
+    headline: "Built in South Africa,<br><em>for</em> South Africa.",
+    sub: "Not adapted from somewhere else. Made here, for our languages, our phones, our job market.",
+  },
+  {
+    // Number-free on purpose so it works for any milestone: the count goes
+    // in the caption. For a numbered card, change the headline and re-render.
+    template: "quote.html", out: "post-27-thank-you.png", w: 1080, h: 1350,
+    theme: "light", size: 124, eyebrow: "To everyone following",
+    headline: "<em>Thank you</em> for<br>walking this<br>with us.",
+    sub: "Still early. Still building. Share Sebenza with one person looking for work, or one employer who is hiring.",
+  },
+  {
+    template: "quote.html", out: "post-28-doing-it-right.png", w: 1080, h: 1350,
+    theme: "light", size: 124, eyebrow: "Progress update",
+    headline: "Doing it <em>right</em>, not just fast.",
+    sub: "This week: making sure Sebenza is safe, private, and protects your personal information properly.",
+  },
+  {
+    template: "list.html", out: "post-29-not-a-job-board.png", w: 1080, h: 1350,
+    theme: "dark", marker: "dot", size: 92, itemSize: 38, eyebrow: "Not a job board",
+    headline: "Employers search for <em>people</em>.",
+    items: [
+      { lead: "Job sites.", body: "You scroll hundreds of listings and hope." },
+      { lead: "Sebenza.", body: "Employers search for people. You get found for what you can actually do." },
+    ],
+    sub: "You are not one CV in a pile. You are findable.",
+  },
 ];
 
 const browser = await chromium.launch();

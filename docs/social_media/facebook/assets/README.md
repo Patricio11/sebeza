@@ -49,6 +49,10 @@ Red appears nowhere else on a graphic except the stripe, unless the card is a wa
 | `post-23-scam-warning.png` | 1080x1350 | Post 23: job-scam warning (red alert card). |
 | `post-25-youth.png` | 1080x1350 | Post 25: youth unemployment card. |
 | `post-26-question.png` | 1080x1350 | Post 26: the community question (dark). |
+| `post-24-local-pride.png` | 1080x1350 | Post 24: "Built in South Africa, for South Africa." (dark). Same file for IG. |
+| `post-27-thank-you.png` | 1080x1350 | Post 27: follower-milestone thank-you, number-free (count goes in the caption). Same file for IG. |
+| `post-28-doing-it-right.png` | 1080x1350 | Post 28: "Doing it right, not just fast." privacy progress update. Same file for IG. |
+| `post-29-not-a-job-board.png` | 1080x1350 | Post 29: job sites vs Sebenza comparison (dark). Same file for IG. |
 | `post-30-promise.png` | 1080x1350 | Post 30: the promise checklist. |
 | `post-31-interview-question.png` | 1080x1350 | Post 31: interview question of the week (dark). A weekly series: one new manifest entry per question. Same file for IG. |
 | `post-32-more-skills.png` | 1080x1350 | Post 32: "You have more skills than your CV says." Same file for IG. |

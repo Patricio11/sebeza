@@ -346,7 +346,7 @@ Built in South Africa, for South Africa. 🇿🇦
 Not adapted from somewhere else. Not designed for another country's problems. Made here, for our reality: our languages, our phones, our job market.
 
 Proudly Mzansi. 💚💛
-**Visual:** Mzansi-themed graphic with the chevron mark (ask Claude to mint one).
+**Visual:** `assets/post-24-local-pride.png` (minted 2026-12-06; dark quote card). Same file for IG.
 **Tags:** #Sebenza #Mzansi #ProudlySouthAfrican #SouthAfrica
 
 ---
@@ -382,7 +382,7 @@ We're genuinely reading every answer. It shapes what we build. 🇿🇦
 We're still early, still building, still just getting started. But knowing people believe in this means everything.
 
 Share Sebenza with one person who's looking for work, or one employer who's hiring. That's how movements start. 💚
-**Visual:** Thank-you card with the follower number (ask Claude to mint one when the day comes).
+**Visual:** `assets/post-27-thank-you.png` (minted 2026-12-06; light thank-you card, number-free so it works for any milestone; the follower count goes in the caption). Same file for IG.
 **Tags:** #Sebenza #Mzansi #ThankYou #SouthAfrica
 
 ---
@@ -396,7 +396,7 @@ Little progress update from behind the scenes: ⚙️
 This week we've been working on making sure Sebenza is safe, private, and protects your personal information properly. Not the exciting part to talk about, but for a platform handling people's real data, it's the part that matters most.
 
 Doing it right, not just fast. 🔒
-**Visual:** Abstract "security/privacy" graphic or a screenshot.
+**Visual:** `assets/post-28-doing-it-right.png` (minted 2026-12-06; light quote card). Same file for IG.
 **Tags:** #Sebenza #BuildInPublic #Privacy #SAtech
 
 ---
@@ -408,7 +408,7 @@ Sebenza isn't quite like the job sites you know.
 Instead of you scrolling through hundreds of listings and hoping, employers search for *people*. You get found for what you can actually do.
 
 It flips the whole thing around. You're not one CV in a pile. You're findable. 🔄
-**Visual:** Simple before/after concept graphic.
+**Visual:** `assets/post-29-not-a-job-board.png` (minted 2026-12-06; dark two-row comparison card). Same file for IG.
 **Tags:** #Sebenza #Jobs #FutureOfWork #SouthAfrica
 
 ---
