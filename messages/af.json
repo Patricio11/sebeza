@@ -760,7 +760,14 @@
       "level5": "Kenner",
       "years": "Jare",
       "yearsPlaceholder": "0",
-      "yearsFor": "Jare van {skill}"
+      "yearsFor": "Jare van {skill}",
+      "legendTitle": "Hoe om jou vlak te kies",
+      "legend1": "Ek leer dit nog. Nog nie in regte werk gebruik nie.",
+      "legend2": "Ek kan eenvoudige take doen met ’n bietjie hulp.",
+      "legend3": "Ek kan gewone take op my eie doen.",
+      "legend4": "Ek hanteer moeilike take en kan ander help.",
+      "legend5": "Ek het diep ondervinding en ander kom na my toe daarvoor.",
+      "legendYears": "Jare: hoe lank jy die vaardigheid al gebruik, studies en projekte ingesluit. Los dit leeg as jy nie seker is nie. Wees eerlik: werkgewers kan jou uitvra oor enige vaardigheid wat jy lys."
     }
   },
   "employerDash": {

@@ -758,7 +758,14 @@
       "level5": "Ingcali",
       "years": "Iminyaka",
       "yearsPlaceholder": "0",
-      "yearsFor": "Iminyaka ye-{skill}"
+      "yearsFor": "Iminyaka ye-{skill}",
+      "legendTitle": "Indlela yokukhetha inqanaba lakho",
+      "legend1": "Ndisasifunda. Andikasisebenzisi emsebenzini wokwenene.",
+      "legend2": "Ndingenza imisebenzi elula ngoncedo oluncinci.",
+      "legend3": "Ndingenza imisebenzi eqhelekileyo ndedwa.",
+      "legend4": "Ndiyakwazi ukwenza imisebenzi enzima kwaye ndinganceda abanye.",
+      "legend5": "Ndinamava anzulu kwaye abanye beza kum ngaso.",
+      "legendYears": "Iminyaka: ixesha osisebenzise ngalo isakhono, kuquka izifundo neeprojekthi. Yishiye ingenanto ukuba awuqinisekanga. Nyaniseka: abaqeshi banokukubuza ngaso nasiphi na isakhono osibhalileyo."
     }
   },
   "employerDash": {

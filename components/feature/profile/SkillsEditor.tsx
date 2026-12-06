@@ -427,6 +427,45 @@ export function SkillsEditor({
           otherHint={t("otherHint")}
           splitOtherOnComma
         />
+        {/* Legend (founder request 2026-12-06): what each level means,
+            in plain words, so nobody over- or under-rates themselves.
+            Employers read these levels, so an honest pick matters. */}
+        <div className="mt-4 rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] px-4 py-3">
+          <p className="text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-ink)]">
+            {t("legendTitle")}
+          </p>
+          <dl className="mt-2 space-y-2 sm:space-y-1.5">
+            {[1, 2, 3, 4, 5].map((level) => (
+              <div key={level} className="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-start sm:gap-3">
+                <dt className="flex shrink-0 items-center gap-2 sm:w-40 sm:pt-0.5">
+                  <span aria-hidden="true" className="flex gap-0.5">
+                    {[1, 2, 3, 4, 5].map((dot) => (
+                      <span
+                        key={dot}
+                        className="size-2 rounded-full"
+                        style={{
+                          background:
+                            dot <= level
+                              ? "var(--color-brand)"
+                              : "var(--color-hairline)",
+                        }}
+                      />
+                    ))}
+                  </span>
+                  <span className="font-medium text-[color:var(--color-ink)]">
+                    {t(`level${level}`)}
+                  </span>
+                </dt>
+                <dd className="min-w-0 text-[color:var(--color-ink-soft)]">
+                  {t(`legend${level}`)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 border-t border-dashed border-[color:var(--color-hairline)] pt-2 text-xs text-[color:var(--color-ink-soft)]">
+            {t("legendYears")}
+          </p>
+        </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p
             role="status"

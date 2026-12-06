@@ -758,7 +758,14 @@
       "level5": "Uchwepheshe",
       "years": "Iminyaka",
       "yearsPlaceholder": "0",
-      "yearsFor": "Iminyaka ye-{skill}"
+      "yearsFor": "Iminyaka ye-{skill}",
+      "legendTitle": "Indlela yokukhetha izinga lakho",
+      "legend1": "Ngisalifunda. Angikalisebenzisi emsebenzini wangempela.",
+      "legend2": "Ngingenza imisebenzi elula ngosizo oluncane.",
+      "legend3": "Ngingenza imisebenzi ejwayelekile ngedwa.",
+      "legend4": "Ngiyakwazi ukwenza imisebenzi enzima futhi ngingasiza abanye.",
+      "legend5": "Nginesipiliyoni esijulile futhi abanye beza kimi ngalo.",
+      "legendYears": "Iminyaka: isikhathi osulisebenzise ngaso ikhono, kuhlanganise izifundo namaphrojekthi. Kushiye kungenalutho uma ungaqinisekile. Thembeka: abaqashi bangakubuza nganoma yiliphi ikhono olibhalile."
     }
   },
   "employerDash": {

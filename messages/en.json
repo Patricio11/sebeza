@@ -946,7 +946,14 @@
       "level5": "Expert",
       "years": "Years",
       "yearsPlaceholder": "0",
-      "yearsFor": "Years of {skill}"
+      "yearsFor": "Years of {skill}",
+      "legendTitle": "How to choose your level",
+      "legend1": "I am still learning it. Not used in real work yet.",
+      "legend2": "I can do simple tasks with some help.",
+      "legend3": "I can do normal tasks on my own.",
+      "legend4": "I handle difficult tasks and can help others.",
+      "legend5": "I have deep experience and others come to me for it.",
+      "legendYears": "Years: how long you have used the skill, including studies and projects. Leave it empty if you are not sure. Be honest: employers may ask you about any skill you list."
     }
   },
   "employerDash": {
