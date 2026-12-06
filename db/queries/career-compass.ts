@@ -343,6 +343,16 @@ export async function getCompassForProfile(
       skill: { slug: row.skill_slug, label: row.skill_label },
       reason: "demand_high",
       detail: demandDetail(row.searches, row.matches),
+      detailParts: [
+        {
+          key: "demand",
+          values: {
+            searches: row.searches,
+            matches: row.matches,
+            days: DEMAND_WINDOW_DAYS,
+          },
+        },
+      ],
       demandSignal: { searches: row.searches, matches: row.matches },
     });
   }
@@ -361,6 +371,7 @@ export async function getCompassForProfile(
         row.peers === 1
           ? "1 peer in your profession and province carries this; you don't yet."
           : `${row.peers} peers in your profession and province carry this; you don't yet.`,
+      detailParts: [{ key: "peers", values: { count: row.peers } }],
     });
   }
 
@@ -420,6 +431,7 @@ export async function getCompassForProfile(
           skill: { slug: g.slug, label: g.label },
           reason: g.reason,
           detail: g.detail,
+          detailParts: g.detailParts,
           demandSignal: g.demand ?? undefined,
           track: g.track,
           proveIt: g.proveIt,
@@ -697,6 +709,8 @@ export async function getNearYouDemand(
         COUNT(*)::int AS national
       FROM search_events
       WHERE at >= now() - (${DEMAND_WINDOW_DAYS} || ' days')::interval
+        -- 2026-12-06: only a verified employer's search is employer demand.
+        AND actor_org_id IS NOT NULL
         AND (
           LOWER(COALESCE(terms, '')) LIKE '%' || LOWER(${profession}) || '%'
           OR LOWER(COALESCE(filters->>'query', '')) LIKE '%' || LOWER(${profession}) || '%'

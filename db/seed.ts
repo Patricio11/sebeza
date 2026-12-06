@@ -371,6 +371,7 @@ async function seedCityDemand() {
     terms: string;
     filters: Record<string, unknown>;
     resultCount: number;
+    actorOrgId: string;
   }> = [];
   let idx = 0;
   for (const m of METROS) {
@@ -381,6 +382,8 @@ async function seedCityDemand() {
           terms: seg.term,
           filters: { province: m.province, city: m.city },
           resultCount: 3,
+          // Demand counts only searches that carry an employer org.
+          actorOrgId: "org_discovery-bank",
         });
       }
     }

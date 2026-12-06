@@ -766,55 +766,55 @@ export default async function CareerCompassPage({
             <HelpLink
               role="seeker"
               slug="career-compass-recommendations"
-              label="How recommendations work"
+              label={t("help.how")}
             />
             {learningPathsOn && (
               <HelpLink
                 role="seeker"
                 slug="learning-paths-and-proficiency"
-                label="Learning paths"
+                label={t("help.paths")}
               />
             )}
             <HelpLink
               role="seeker"
               slug="finding-the-right-course"
-              label="Finding the right course"
+              label={t("help.course")}
             />
             <HelpLink
               role="seeker"
               slug="cost-and-free-alternatives"
-              label="Free alternatives"
+              label={t("help.free")}
             />
             <HelpLink
               role="seeker"
               slug="upgrading-to-verified"
-              label="Upgrading to verified"
+              label={t("help.verified")}
             />
             <HelpLink
               role="seeker"
               slug="adjacent-roles-and-skill-gaps"
-              label="Adjacent roles"
+              label={t("help.adjacent")}
             />
             <HelpLink
               role="seeker"
               slug="switching-profession"
-              label="Switching profession"
+              label={t("help.switching")}
             />
             <HelpLink
               role="seeker"
               slug="discovering-employers"
-              label="Recommended employers"
+              label={t("help.employers")}
             />
             <HelpLink
               role="seeker"
               slug="following-employers"
-              label="Following employers"
+              label={t("help.following")}
             />
             {me.academic && (
               <HelpLink
                 role="seeker"
                 slug="student-progression-tracker"
-                label="Progression timeline"
+                label={t("help.timeline")}
               />
             )}
           </div>

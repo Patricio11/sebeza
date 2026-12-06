@@ -844,6 +844,47 @@
         "requires": "Requires first: {skills}",
         "vacancyGap": "From a recent role you were matched to",
         "vacancyAsked": "The role asked for {skills}. They are marked below."
+      },
+      "detail": {
+        "roleCore": "Every {profession} is expected to have this; it is missing from your profile.",
+        "roleExpected": "Employers hiring a {profession} assume this is there.",
+        "roleNext": "Takes a {profession} to the next level on the {track} route.",
+        "routeStarted": "You already hold {owned} of {total} on this route.",
+        "nearYou": "{count, plural, one {# employer search near you mentions it.} other {# employer searches near you mention it.}}",
+        "peers": "{count, plural, one {# peer in your profession and province carries this; you don't yet.} other {# peers in your profession and province carry this; you don't yet.}}",
+        "demand": "{searches, plural, one {# search in the last {days} days mentions this skill} other {# searches in the last {days} days mention this skill}}, and {matches, plural, =0 {nobody on Sebenza has it yet} one {only # person on Sebenza has it} other {only # people on Sebenza have it}}."
+      },
+      "accept": {
+        "learn": "Learn {skill}",
+        "adding": "Adding…",
+        "later": "Save for later",
+        "onList": "On your learning list"
+      },
+      "help": {
+        "how": "How recommendations work",
+        "paths": "Learning paths",
+        "course": "Finding the right course",
+        "free": "Free alternatives",
+        "verified": "Upgrading to verified",
+        "adjacent": "Adjacent roles",
+        "switching": "Switching profession",
+        "employers": "Recommended employers",
+        "following": "Following employers",
+        "timeline": "Progression timeline"
+      },
+      "practice": {
+        "title": "Quick check: {count} questions",
+        "counter": "Question {n} of {total}",
+        "think": "Say your answer out loud or in your head first.",
+        "reveal": "Show what a good answer covers",
+        "covers": "A good answer covers",
+        "yes": "I could answer that",
+        "notYet": "Not yet",
+        "resultAll": "You could answer both. If you do this in real work, tap \"I already have this\".",
+        "resultSome": "Halfway there. Add it to your list and close the gap.",
+        "resultNone": "Now you know what to work on. Add it to your list and start small.",
+        "again": "Try again",
+        "honest": "This is practice for you only. Nothing is saved, scored or shown to employers. The questions are in English for now."
       }
     },
     "cv": {

@@ -113,6 +113,8 @@ export async function demandVsCurriculumQuery(
         FROM search_events
         WHERE terms IS NOT NULL
           AND length(terms) >= 2
+          -- 2026-12-06: only a verified employer's search is employer demand.
+          AND actor_org_id IS NOT NULL
           AND at >= now() - (${DEMAND_WINDOW_DAYS} || ' days')::interval
       )
       SELECT
@@ -390,6 +392,8 @@ export async function demandVsCurriculumByModule(
         FROM search_events
         WHERE terms IS NOT NULL
           AND length(terms) >= 2
+          -- 2026-12-06: only a verified employer's search is employer demand.
+          AND actor_org_id IS NOT NULL
           AND at >= now() - (${DEMAND_WINDOW_DAYS} || ' days')::interval
       )
       SELECT

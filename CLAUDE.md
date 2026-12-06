@@ -33,6 +33,15 @@ PROFILE_PROJECTS_PLAN, MOBILE_FIXES_2026_08_19, COACH_LAUNCH_CHECKLIST):**
   an honest national fallback (`demandBasis`); catalogue grows via **AI drafts an admin approves** on
   /admin/learning-paths; the **Coach's read** narrates a seeker's own data with NO free-text input
   (coach flag family, cached in `compass_reads`).
+- **Compass, 2026-12-06 rebuild (supersedes the demand line above where they differ):** only a
+  search with `actor_org_id` (a verified employer) is demand, on EVERY reader (compass, /insights,
+  city demand, curriculum, demand pulse). The page is a readiness header + four client tabs
+  (`?tab=`); new content goes inside a tab. "I already have this" (`lib/seeker/have-skill.ts`),
+  weekly goal, and the **Quick check** (`lib/blueprints/practice.ts`: static practice questions,
+  nothing stored, no LLM). Recommendation sentences render from `detailParts` message keys
+  (`seekerDash.grow.detail.*`); `detail` is the English fallback only. Catalogue: approving a
+  draft REFUSES skill names that are not in the skills list (a mismatched name never surfaces),
+  and /admin/learning-paths shows which needed skills have no course.
 - **Work & projects** (0070): links and/or up to 5 WebP images per project with a contribution note,
   DELIBERATELY outside completeness + ranking. Flag `feature_flag_seeker_projects`.
 - **Production lessons that bite (all now guarded):** `backdrop-filter`/`transform` create a containing

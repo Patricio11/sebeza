@@ -32,6 +32,8 @@ export interface AdminPathDto {
   outcome: string;
   durationWeeks: number;
   unlocksSkills: string[];
+  /** Names in unlocksSkills that are not skills in the taxonomy. */
+  unlinkedSkills?: string[];
   national: boolean;
   url: string | null;
   sebenzaReviewed: boolean;
@@ -174,6 +176,13 @@ export function LearningPathsManager({ paths }: { paths: AdminPathDto[] }) {
                     </div>
                     <h3 className="font-display text-base">{p.title}</h3>
                     <p className="text-sm text-[color:var(--color-ink-soft)]">{p.provider}</p>
+                    {!p.deleted && (p.unlinkedSkills?.length ?? 0) > 0 && (
+                      <p className="mt-1 max-w-xl rounded-[var(--radius-sm)] border border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] px-2 py-1 text-xs text-[color:var(--color-ink)]">
+                        Not linked to a skill: {p.unlinkedSkills!.join(", ")}.
+                        Seekers only see a course when its skill names match
+                        the skills list exactly. Edit to fix.
+                      </p>
+                    )}
                     <p className="mt-1 text-xs text-[color:var(--color-ink-soft)]">
                       {p.reviewCount > 0
                         ? `${p.recommendCount}/${p.reviewCount} recommend`

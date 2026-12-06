@@ -68,6 +68,8 @@ export async function getDemandPulse(profile: {
             )::int AS prior_3w
           FROM search_events
           WHERE filters->>'province' = ${provinceSlug}
+            -- 2026-12-06: only a verified employer's search is employer demand.
+            AND actor_org_id IS NOT NULL
             AND (
               LOWER(COALESCE(terms, '')) LIKE '%' || LOWER(${c.label}) || '%'
               OR LOWER(COALESCE(filters->>'query', '')) LIKE '%' || LOWER(${c.label}) || '%'

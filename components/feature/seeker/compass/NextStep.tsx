@@ -5,7 +5,15 @@
  */
 
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, BadgeCheck, BookOpen, Flame, Target } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  BookOpen,
+  ChevronDown,
+  Flame,
+  Lightbulb,
+  Target,
+} from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import type { LearningPath, SkillRecommendation } from "@/lib/mock/growth";
@@ -15,6 +23,17 @@ import { OpenLearningPathButton } from "@/components/feature/seeker/learning/Ope
 import { HelpLink } from "@/components/feature/help/HelpLink";
 import { HaveSkillButton, type HaveSkillLabels } from "./HaveSkillButton";
 import { ReasonChip } from "./ReasonChip";
+import { PracticeCheck } from "./PracticeCheck";
+import { practiceFor } from "@/lib/blueprints/practice";
+
+/** The "why" sentence in the seeker's language, English as the fallback. */
+export function recDetailText(
+  t: (key: string, values?: Record<string, string | number>) => string,
+  rec: SkillRecommendation,
+): string {
+  if (!rec.detailParts || rec.detailParts.length === 0) return rec.detail;
+  return rec.detailParts.map((p) => t(`detail.${p.key}`, p.values)).join(" ");
+}
 
 export async function haveSkillLabels(): Promise<HaveSkillLabels> {
   const t = await getTranslations("seekerDash.grow.step");
@@ -24,6 +43,56 @@ export async function haveSkillLabels(): Promise<HaveSkillLabels> {
     had: t("had"),
     hadHint: t("hadHint"),
   };
+}
+
+/** Quick check: two practice questions, folded until the seeker opens it. */
+export async function PracticeFold({
+  skillSlug,
+  skillLabel,
+}: {
+  skillSlug: string;
+  skillLabel: string;
+}) {
+  const t = await getTranslations("seekerDash.grow.practice");
+  const questions = practiceFor(skillSlug, skillLabel);
+  return (
+    <details className="group/practice rounded-[var(--radius-sm)] border border-dashed border-[color:var(--color-accent)] bg-[color:var(--color-paper)]">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden">
+        <Lightbulb
+          className="size-4 shrink-0 text-[color:var(--color-accent)]"
+          aria-hidden="true"
+        />
+        <span className="min-w-0 flex-1 text-sm font-medium text-[color:var(--color-ink)]">
+          {t("title", { count: questions.length })}
+        </span>
+        <ChevronDown
+          className="size-4 shrink-0 text-[color:var(--color-ink-soft)] transition-transform duration-200 group-open/practice:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="compass-reveal px-3 pb-3">
+        <PracticeCheck
+          key={skillSlug}
+          questions={questions}
+          labels={{
+            counter: questions.map((_, i) =>
+              t("counter", { n: i + 1, total: questions.length }),
+            ),
+            think: t("think"),
+            reveal: t("reveal"),
+            covers: t("covers"),
+            yes: t("yes"),
+            notYet: t("notYet"),
+            resultAll: t("resultAll"),
+            resultSome: t("resultSome"),
+            resultNone: t("resultNone"),
+            again: t("again"),
+            honest: t("honest"),
+          }}
+        />
+      </div>
+    </details>
+  );
 }
 
 export async function NextStepCard({
@@ -73,7 +142,7 @@ export async function NextStepCard({
         {rec.skill.label}
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-[color:var(--color-ink-soft)] md:text-base">
-        {rec.detail}
+        {recDetailText(t, rec)}
       </p>
 
       {rec.unmetPrereqs && rec.unmetPrereqs.length > 0 && (
@@ -135,6 +204,10 @@ export async function NextStepCard({
           </div>
         )}
       </dl>
+
+      <div className="mt-4">
+        <PracticeFold skillSlug={rec.skill.slug} skillLabel={rec.skill.label} />
+      </div>
 
       <div className="mt-5 flex flex-wrap items-start gap-x-3 gap-y-2">
         <HaveSkillButton
@@ -202,7 +275,7 @@ export async function StepRow({
         </summary>
         <div className="compass-reveal border-t border-dashed border-[color:var(--color-hairline)] px-4 py-3">
           <p className="max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
-            {rec.detail}
+            {recDetailText(t, rec)}
           </p>
           {rec.proveIt && (
             <p className="mt-2 max-w-2xl text-sm text-[color:var(--color-ink)]">
@@ -212,6 +285,12 @@ export async function StepRow({
               {rec.proveIt}
             </p>
           )}
+          <div className="mt-3">
+            <PracticeFold
+              skillSlug={rec.skill.slug}
+              skillLabel={rec.skill.label}
+            />
+          </div>
           <div className="mt-3 flex flex-wrap items-start gap-x-3 gap-y-2">
             <HaveSkillButton
               key={rec.skill.slug}

@@ -181,9 +181,17 @@ To anyone building something hard right now: keep going. 💪
 **Caption:**
 Our favourite thing in Sebenza isn't the job search. It's the part that tells you *what to learn next.*
 
-Sebenza looks at what employers in your area actually want, compares it to your skills, and shows you the gap. Plus real South African ways to close it (SETA, TVET, free courses).
+Sebenza knows what your role is expected to bring, compares it to the skills on your profile, and shows you the gap. One clear next step at a time, with a plain way to prove each skill.
 
 Most platforms help you find a job. This one also helps you *become more employable.* That's the difference. 📈
+
+> **Truth check, 2026-12-06 (read before posting).** The old caption said the compass uses
+> "what employers in your area actually want" and offers "SETA, TVET, free courses". Today
+> production has no verified-employer searches yet (the compass runs on role routes) and the
+> course catalogue is switched off until courses are reviewed. The caption above says only
+> what is live. Bring the employer-demand line back when real employers are searching, and
+> the courses line when reviewed courses are on. The graphic must show the rebuilt compass:
+> re-capture it before posting. Only post once role routes are switched on in production.
 **Visual:** `assets/post-12-what-to-learn.png` (minted 2026-09-10; the real Career compass recommendations from the seeded showcase register, branded frame, no PII). Same file for IG.
 **Tags:** #Sebenza #SkillsDevelopment #YouthEmployment #Mzansi
 
@@ -418,6 +426,112 @@ Our promise, as we build Sebenza:
 We're building the platform we wish existed. Thanks for being here early. 🇿🇦💚
 **Graphic:** `assets/post-30-promise.png`
 **Tags:** #Sebenza #SebenzaSA #Mzansi #SouthAfrica
+
+---
+
+## 🟢 THE DECEMBER 2026 SET (the rebuilt Career compass; drafts, cards not minted yet)
+
+> **Gate for this whole set:** post these only after role routes are switched on in production,
+> so every caption describes something a follower can open. No sign-up CTA, same as always.
+> One 1080x1350 card per post, used for both Facebook and Instagram. Each card carries ONE line.
+
+### 31. [VALUE] · The interview question of the week (a repeatable series)
+**Caption:**
+Interview question of the week. 🎤
+
+*"At cash-up your till is R50 short. What do you do?"*
+
+Answer it in your head first. Then check yourself. A good answer covers:
+
+✅ Recount the float and the notes before anything else
+✅ Check slips, voids and card totals for a keying error
+✅ Report it and write it down. Never top it up from your own pocket.
+
+How would you answer? Tell us below. 👇
+**Card line:** `Your till is R50 short. What do you do?`
+**Why this one:** it is useful to someone who never opens Sebenza, and it invites comments
+without asking anyone to sign up. The questions come straight from the compass's Quick check
+(`lib/blueprints/practice.ts`: 54 ready questions across 27 skills), so the series can run
+weekly for a year. Good next ones: the angry customer, the wrong R200 note, "my computer is
+broken" on a help-desk ticket, three tasks and time for two.
+**Tags:** #Sebenza #InterviewTips #JobSeekersSA #Mzansi
+
+---
+
+### 32. [VISION] · You have more skills than your CV says
+**Caption:**
+Ask a cashier what skills they have and many will say "none."
+
+Then ask what they did yesterday. Counted a float. Balanced a till. Calmed down an angry customer. Trained the new person.
+
+That is cash handling, point of sale, customer service and teamwork. Four skills, never written down.
+
+So we built a button for it. When Sebenza suggests a skill you already use at work, you tap *"I already have this"* and it goes onto your profile. No form. No course you do not need.
+
+You are more skilled than your CV says. 💚
+**Card line:** `You have more skills than your CV says.`
+**Tags:** #Sebenza #SebenzaSA #SkillsDevelopment #Mzansi
+
+---
+
+### 33. [BTS] · We deleted our own numbers
+**Caption:**
+A small confession from the build. 🧹
+
+While testing, we filled Sebenza with sample searches so the "what employers are looking for" screens had something to show. They looked great. They were also not real.
+
+So we deleted them. Every one. And we changed the rule: a search only counts as employer demand when it comes from a verified employer.
+
+That means some screens are quieter today than they were last month. Good. We would rather show you nothing than show you something made up.
+
+Honest numbers or no numbers. 🇿🇦
+**Card line:** `Honest numbers, or no numbers.`
+**Tags:** #Sebenza #BuildInPublic #SAtech #Mzansi
+
+---
+
+### 34. [MISSION] · Not a queue
+**Caption:**
+We took the ranking off the front of the Career compass.
+
+It used to open with your position: number so-and-so of so many people. For someone already struggling to find work, that is one more place to feel like a number in a queue.
+
+Now it opens with something you can actually change: *"You cover 3 of 4 core skills for your role."* Then one next step.
+
+You are not a number in a queue. You are a few steps from ready. 🤝
+**Card line:** `Not a number in a queue. A few steps from ready.`
+**Tags:** #Sebenza #SebenzaSA #Dignity #JobSeekersSA
+
+---
+
+### 35. [VALUE] · No certificate? Show it.
+**Caption:**
+No certificate for a skill you really have? You can still prove it. 📋
+
+Customer service: one true story about a customer you turned around.
+Cash handling: "I balanced a till of R__ a day for __ months."
+Excel: a sheet you built, with the names removed.
+Problem solving: one problem, what you tried, what worked.
+
+Employers hire people who can show what they did. A certificate is one way. A clear, true example is another.
+
+The core skills on the Sebenza Career compass each come with a line like this. Because not everyone can afford the course.
+**Card line:** `No certificate? Show what you did.`
+**Tags:** #Sebenza #JobSeekersSA #CVTips #Mzansi
+
+---
+
+### 36. [BTS] · AI drafts. A person approves.
+**Caption:**
+One rule we build by: AI can draft, but a person approves. 🧑‍💻
+
+When we look for courses to suggest, we let AI propose a list. Then a human checks every single one, because AI can confidently name a course that does not exist. Imagine sending a job-seeker to spend their data looking for a course nobody offers.
+
+So nothing an AI drafted reaches you until a person has checked it is real.
+
+Slower? Yes. Worth it? Every time.
+**Card line:** `AI drafts. A person approves.`
+**Tags:** #Sebenza #BuildInPublic #ResponsibleAI #SAtech
 
 ---
 

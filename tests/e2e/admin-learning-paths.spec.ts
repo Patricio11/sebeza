@@ -72,11 +72,14 @@ test("admin can remove and restore a path", async ({ page }) => {
   await signInAdmin(page);
   await page.goto("/en/admin/learning-paths");
 
-  await expect(
-    page.getByRole("heading", { name: /All paths/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /All paths/ })).toBeVisible();
 
-  await page.getByRole("button", { name: /^Remove$/ }).first().click();
+  // The page must be interactive before the click, or it is dropped.
+  await page.waitForLoadState("networkidle");
+  await page
+    .getByRole("button", { name: /^Remove$/ })
+    .first()
+    .click();
 
   const restore = page.getByRole("button", { name: /^Restore$/ });
   await expect(restore.first()).toBeVisible({ timeout: 15_000 });

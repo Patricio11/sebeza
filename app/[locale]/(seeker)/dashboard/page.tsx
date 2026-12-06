@@ -518,7 +518,13 @@ export default async function SeekerOverviewPage({
                   {topRec.skill.label}
                 </h2>
                 <p className="mt-1 max-w-xl text-sm text-[color:var(--color-ink-soft)]">
-                  {topRec.detail}
+                  {topRec.detailParts && topRec.detailParts.length > 0
+                    ? topRec.detailParts
+                        .map((part) =>
+                          t(`grow.detail.${part.key}`, part.values),
+                        )
+                        .join(" ")
+                    : topRec.detail}
                 </p>
               </>
             ) : (

@@ -16,6 +16,18 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { verifyAdmin } from "@/lib/auth/dal";
 import { logAccess } from "@/lib/audit";
+import { canonicaliseSkillLabels } from "@/lib/learning/skill-labels";
+
+/** Names that are skills take the taxonomy's exact label (the compass
+ *  matches on it); names that are not are kept as typed and flagged on
+ *  the admin list, so an editor can see the course is not linked. */
+async function linkSkillNames(typed: string[]): Promise<string[]> {
+  const skills = await getDb()
+    .select({ slug: schema.skills.slug, label: schema.skills.label })
+    .from(schema.skills);
+  const { canonical, unmatched } = canonicaliseSkillLabels(typed, skills);
+  return [...canonical, ...unmatched];
+}
 
 export type AdminPathResult =
   | { ok: true; id: string }
@@ -72,7 +84,7 @@ export async function createLearningPath(
     costNote: v.costNote ? v.costNote : null,
     outcome: v.outcome,
     durationWeeks: v.durationWeeks,
-    unlocksSkills: v.unlocksSkills,
+    unlocksSkills: await linkSkillNames(v.unlocksSkills),
     national: v.national,
     url: v.url ? v.url : null,
     sebenzaReviewed: v.sebenzaReviewed,
@@ -110,7 +122,7 @@ export async function updateLearningPath(
       costNote: v.costNote ? v.costNote : null,
       outcome: v.outcome,
       durationWeeks: v.durationWeeks,
-      unlocksSkills: v.unlocksSkills,
+      unlocksSkills: await linkSkillNames(v.unlocksSkills),
       national: v.national,
       url: v.url ? v.url : null,
       sebenzaReviewed: v.sebenzaReviewed,

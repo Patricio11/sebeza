@@ -657,6 +657,47 @@
         "requires": "Kufuna kuqala: {skills}",
         "vacancyGap": "Okuvela kwindima yakutshanje obufaniswe nayo",
         "vacancyAsked": "Indima ibifuna {skills}. Ziphawulwe ngezantsi."
+      },
+      "detail": {
+        "roleCore": "Wonke umntu ongu-{profession} ulindeleke ukuba abe nesi sakhono; asikho kwiprofayile yakho.",
+        "roleExpected": "Abaqeshi abaqesha u-{profession} bacinga ukuba esi sakhono sikhona.",
+        "roleNext": "Sithatha u-{profession} simse kwinqanaba elilandelayo kwindlela ye-{track}.",
+        "routeStarted": "Sele unezakhono ezi-{owned} kwezi-{total} kule ndlela.",
+        "nearYou": "{count, plural, one {Ukhangelo lwabaqeshi olu-# kufutshane nawe luyasikhankanya.} other {Ukhangelo lwabaqeshi olu-# kufutshane nawe luyasikhankanya.}}",
+        "peers": "{count, plural, one {Untanga o-# kumsebenzi wakho nakwiphondo lakho unaso; wena awukabi naso.} other {Oontanga aba-# kumsebenzi wakho nakwiphondo lakho banaso; wena awukabi naso.}}",
+        "demand": "{searches, plural, one {Ukhangelo olu-# kwiintsuku ezi-{days} ezidlulileyo lukhankanya esi sakhono} other {Ukhangelo olu-# kwiintsuku ezi-{days} ezidlulileyo lukhankanya esi sakhono}}, kwaye {matches, plural, =0 {akukho mntu kwi-Sebenza onaso okwangoku} one {ngumntu o-# kuphela kwi-Sebenza onaso} other {ngabantu aba-# kuphela kwi-Sebenza abanaso}}."
+      },
+      "accept": {
+        "learn": "Funda i-{skill}",
+        "adding": "Kuyongezwa…",
+        "later": "Gcinela ixesha elizayo",
+        "onList": "Kuluhlu lwakho lokufunda"
+      },
+      "help": {
+        "how": "Zisebenza njani iingcebiso",
+        "paths": "Iindlela zokufunda",
+        "course": "Ukufumana ikhosi efanelekileyo",
+        "free": "Ezinye iindlela zasimahla",
+        "verified": "Ukunyukela kokuqinisekisiweyo",
+        "adjacent": "Izikhundla ezikufutshane",
+        "switching": "Ukutshintsha umsebenzi",
+        "employers": "Abaqeshi abacetyiswayo",
+        "following": "Ukulandela abaqeshi",
+        "timeline": "Umgca wenkqubela"
+      },
+      "practice": {
+        "title": "Uvavanyo olukhawulezayo: imibuzo emi-{count}",
+        "counter": "Umbuzo {n} kwemi-{total}",
+        "think": "Qala uthethe impendulo yakho ngokuvakalayo okanye ngaphakathi.",
+        "reveal": "Bonisa ukuba impendulo elungileyo iquka ntoni",
+        "covers": "Impendulo elungileyo iquka",
+        "yes": "Bendinokuwuphendula",
+        "notYet": "Hayi okwangoku",
+        "resultAll": "Ubunokuyiphendula yomibini. Ukuba uyenza le nto emsebenzini wokwenene, cofa \"Sele ndinaso\".",
+        "resultSome": "Uphakathi endleleni. Songeze kuluhlu lwakho uvale isithuba.",
+        "resultNone": "Ngoku uyayazi into omawuyisebenzele. Songeze kuluhlu lwakho uqale kancinci.",
+        "again": "Zama kwakhona",
+        "honest": "Oku kukuziqhelisa kwakho kuphela. Akukho nto igcinwayo, ibalwayo okanye iboniswa abaqeshi. Imibuzo isengesiNgesi okwangoku."
       }
     },
     "cv": {

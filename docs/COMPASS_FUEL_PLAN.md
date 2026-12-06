@@ -92,12 +92,40 @@ anonymous searches "what employers search for".
 - [ ] Founder: draft and approve learning paths for cashier, admin clerk and
       retail skills on /admin/learning-paths, then turn on
       `feature_flag_learning_paths` so "How to learn it" names a real course.
-- [ ] Other readers of `search_events` still count every search: /insights,
-      `db/queries/analytics.ts`, `city-demand.ts`, `curriculum.ts`,
-      `student-lane.ts`, `lib/seeker/demand-pulse.ts`, `lib/analytics/export.ts`.
+- [x] Every other reader of `search_events` is employer-only too
+      (`db/queries/analytics.ts` x3, `city-demand.ts`, `curriculum.ts` x2,
+      `lib/seeker/demand-pulse.ts`, the near-you rail); `justification.ts`
+      already was. /insights copy ("every employer search") is now true.
+- [x] Catalogue linking: `lib/learning/skill-labels.ts` canonicalises skill
+      names; approving an AI draft REFUSES names that are not in the skills
+      list; manual add/edit canonicalises and flags what does not match;
+      AI output is canonicalised and unmatched drafts dropped.
+- [x] /admin/learning-paths shows "skills your seekers need that have no
+      course" (`db/queries/learning-coverage.ts`), tap to draft.
+- [x] Approving an AI draft with no link needs the admin to tick that the
+      course is real (the model can invent a course name).
+- [x] Quick check: two practice questions per skill
+      (`lib/blueprints/practice.ts`, 27 hand-written sets + a general
+      fallback), self-judged, nothing stored, no LLM call.
+- [x] Recommendation sentences, the add-to-list button and the help links
+      render in the seeker's language (`detailParts`, `seekerDash.grow.detail`
+      / `accept` / `help` / `practice`; zu/xh/af are drafts pending review).
+      Still English by design for now: prove-it lines and the practice
+      questions themselves (content, not chrome).
+- [ ] Founder: the five live learning paths are seed rows whose skill names
+      match nothing in the skills list, so no seeker can ever be shown them.
+      Edit or remove them on /admin/learning-paths (each now carries a
+      warning).
+- [ ] AI drafting has never been run against a real provider (production
+      shows zero drafts). First real run is the founder's: check the output
+      quality on three skills before drafting in bulk.
 
 ### VERIFY
 - [x] `tests/integration/compass-have-skill.test.ts` + `lib/seeker/weekly-progress.test.ts`
 - [x] Full vitest suite green (674), typecheck + lint clean
 - [x] Docker harness walkthrough at 360px and 1280px, English and isiZulu
-- [ ] Playwright E2E suite (not re-run in this pass)
+- [x] Playwright E2E, 48/48 on the first pass (before the catalogue and
+      quick-check work)
+- [x] Admin walkthrough on the Docker harness: coverage chips, refusal of an
+      unknown skill name, approve with canonical label, manual form
+- [x] Quick check walked at 360px in English, isiZulu and Afrikaans

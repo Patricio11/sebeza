@@ -108,6 +108,8 @@ export async function analyticsSnapshotQuery(): Promise<AnalyticsSnapshot> {
         SELECT LOWER(terms) AS term, COUNT(*)::int AS hits
         FROM search_events
         WHERE terms IS NOT NULL AND length(terms) >= 2
+          -- 2026-12-06: only a verified employer's search is employer demand.
+          AND actor_org_id IS NOT NULL
           -- 2026-08-19: suppress crawler-fetched URL-template junk
           -- (the {search_term_string} placeholder) already in the table.
           AND terms !~ '[{}\\<>]'
@@ -246,6 +248,8 @@ export async function skillsGapQuery(
         SELECT LOWER(terms) AS term, COUNT(*)::int AS hits
         FROM search_events
         WHERE terms IS NOT NULL AND length(terms) >= 2
+          -- 2026-12-06: only a verified employer's search is employer demand.
+          AND actor_org_id IS NOT NULL
           -- 2026-08-19: suppress crawler-fetched URL-template junk
           -- (the {search_term_string} placeholder) already in the table.
           AND terms !~ '[{}\\<>]'
@@ -473,6 +477,8 @@ export async function skillDemandQuery(
         SELECT LOWER(terms) AS term, COUNT(*)::int AS hits
         FROM search_events
         WHERE terms IS NOT NULL AND length(terms) >= 2
+          -- 2026-12-06: only a verified employer's search is employer demand.
+          AND actor_org_id IS NOT NULL
           -- 2026-08-19: suppress crawler-fetched URL-template junk
           -- (the {search_term_string} placeholder) already in the table.
           AND terms !~ '[{}\\<>]'

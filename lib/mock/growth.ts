@@ -24,11 +24,22 @@ export type GrowthReason =
   | "role_expected"
   | "role_next_level";
 
+export interface DetailPart {
+  key: string;
+  values?: Record<string, string | number>;
+}
+
 export interface SkillRecommendation {
   skill: TaxonomyEntry;
   reason: GrowthReason;
   /** One-sentence honest justification, shown under the chip. */
   detail: string;
+  /**
+   * The same sentence as message keys under seekerDash.grow.detail, so the
+   * card can render it in the seeker's language. `detail` stays as the
+   * English fallback for callers that have no translator.
+   */
+  detailParts?: DetailPart[];
   /** What learning this would do to your rank in the local pool. */
   rankIfLearned?: { current: number; projected: number; poolLabel: string };
   /** Searches-vs-matches signal in the seeker's province. */

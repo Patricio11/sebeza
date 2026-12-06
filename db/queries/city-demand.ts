@@ -71,6 +71,8 @@ export async function getCityDemandHotspots(opts: {
     SELECT terms AS label, COUNT(*)::int AS searches
     FROM search_events
     WHERE filters->>'city' = ${slug}
+      -- 2026-12-06: only a verified employer's search is employer demand.
+      AND actor_org_id IS NOT NULL
       AND terms IS NOT NULL
       AND length(terms) >= 2
       AND at >= now() - (${WINDOW_DAYS} || ' days')::interval

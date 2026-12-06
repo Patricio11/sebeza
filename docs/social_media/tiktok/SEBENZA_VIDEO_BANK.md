@@ -41,6 +41,12 @@ the gap, free."
 #Sebenza #SkillsDevelopment #YouthEmployment
 **Cover:** `assets/cover-v2-learn.png`
 
+> **Truth check, 2026-12-06.** V2's overlay "What employers near you actually want" is not
+> true in production yet: no verified employer has searched, and the compass runs on role
+> routes. Hold V2 (or re-cut it with "What your role expects" → "vs what you have" → "one
+> next step") until real employer demand exists. The compass screens in it are also the old
+> layout.
+
 ### V3 · Built for a R1500 phone (15s)
 **Hook:** "We built this for a R1500 phone on 3G. On purpose."
 **Beats:** budget Android in hand (screen only), throttled connection, Sebenza loading fast,
@@ -199,6 +205,18 @@ shows it happening. The closing line is the point: the product says out loud, on
 someone could not be invited because they never consented.*
 
 ---
+
+### V18 · One question (15s, VALUE; draft, not recorded)
+**Hook:** "Your till is R50 short. What do you do?"
+**Beats:** the question fills the screen (2s hold so people answer in their heads) → tap
+"Show what a good answer covers" on the Career compass Quick check → the three points tick in
+→ tap "I could answer that".
+**Overlays:** "Answer first." → "Now check yourself." → "A new question every week."
+**Caption:** Interview question of the week. How would you answer? #Sebenza #InterviewTips
+#JobSeekersSA
+**Cover:** to mint (`assets/cover-v18-question.png`), the question as the one line.
+**Gate:** record on the seeded harness only after role routes are on in production. Pairs
+with FB post 31; a new question each week makes this the cheapest repeatable series we have.
 
 ## PUBLISHING MATRIX
 

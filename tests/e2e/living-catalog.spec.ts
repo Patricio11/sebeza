@@ -19,6 +19,7 @@ const FLAG = "feature_flag_living_catalog";
 const PATHS_FLAG = "feature_flag_learning_paths";
 
 let sql: ReturnType<typeof postgres> | null = null;
+let widened: { id: string; original: string[] } | null = null;
 
 test.beforeAll(async () => {
   const url = process.env.DATABASE_URL;
@@ -28,11 +29,32 @@ test.beforeAll(async () => {
     );
   }
   sql = postgres(url, { max: 1 });
+  // A path is only shown when it teaches a skill the seeker is being
+  // pointed at (2026-12-06), and which skills those are depends on what
+  // earlier specs left on the learning list. Make ONE path teach every
+  // skill so this spec always has a card to review; restored in afterAll.
+  const [first] = await sql<{ id: string; unlocks_skills: string[] }[]>`
+    SELECT id, unlocks_skills FROM learning_paths
+    WHERE deleted_at IS NULL ORDER BY sort_order LIMIT 1
+  `;
+  if (!first) throw new Error("no learning path seeded");
+  widened = { id: first.id, original: first.unlocks_skills };
+  await sql`
+    UPDATE learning_paths
+    SET unlocks_skills = (SELECT jsonb_agg(label) FROM skills)
+    WHERE id = ${first.id}
+  `;
 });
 
 test.afterAll(async () => {
   if (!sql) return;
   // Restore the seed: drop any reviews the test created + zero the roll-ups.
+  if (widened) {
+    await sql`
+      UPDATE learning_paths SET unlocks_skills = ${sql.json(widened.original)}
+      WHERE id = ${widened.id}
+    `;
+  }
   await sql`DELETE FROM learning_path_reviews`;
   await sql`UPDATE learning_paths SET review_count = 0, recommend_count = 0`;
   await sql`DELETE FROM platform_settings WHERE key IN (${FLAG}, ${PATHS_FLAG})`;
@@ -66,7 +88,9 @@ async function signInSeeker(page: Page): Promise<void> {
   await page.waitForURL(/\/dashboard/, { timeout: 30_000 });
 }
 
-test("flag OFF: learning-path cards have no review control", async ({ page }) => {
+test("flag OFF: learning-path cards have no review control", async ({
+  page,
+}) => {
   await setFlag(false);
   await signInSeeker(page);
   await page.goto("/en/dashboard/grow");
@@ -87,7 +111,10 @@ test("flag ON: a path can be reviewed and the submission is confirmed", async ({
   await expect(prompt).toBeVisible();
 
   // Recommend the first card's path.
-  await page.getByRole("button", { name: /^Recommend$/ }).first().click();
+  await page
+    .getByRole("button", { name: /^Recommend$/ })
+    .first()
+    .click();
 
   await expect(
     page.getByText(/Thanks.* feedback helps other seekers/i).first(),

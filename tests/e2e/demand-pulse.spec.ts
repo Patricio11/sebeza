@@ -42,12 +42,13 @@ test.beforeAll(async () => {
     // over any seed baseline (this_week >= 8, prior ≈ 0).
     for (let i = 0; i < 8; i++) {
       await sql`
-        INSERT INTO search_events (id, terms, filters, result_count, at)
+        INSERT INTO search_events (id, terms, filters, result_count, actor_org_id, at)
         VALUES (
           ${EVENT_PREFIX + i},
           ${prof.profession},
           ${sql.json({ province: provinceSlug })},
           3,
+          'org_discovery-bank',
           now() - (${i} || ' hours')::interval
         )
         ON CONFLICT (id) DO NOTHING

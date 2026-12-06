@@ -10,6 +10,8 @@ import { CatalogDraftsPanel } from "@/components/feature/admin/CatalogDraftsPane
 import { listCatalogDrafts } from "@/lib/admin/catalog-drafts";
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
+import { listLearningCoverageGaps } from "@/db/queries/learning-coverage";
+import { canonicaliseSkillLabels } from "@/lib/learning/skill-labels";
 
 /**
  * Phase 18.2 ("Living Learning Catalog")  the editorial admin surface. Curate
@@ -26,7 +28,13 @@ export default async function AdminLearningPathsPage({
   setRequestLocale(locale);
   await verifyAdmin();
 
-  const rows = await listLearningPathsAdmin();
+  const [rows, skills, coverage] = await Promise.all([
+    listLearningPathsAdmin(),
+    getDb()
+      .select({ slug: schema.skills.slug, label: schema.skills.label })
+      .from(schema.skills),
+    listLearningCoverageGaps(),
+  ]);
   const paths: AdminPathDto[] = rows.map(({ row, stale }) => ({
     id: row.id,
     title: row.title,
@@ -37,10 +45,14 @@ export default async function AdminLearningPathsPage({
     outcome: row.outcome,
     durationWeeks: row.durationWeeks,
     unlocksSkills: row.unlocksSkills,
+    unlinkedSkills: canonicaliseSkillLabels(row.unlocksSkills, skills)
+      .unmatched,
     national: row.national,
     url: row.url,
     sebenzaReviewed: row.sebenzaReviewed,
-    lastVerifiedAt: row.lastVerifiedAt ? row.lastVerifiedAt.toISOString() : null,
+    lastVerifiedAt: row.lastVerifiedAt
+      ? row.lastVerifiedAt.toISOString()
+      : null,
     reviewCount: row.reviewCount,
     recommendCount: row.recommendCount,
     deleted: row.deletedAt != null,
@@ -56,10 +68,9 @@ export default async function AdminLearningPathsPage({
     >
       {/* 2026-08 (COMPASS_FUEL_PLAN B)  AI-drafted, admin-approved growth. */}
       <CatalogDraftsPanel
-        skills={await getDb()
-          .select({ slug: schema.skills.slug, label: schema.skills.label })
-          .from(schema.skills)}
+        skills={skills}
         drafts={await listCatalogDrafts()}
+        coverage={coverage}
       />
       <LearningPathsManager paths={paths} />
     </DashboardMasthead>

@@ -48,6 +48,8 @@ export interface BlueprintGap {
   demand: DemandSignal | null;
   /** One honest sentence for the card. */
   detail: string;
+  /** The same sentence as message keys (seekerDash.grow.detail). */
+  detailParts: Array<{ key: string; values?: Record<string, string | number> }>;
 }
 
 interface EngineInput {
@@ -116,6 +118,11 @@ export function rankBlueprintGaps(input: EngineInput, max = 6): BlueprintGap[] {
       : `${base} ${n} employer searches near you mention it.`;
   };
 
+  const near = (s: RouteSkill) => {
+    const n = s.demand?.searches ?? 0;
+    return n > 0 ? [{ key: "nearYou", values: { count: n } }] : [];
+  };
+
   for (const s of map.core.filter((s) => !s.owned)) {
     out.push({
       slug: s.slug,
@@ -129,6 +136,10 @@ export function rankBlueprintGaps(input: EngineInput, max = 6): BlueprintGap[] {
         s,
         `Every ${prof} is expected to have this; it is missing from your profile.`,
       ),
+      detailParts: [
+        { key: "roleCore", values: { profession: prof } },
+        ...near(s),
+      ],
     });
   }
   for (const s of map.expected.filter((s) => !s.owned)) {
@@ -141,6 +152,10 @@ export function rankBlueprintGaps(input: EngineInput, max = 6): BlueprintGap[] {
       proveIt: s.proveIt,
       demand: s.demand,
       detail: withDemand(s, `Employers hiring a ${prof} assume this is there.`),
+      detailParts: [
+        { key: "roleExpected", values: { profession: prof } },
+        ...near(s),
+      ],
     });
   }
   const nextLevel = map.tracks
@@ -167,6 +182,18 @@ export function rankBlueprintGaps(input: EngineInput, max = 6): BlueprintGap[] {
         s,
         `Takes a ${prof} to the next level on the ${t.name} route.${started}`,
       ),
+      detailParts: [
+        { key: "roleNext", values: { profession: prof, track: t.name } },
+        ...(t.ownedCount > 0
+          ? [
+              {
+                key: "routeStarted",
+                values: { owned: t.ownedCount, total: t.skills.length },
+              },
+            ]
+          : []),
+        ...near(s),
+      ],
     });
   }
   return out.slice(0, max);

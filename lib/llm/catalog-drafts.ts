@@ -21,6 +21,7 @@ import { logAccess } from "@/lib/audit";
 import { getSetting } from "@/lib/admin/settings";
 import { coachChat } from "./seeker-coach";
 import type { LlmCredentials } from "./seeker-coach";
+import { canonicaliseSkillLabels } from "@/lib/learning/skill-labels";
 
 export const draftEntrySchema = z.object({
   title: z.string().min(4).max(160),
@@ -48,6 +49,8 @@ function systemPrompt(): string {
     "For each requested skill, propose 1-2 realistic learning routes a South African can actually take.",
     "Prefer free and subsidised routes: SETA learnerships, TVET college programmes, recognised free online courses.",
     "NEVER invent URLs; set url to null. NEVER invent institutions, use real, well-known SA providers or major open platforms.",
+    "unlocksSkills MUST contain only names copied exactly from the requested skills list; never add other skill names.",
+    "Write for people who may have only a phone and little money: say plainly what it costs and how long it takes.",
     'Reply with ONLY a JSON object: {"entries":[{"title":string,"provider":string,"providerKind":"seta"|"tvet"|"university"|"open","cost":"free"|"subsidised"|"paid","costNote":string|null,"outcome":string,"durationWeeks":number,"unlocksSkills":string[],"national":boolean,"url":null}]}',
   ].join(" ");
 }
@@ -128,6 +131,16 @@ export async function draftCatalogEntries(input: {
   for (const raw of body.data.entries) {
     const entry = draftEntrySchema.safeParse(raw);
     if (!entry.success) continue; // hallucination guard: silently drop invalid rows
+    // A course is shown to a seeker only when its "unlocks" names equal
+    // taxonomy labels. Keep the names that are real skills; a draft that
+    // names none is tied to the requested skill when there was only one,
+    // and dropped otherwise (we cannot tell which skill it is for).
+    const linked = canonicaliseSkillLabels(entry.data.unlocksSkills, skills);
+    if (linked.canonical.length === 0) {
+      if (labels.length !== 1) continue;
+      linked.canonical.push(labels[0]!);
+    }
+    entry.data.unlocksSkills = linked.canonical;
     await db.insert(schema.catalogDrafts).values({
       id: `cd_${randomUUID()}`,
       skillSlugs: input.skillSlugs,

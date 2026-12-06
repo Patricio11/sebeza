@@ -657,6 +657,47 @@
         "requires": "Kudinga kuqala: {skills}",
         "vacancyGap": "Okuvela emsebenzini wakamuva owawufaniswe nawo",
         "vacancyAsked": "Umsebenzi ubufuna {skills}. Kumakiwe ngezansi."
+      },
+      "detail": {
+        "roleCore": "Wonke umuntu ongu-{profession} ulindeleke ukuba abe naleli khono; alikho kwiphrofayela yakho.",
+        "roleExpected": "Abaqashi abaqasha u-{profession} bacabanga ukuthi leli khono likhona.",
+        "roleNext": "Lithatha u-{profession} liye ezingeni elilandelayo endleleni ye-{track}.",
+        "routeStarted": "Usunamakhono angu-{owned} kwangu-{total} kule ndlela.",
+        "nearYou": "{count, plural, one {Ukusesha kwabaqashi okungu-# eduze kwakho kuyalisho.} other {Ukusesha kwabaqashi okungu-# eduze kwakho kuyalisho.}}",
+        "peers": "{count, plural, one {Untanga ongu-# emsebenzini wakho nasesifundazweni sakho unalo; wena awukabi nalo.} other {Ontanga abangu-# emsebenzini wakho nasesifundazweni sakho banalo; wena awukabi nalo.}}",
+        "demand": "{searches, plural, one {Ukusesha okungu-# ezinsukwini ezingu-{days} ezedlule kusho leli khono} other {Ukusesha okungu-# ezinsukwini ezingu-{days} ezedlule kusho leli khono}}, futhi {matches, plural, =0 {akekho ku-Sebenza onalo okwamanje} one {ngumuntu ongu-# kuphela ku-Sebenza onalo} other {ngabantu abangu-# kuphela ku-Sebenza abanalo}}."
+      },
+      "accept": {
+        "learn": "Funda i-{skill}",
+        "adding": "Kuyangezwa…",
+        "later": "Londolozela ngokuzayo",
+        "onList": "Kusohlwini lwakho lokufunda"
+      },
+      "help": {
+        "how": "Zisebenza kanjani izincomo",
+        "paths": "Izindlela zokufunda",
+        "course": "Ukuthola isifundo esifanele",
+        "free": "Ezinye izindlela zamahhala",
+        "verified": "Ukukhuphukela kokuqinisekisiwe",
+        "adjacent": "Izikhundla eziseduze",
+        "switching": "Ukushintsha umsebenzi",
+        "employers": "Abaqashi abanconyiwe",
+        "following": "Ukulandela abaqashi",
+        "timeline": "Umugqa wenqubekela phambili"
+      },
+      "practice": {
+        "title": "Ukuhlola okusheshayo: imibuzo engu-{count}",
+        "counter": "Umbuzo {n} kwengu-{total}",
+        "think": "Qala usho impendulo yakho ngokuzwakalayo noma ngaphakathi.",
+        "reveal": "Khombisa ukuthi impendulo enhle ihlanganisani",
+        "covers": "Impendulo enhle ihlanganisa",
+        "yes": "Bengingawuphendula",
+        "notYet": "Hhayi okwamanje",
+        "resultAll": "Ubungayiphendula yomibili. Uma ukwenza lokhu emsebenzini wangempela, thepha \"Sengivele nginalo\".",
+        "resultSome": "Usuphakathi nendlela. Lengeze ohlwini lwakho uvale igebe.",
+        "resultNone": "Manje usuyazi okufanele ukusebenzele. Lengeze ohlwini lwakho uqale kancane.",
+        "again": "Zama futhi",
+        "honest": "Lokhu ukuzijwayeza kwakho kuphela. Akukho okulondolozwayo, okubalwayo noma okuboniswa abaqashi. Imibuzo isengesiNgisi okwamanje."
       }
     },
     "cv": {

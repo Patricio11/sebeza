@@ -57,8 +57,8 @@ beforeAll(async () => {
   // A below-floor Johannesburg segment that must never surface.
   for (let i = 0; i < CITY_DEMAND_FLOOR - 2; i++) {
     await db.execute(sql`
-      INSERT INTO search_events (id, terms, filters, result_count)
-      VALUES (${"se_lowfloor_" + i}, ${LOW_TERM}, ${sql`'{"province":"gauteng","city":"johannesburg"}'::jsonb`}, 3)
+      INSERT INTO search_events (id, terms, filters, result_count, actor_org_id)
+      VALUES (${"se_lowfloor_" + i}, ${LOW_TERM}, ${sql`'{"province":"gauteng","city":"johannesburg"}'::jsonb`}, 3, 'org_discovery-bank')
       ON CONFLICT (id) DO NOTHING
     `);
   }

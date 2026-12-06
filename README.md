@@ -307,7 +307,7 @@ All authed routes localised at `/[locale]/...` for `en`, `zu`, `xh`, `af`.
 
 Sebenza is built POPIA-first. Compliance is documented end-to-end:
 
-- [docs/popia/INFORMATION_OFFICER.md](docs/popia/INFORMATION_OFFICER.md)  designation placeholder + working contact (`popia@sebenzasa.com`)
+- [docs/popia/INFORMATION_OFFICER.md](docs/popia/INFORMATION_OFFICER.md)  designation placeholder + working contact (`info@sebenzasa.com`, the only monitored mailbox)
 - [docs/popia/DPIA.md](docs/popia/DPIA.md)  risks + mitigations (R8 = rate-limit decision; R9 = 9.7 reframing of nationality analytics as policy intelligence, not regulatory enforcement)
 - [docs/popia/BREACH_RESPONSE.md](docs/popia/BREACH_RESPONSE.md)  containment / assessment / notification stages, Section-22 template
 - [docs/popia/RETENTION_POLICY.md](docs/popia/RETENTION_POLICY.md)  per-category retention windows + enforcement mechanism

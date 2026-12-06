@@ -659,6 +659,47 @@
         "requires": "Benodig eers: {skills}",
         "vacancyGap": "Uit 'n onlangse rol waarby jy gepas is",
         "vacancyAsked": "Die rol het {skills} gevra. Hulle is hieronder gemerk."
+      },
+      "detail": {
+        "roleCore": "Elke {profession} word verwag om dit te hê; dit ontbreek op jou profiel.",
+        "roleExpected": "Werkgewers wat 'n {profession} aanstel, neem aan dit is daar.",
+        "roleNext": "Neem 'n {profession} na die volgende vlak op die {track}-roete.",
+        "routeStarted": "Jy het reeds {owned} van {total} op hierdie roete.",
+        "nearYou": "{count, plural, one {# werkgewersoektog naby jou noem dit.} other {# werkgewersoektogte naby jou noem dit.}}",
+        "peers": "{count, plural, one {# eweknie in jou beroep en provinsie het dit; jy nog nie.} other {# eweknieë in jou beroep en provinsie het dit; jy nog nie.}}",
+        "demand": "{searches, plural, one {# soektog in die laaste {days} dae noem hierdie vaardigheid} other {# soektogte in die laaste {days} dae noem hierdie vaardigheid}}, en {matches, plural, =0 {niemand op Sebenza het dit nog nie} one {net # persoon op Sebenza het dit} other {net # mense op Sebenza het dit}}."
+      },
+      "accept": {
+        "learn": "Leer {skill}",
+        "adding": "Voeg by…",
+        "later": "Stoor vir later",
+        "onList": "Op jou leerlys"
+      },
+      "help": {
+        "how": "Hoe aanbevelings werk",
+        "paths": "Leerpaaie",
+        "course": "Hoe om die regte kursus te vind",
+        "free": "Gratis alternatiewe",
+        "verified": "Opgradeer na geverifieer",
+        "adjacent": "Aangrensende rolle",
+        "switching": "Verander van beroep",
+        "employers": "Aanbevole werkgewers",
+        "following": "Volg werkgewers",
+        "timeline": "Vorderingstydlyn"
+      },
+      "practice": {
+        "title": "Vinnige toets: {count} vrae",
+        "counter": "Vraag {n} van {total}",
+        "think": "Sê eers jou antwoord hardop of in jou kop.",
+        "reveal": "Wys wat 'n goeie antwoord dek",
+        "covers": "'n Goeie antwoord dek",
+        "yes": "Ek kon dit beantwoord",
+        "notYet": "Nog nie",
+        "resultAll": "Jy kon albei beantwoord. As jy dit in regte werk doen, tik \"Ek het dit reeds\".",
+        "resultSome": "Halfpad daar. Voeg dit by jou lys en maak die gaping toe.",
+        "resultNone": "Nou weet jy waaraan om te werk. Voeg dit by jou lys en begin klein.",
+        "again": "Probeer weer",
+        "honest": "Dit is oefening net vir jou. Niks word gestoor, getel of aan werkgewers gewys nie. Die vrae is vir eers in Engels."
       }
     },
     "cv": {

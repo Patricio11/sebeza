@@ -12,6 +12,7 @@
  */
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
 import {
@@ -35,6 +36,7 @@ export function AcceptRecommendationButton({
   alreadyOnList,
 }: Props) {
   const router = useRouter();
+  const t = useTranslations("seekerDash.grow.accept");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +44,7 @@ export function AcceptRecommendationButton({
     return (
       <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] px-3 py-1 text-[0.7rem] uppercase tracking-[0.18em] text-[color:var(--color-brand-strong)]">
         <Check className="size-3.5" aria-hidden="true" />
-        On your learning list
+        {t("onList")}
       </span>
     );
   }
@@ -82,7 +84,7 @@ export function AcceptRecommendationButton({
           onClick={runAccept}
         >
           <Plus className="mr-1 size-3.5" aria-hidden="true" />
-          {pending ? "Adding" : `Learn ${skillLabel}`}
+          {pending ? t("adding") : t("learn", { skill: skillLabel })}
         </Button>
         {/* Phase 11.2.4  parking-lot CTA. Secondary so it never
             competes with the commit path, recovers warm intent the
@@ -94,7 +96,7 @@ export function AcceptRecommendationButton({
           className="inline-flex items-center gap-1 text-[0.7rem] uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-ink)] disabled:opacity-50"
         >
           <Bookmark className="size-3" aria-hidden="true" />
-          Save for later
+          {t("later")}
         </button>
       </div>
       {error && (

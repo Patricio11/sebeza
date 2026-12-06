@@ -23,7 +23,10 @@ vi.mock("@/lib/auth/dal", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/auth/dal")>();
   return { ...original, verifyAdmin: vi.fn(async () => ADMIN) };
 });
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+}));
 
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
@@ -43,7 +46,8 @@ const PAYLOAD = {
   costNote: null,
   outcome: "NQF-aligned certificate plus workplace hours",
   durationWeeks: 26,
-  unlocksSkills: ["Blend Test Skill"],
+  // A real taxonomy label: approval refuses names the skills list does not hold.
+  unlocksSkills: ["TypeScript"],
   national: true,
   url: null,
 };
@@ -63,7 +67,9 @@ async function insertDraft(): Promise<string> {
 }
 
 afterAll(async () => {
-  await db.delete(schema.catalogDrafts).where(inArray(schema.catalogDrafts.id, draftIds));
+  await db
+    .delete(schema.catalogDrafts)
+    .where(inArray(schema.catalogDrafts.id, draftIds));
   await db
     .delete(schema.learningPaths)
     .where(eq(schema.learningPaths.title, PAYLOAD.title));
@@ -97,12 +103,46 @@ describe("catalogue draft pipeline", () => {
     expect(replay.ok).toBe(false);
   });
 
+  test("approve refuses a skill name that is not in the skills list", async () => {
+    const id = await insertDraft();
+    const res = await approveCatalogDraft({
+      id,
+      payload: { ...PAYLOAD, unlocksSkills: ["Blend Test Skill"] },
+    });
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.message).toContain("Blend Test Skill");
+    const [row] = await db
+      .select({ state: schema.catalogDrafts.state })
+      .from(schema.catalogDrafts)
+      .where(eq(schema.catalogDrafts.id, id));
+    expect(row?.state).toBe("pending");
+  });
+
+  test("approve stores the canonical label for a loosely typed skill", async () => {
+    const id = await insertDraft();
+    const res = await approveCatalogDraft({
+      id,
+      payload: { ...PAYLOAD, unlocksSkills: ["typescript"] },
+    });
+    expect(res.ok).toBe(true);
+    const rows = await db
+      .select({ unlocks: schema.learningPaths.unlocksSkills })
+      .from(schema.learningPaths)
+      .where(eq(schema.learningPaths.title, PAYLOAD.title));
+    expect(rows.some((r) => r.unlocks.includes("TypeScript"))).toBe(true);
+    expect(rows.every((r) => !r.unlocks.includes("typescript"))).toBe(true);
+  });
+
   test("reject resolves without touching the catalog", async () => {
     const id = await insertDraft();
-    const before = await db.select({ id: schema.learningPaths.id }).from(schema.learningPaths);
+    const before = await db
+      .select({ id: schema.learningPaths.id })
+      .from(schema.learningPaths);
     const res = await rejectCatalogDraft({ id, note: "duplicate" });
     expect(res.ok).toBe(true);
-    const after = await db.select({ id: schema.learningPaths.id }).from(schema.learningPaths);
+    const after = await db
+      .select({ id: schema.learningPaths.id })
+      .from(schema.learningPaths);
     expect(after.length).toBe(before.length);
     const [row] = await db
       .select({ state: schema.catalogDrafts.state })

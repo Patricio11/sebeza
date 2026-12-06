@@ -18,6 +18,7 @@ import {
   draftCatalogEntries,
   draftEntrySchema,
 } from "@/lib/llm/catalog-drafts";
+import { canonicaliseSkillLabels } from "@/lib/learning/skill-labels";
 
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
@@ -96,6 +97,24 @@ export async function approveCatalogDraft(
     };
   }
   const db = getDb();
+
+  // The compass shows a course only to seekers who need a skill it
+  // names, matched on the taxonomy label. A name that is not a skill
+  // would approve a course nobody ever sees, so approval refuses it.
+  const liveSkills = await db
+    .select({ slug: schema.skills.slug, label: schema.skills.label })
+    .from(schema.skills);
+  const linked = canonicaliseSkillLabels(
+    parsed.data.payload.unlocksSkills,
+    liveSkills,
+  );
+  if (linked.unmatched.length > 0) {
+    return {
+      ok: false,
+      message: `Not in the skills list: ${linked.unmatched.join(", ")}. Use the exact skill names, or seekers who need them will never see this course.`,
+    };
+  }
+  parsed.data.payload.unlocksSkills = linked.canonical;
 
   const claimed = await db
     .update(schema.catalogDrafts)
