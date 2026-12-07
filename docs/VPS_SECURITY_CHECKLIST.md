@@ -1,6 +1,7 @@
 # VPS security checklist (South African server move)
 
-Written 2026-12-07 with the security audit (`docs/SECURITY_AUDIT_2026_12.md`).
+Written 2026-12-07 with the security audit. The audit report itself is kept
+out of the repository on purpose (it is git-ignored); ask the founder for it.
 
 On Vercel, the platform did a lot of security work without being asked: it
 terminated TLS, overwrote the client-address headers, ran the scheduled jobs,
@@ -10,7 +11,7 @@ every box in sections 1 to 6 is ticked.
 
 ## 1. Before the server exists
 
-- [ ] Make the GitHub repository private (it is public today, see finding C1 in the audit).
+- [x] The GitHub repository is private (confirmed 2026-12-07). Keep it that way.
 - [ ] Generate NEW values for every secret. Never copy the Vercel ones across:
   - [ ] `BETTER_AUTH_SECRET`: `openssl rand -base64 48` (everyone is signed out once, which is fine).
   - [ ] `CRON_SECRET`: `openssl rand -base64 48`.

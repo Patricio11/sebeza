@@ -51,3 +51,6 @@ docs/social_media/videos/node_modules/
 
 /screenshots
 /docs/screenshots
+
+# Security audit reports list open findings. Never commit them.
+/docs/SECURITY_AUDIT_*.md

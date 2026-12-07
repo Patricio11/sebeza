@@ -200,7 +200,9 @@ Built after the Rustenburg finding (47 of 80 seekers from one town via a share b
 - **Share card** on the seeker dashboard (`lib/attribution/share.ts`): the link names the channel and the sharer's town slug only, never the person.
 - `/search` filters are validated against known values before use; do not pass raw query params into filters.
 
-## Security audit, 2026-12-07 (docs/SECURITY_AUDIT_2026_12.md, docs/VPS_SECURITY_CHECKLIST.md)
+## Security audit, 2026-12-07 (docs/VPS_SECURITY_CHECKLIST.md)
+
+- **Never commit a list of vulnerabilities** (founder rule, 2026-12-07). Audit reports, pen-test output and open-finding lists stay on the founder's machine: `docs/SECURITY_AUDIT_*.md` is git-ignored. Commit the fixes and neutral operating docs only, and keep commit messages to what changed, not what is still exploitable.
 
 - **Client address**: `lib/rate-limit/ip-headers.ts` is the ONE place that decides which header is trusted (x-real-ip, then the RIGHT-most x-forwarded-for; `SEBENZA_CLIENT_IP_HEADER` overrides). Better Auth reads the same list. Never read `x-forwarded-for` directly.
 - **Raw Better Auth HTTP endpoints are disabled** (`disabledPaths` in `lib/auth/server.ts`): sign-up, sign-in, reset, verification, update-user, change-*, two-factor/*. Everything goes through the Server Actions, which call `auth.api.*` in-process. A new auth flow needs a Server Action, not a client `fetch` to `/api/auth/...`.
