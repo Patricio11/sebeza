@@ -16,24 +16,38 @@
  *   const r = await enforce("reveal", `${orgId}:${profileId}`);
  *   if (!r.ok) return fail("Too many reveals  slow down.");
  *
- * `getRateLimiter()` returns the configured implementation:
- *   - memory (dev + single-instance default)
- *   - upstash (when UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
- *     are present; not implemented yet  the Upstash adapter is one
- *     file behind a flag-flip when the production deployment lands)
+ * `getRateLimiter()` returns the configured implementation: the
+ * shared database store in production, memory in dev and tests (see
+ * `rateLimitStoreName` below).
  */
 
 import "server-only";
 import { memoryRateLimiter } from "./memory";
+import { postgresRateLimiter } from "./postgres";
 import type { BucketName, RateLimitResult, RateLimiter } from "./types";
 
 let cached: RateLimiter | null = null;
 
+/**
+ * 2026-12-07 (security audit, C10): which store holds the counts.
+ *
+ *   SEBENZA_RATE_LIMIT_STORE=db      shared table (rate_limit_hits)
+ *   SEBENZA_RATE_LIMIT_STORE=memory  per-process counts
+ *
+ * Unset: the database in production, memory everywhere else (local dev
+ * and the vitest suites, which reset the in-memory store between
+ * tests). The database store is what makes the limits hold when more
+ * than one app process serves the site.
+ */
+export function rateLimitStoreName(): "db" | "memory" {
+  const v = process.env.SEBENZA_RATE_LIMIT_STORE?.toLowerCase();
+  if (v === "db" || v === "memory") return v;
+  return process.env.NODE_ENV === "production" ? "db" : "memory";
+}
+
 function getRateLimiter(): RateLimiter {
   if (cached) return cached;
-  // Future: when UPSTASH_REDIS_REST_URL is set, resolve to the
-  // upstash adapter. For now memory is the only registered impl.
-  cached = memoryRateLimiter;
+  cached = rateLimitStoreName() === "db" ? postgresRateLimiter : memoryRateLimiter;
   return cached;
 }
 

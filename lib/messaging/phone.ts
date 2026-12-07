@@ -31,6 +31,7 @@ import { getSessionUser } from "@/lib/auth/guard";
 import { encryptField } from "@/lib/crypto";
 import { logAccess } from "@/lib/audit";
 import { sendSms } from "./sms";
+import { enforce } from "@/lib/rate-limit";
 
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
@@ -62,6 +63,15 @@ export async function requestPhoneVerificationCode(
     return {
       ok: false,
       message: "Phone must be in E.164 format (e.g. +27821234567).",
+    };
+  }
+  // 2026-12-07 (security audit): sends were unlimited, to a number the
+  // caller chooses: an SMS cannon at the platform's cost.
+  const sendLimit = await enforce("phone-send", session.id);
+  if (!sendLimit.ok) {
+    return {
+      ok: false,
+      message: "Too many codes requested. Wait 15 minutes and try again.",
     };
   }
   const code = String(randomInt(100000, 999999));
@@ -118,7 +128,19 @@ export async function confirmPhoneVerification(
     PENDING.delete(session.id);
     return { ok: false, message: "Code expired. Request a new one." };
   }
-  if (code.trim() !== pending.code) {
+  // 2026-12-07 (security audit): a 6-digit code with unlimited tries is
+  // simply guessable inside its 10-minute life, which would "verify" a
+  // number the caller does not own. Wrong guesses are counted, and the
+  // pending code is thrown away when the budget runs out.
+  if (typeof code !== "string" || code.trim() !== pending.code) {
+    const attempts = await enforce("phone-verify", session.id);
+    if (!attempts.ok || attempts.remaining === 0) {
+      PENDING.delete(session.id);
+      return {
+        ok: false,
+        message: "Too many wrong codes. Request a new code and try again.",
+      };
+    }
     return { ok: false, message: "Code doesn't match. Try again." };
   }
 

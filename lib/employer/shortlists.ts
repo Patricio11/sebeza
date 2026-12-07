@@ -16,7 +16,8 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { verifyEmployer } from "@/lib/auth/dal";
+import { verifyEmployer, verifyOrgVerified } from "@/lib/auth/dal";
+import { memberCanEdit, READ_ONLY_ROLE_MESSAGE } from "@/lib/employer/org-role";
 import { logAccess } from "@/lib/audit";
 
 export type ActionResult<T extends object = object> =
@@ -30,6 +31,22 @@ function fail(message: string): { ok: false; message: string } {
   return { ok: false, message };
 }
 
+/**
+ * 2026-12-07 (security audit, C4 + C5): every pool CHANGE needs a
+ * verified organisation and an Owner or Recruiter. Before this, an
+ * organisation that had not passed vetting could build pools of seekers
+ * by calling the action directly, and a read-only Viewer could edit them.
+ */
+async function requirePoolEditor(): Promise<
+  { ok: true; id: string; orgId: string } | { ok: false; message: string }
+> {
+  const session = await verifyOrgVerified();
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
+  return { ok: true, id: session.id, orgId: session.orgId };
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 const createPoolSchema = z.object({
@@ -40,8 +57,8 @@ const createPoolSchema = z.object({
 export async function createPool(
   input: z.infer<typeof createPoolSchema>,
 ): Promise<ActionResult<{ id: string }>> {
-  const session = await verifyEmployer();
-  if (!session.orgId) return fail("No organisation membership on file.");
+  const session = await requirePoolEditor();
+  if (!session.ok) return session;
   const parsed = createPoolSchema.safeParse(input);
   if (!parsed.success) return fail("Please check the form and try again.");
 
@@ -69,8 +86,8 @@ export async function createPool(
 export async function deletePool(input: {
   poolId: string;
 }): Promise<ActionResult> {
-  const session = await verifyEmployer();
-  if (!session.orgId) return fail("No organisation membership on file.");
+  const session = await requirePoolEditor();
+  if (!session.ok) return session;
   if (!input?.poolId) return fail("Missing pool id.");
   const db = getDb();
   await db
@@ -99,8 +116,8 @@ export async function addToPool(input: {
   poolId: string;
   handle: string;
 }): Promise<ActionResult> {
-  const session = await verifyEmployer();
-  if (!session.orgId) return fail("No organisation membership on file.");
+  const session = await requirePoolEditor();
+  if (!session.ok) return session;
   if (!input?.poolId || !input?.handle) return fail("Missing input.");
 
   const db = getDb();
@@ -155,8 +172,8 @@ export async function removeFromPool(input: {
   poolId: string;
   handle: string;
 }): Promise<ActionResult> {
-  const session = await verifyEmployer();
-  if (!session.orgId) return fail("No organisation membership on file.");
+  const session = await requirePoolEditor();
+  if (!session.ok) return session;
   if (!input?.poolId || !input?.handle) return fail("Missing input.");
 
   const db = getDb();
@@ -211,7 +228,8 @@ export interface PoolSummary {
 
 export async function loadPools(): Promise<PoolSummary[]> {
   const session = await verifyEmployer();
-  if (!session.orgId) return [];
+  // Unverified organisations hold no pools (C5).
+  if (!session.orgId || session.verification !== "verified") return [];
   const db = getDb();
 
   const pools = await db

@@ -20,6 +20,13 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins/two-factor";
+import { createAuthMiddleware, APIError, isAPIError } from "better-auth/api";
+import { and, eq, gt, sql } from "drizzle-orm";
+import { configuredIpHeaders } from "@/lib/rate-limit/ip-headers";
+import {
+  recordSecurityEventFromRequest,
+  subjectHashFor,
+} from "@/lib/security/events";
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { sendEmail } from "@/lib/email/send";
@@ -27,6 +34,80 @@ import { sendEmail } from "@/lib/email/send";
 const db = getDb();
 
 const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+
+/**
+ * 2026-12-07 (security audit): per-ACCOUNT second-factor lockout.
+ *
+ * Better Auth ends a pending second-factor attempt after 5 wrong codes,
+ * but nothing stopped an attacker who already holds the password from
+ * simply starting again: password step, 5 more guesses, repeat. At the
+ * library's own pace that is roughly 130 000 guesses a day against a
+ * one-in-a-million code, i.e. a realistic chance of getting in within
+ * days. The per-IP limits do not help against a patient attacker or a
+ * rotating address.
+ *
+ * So the password step itself is refused once an account has started
+ * SECOND_FACTOR_MAX_OPEN challenges in the window without finishing
+ * one. A successful second factor clears the count. This is keyed on
+ * the account, which is normally a lockout weapon, but it can only be
+ * triggered by someone who already knows the password: at that point
+ * a short lock (and a high-severity row on /admin/security) is exactly
+ * what the real owner wants.
+ */
+const SECOND_FACTOR_MAX_OPEN = 6;
+const SECOND_FACTOR_WINDOW_MS = 15 * 60 * 1000;
+
+async function openSecondFactorChallenges(subjectHash: string): Promise<number> {
+  try {
+    const rows = await db
+      .select({
+        total: sql<number>`COALESCE(SUM(${schema.securityEvents.count}), 0)::int`,
+      })
+      .from(schema.securityEvents)
+      .where(
+        and(
+          eq(schema.securityEvents.kind, "auth.2fa.challenge"),
+          eq(schema.securityEvents.subjectHash, subjectHash),
+          gt(
+            schema.securityEvents.lastAt,
+            new Date(Date.now() - SECOND_FACTOR_WINDOW_MS),
+          ),
+        ),
+      );
+    return rows[0]?.total ?? 0;
+  } catch (e) {
+    // The lock is an extra layer; a lookup failure must not take sign-in
+    // down with it. The 5-wrong-codes cap and the IP limits still apply.
+    console.error("[auth] second-factor lock lookup failed:", e);
+    return 0;
+  }
+}
+
+async function clearSecondFactorChallenges(subjectHash: string): Promise<void> {
+  try {
+    await db
+      .delete(schema.securityEvents)
+      .where(
+        and(
+          eq(schema.securityEvents.kind, "auth.2fa.challenge"),
+          eq(schema.securityEvents.subjectHash, subjectHash),
+        ),
+      );
+  } catch (e) {
+    console.error("[auth] clearing second-factor challenges failed:", e);
+  }
+}
+
+/** The request-shaped object the security recorder reads headers from. */
+function hookRequest(ctx: {
+  request?: Request;
+  headers?: Headers;
+  path?: string;
+}): { headers: { get(name: string): string | null }; url?: string } | null {
+  if (ctx.request) return ctx.request;
+  if (ctx.headers) return { headers: ctx.headers };
+  return null;
+}
 
 export const auth = betterAuth({
   baseURL: appUrl,
@@ -142,7 +223,151 @@ export const auth = betterAuth({
     },
   },
 
+  /**
+   * 2026-12-07 (security audit): the app drives every auth flow through
+   * Server Actions (`auth.api.*`), which carry the consent, age and
+   * terms checks, the moderation gate and the app's own rate limits.
+   * The same operations were ALSO reachable as raw HTTP endpoints under
+   * /api/auth/*, where none of that runs: the pen test created an
+   * account with no age check, no consent and no terms through
+   * /api/auth/sign-up/email. Nothing in the browser calls these, so they
+   * are switched off. `disabledPaths` only affects the HTTP router;
+   * server-side `auth.api.*` calls keep working.
+   *
+   * Still served: /sign-out (the sign-out button), /get-session,
+   * /verify-email and /reset-password/:token (links in emails).
+   */
+  disabledPaths: [
+    "/sign-up/email",
+    "/sign-in/email",
+    "/request-password-reset",
+    "/forget-password",
+    "/reset-password",
+    "/send-verification-email",
+    "/update-user",
+    "/change-password",
+    "/change-email",
+    "/delete-user",
+    "/two-factor/enable",
+    "/two-factor/disable",
+    "/two-factor/verify-totp",
+    "/two-factor/verify-backup-code",
+    "/two-factor/generate-backup-codes",
+    "/two-factor/send-otp",
+    "/two-factor/verify-otp",
+    "/two-factor/get-totp-uri",
+  ],
+
+  // Whatever raw endpoints remain are throttled by the library's own
+  // limiter (production only; in-memory, which is correct for the
+  // single-process VPS deployment).
+  rateLimit: {
+    window: 60,
+    max: 60,
+  },
+
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email") return;
+      const email =
+        typeof ctx.body?.email === "string" ? (ctx.body.email as string) : null;
+      if (!email) return;
+      const subjectHash = subjectHashFor(email);
+      const open = await openSecondFactorChallenges(subjectHash);
+      if (open >= SECOND_FACTOR_MAX_OPEN) {
+        await recordSecurityEventFromRequest(hookRequest(ctx), {
+          kind: "auth.2fa.locked",
+          path: "/sign-in",
+          subjectHash,
+          meta: { openChallenges: open },
+        });
+        throw new APIError("TOO_MANY_REQUESTS", {
+          message: "Too many attempts. Please wait and try again.",
+        });
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      const path = ctx.path ?? "";
+      const isSignIn = path === "/sign-in/email";
+      const isSecondFactor =
+        path === "/two-factor/verify-totp" ||
+        path === "/two-factor/verify-backup-code";
+      if (!isSignIn && !isSecondFactor) return;
+
+      const returned = ctx.context.returned as unknown;
+      const failed = isAPIError(returned);
+      const req = hookRequest(ctx);
+      const email =
+        isSignIn && typeof ctx.body?.email === "string"
+          ? (ctx.body.email as string)
+          : null;
+
+      if (failed) {
+        const code =
+          (returned as { body?: { code?: string } }).body?.code ?? "unknown";
+        // The lock's own refusal is already recorded by the before-hook.
+        if (isSignIn && (returned as { status?: string }).status === "TOO_MANY_REQUESTS") {
+          return;
+        }
+        await recordSecurityEventFromRequest(req, {
+          kind: isSignIn ? "auth.signin.failed" : "auth.2fa.failed",
+          path: isSignIn ? "/sign-in" : "/verify-2fa",
+          subjectHash: email ? subjectHashFor(email) : null,
+          meta: { code },
+        });
+        return;
+      }
+
+      const signedIn = ctx.context.newSession?.user as
+        | { id: string; email: string; role?: string; twoFactorEnabled?: boolean }
+        | undefined;
+
+      // Password accepted for an account with a second factor. The
+      // two-factor plugin swaps this response for its "now enter your
+      // code" redirect AFTER this hook has run, so the redirect flag is
+      // not visible here; the account's own two-factor state is. (The
+      // response-shape check is kept for a library version that orders
+      // the hooks the other way round.)
+      const awaitingSecondFactor =
+        isSignIn &&
+        (Boolean(signedIn?.twoFactorEnabled) ||
+          (returned !== null &&
+            typeof returned === "object" &&
+            Boolean((returned as { twoFactorRedirect?: boolean }).twoFactorRedirect)));
+      if (awaitingSecondFactor) {
+        const who = signedIn?.email ?? email;
+        if (who) {
+          await recordSecurityEventFromRequest(req, {
+            kind: "auth.2fa.challenge",
+            path: "/sign-in",
+            subjectHash: subjectHashFor(who),
+          });
+        }
+        return;
+      }
+
+      if (!signedIn) return;
+      if (isSecondFactor) {
+        await clearSecondFactorChallenges(subjectHashFor(signedIn.email));
+      }
+      if (signedIn.role === "admin") {
+        await recordSecurityEventFromRequest(req, {
+          kind: "auth.admin.signin",
+          path: isSignIn ? "/sign-in" : "/verify-2fa",
+          actorUserId: signedIn.id,
+          meta: { secondFactor: isSecondFactor },
+        });
+      }
+    }),
+  },
+
   advanced: {
+    // Client address for the library's limiter and the session rows.
+    // One shared decision (lib/rate-limit/ip-headers.ts) so the app's
+    // limiter and the library never disagree about who is calling.
+    ipAddress: {
+      ipAddressHeaders: configuredIpHeaders(),
+    },
     // Use Better Auth's default cookie name (`better-auth.session_token`).
     // A custom `cookiePrefix` requires every code path that reads cookies
     // (proxy/middleware, getSessionCookie, etc.) to know about it  easier

@@ -17,6 +17,8 @@
 
 import { getSessionUser } from "@/lib/auth/dal";
 import { logAccess } from "@/lib/audit";
+import { enforce } from "@/lib/rate-limit";
+import { clientIpKey } from "@/lib/rate-limit/client-ip";
 import {
   analyticsSnapshotQuery,
   skillsGapQuery,
@@ -41,6 +43,15 @@ export async function exportInsightsCsv(): Promise<
   ActionResult<{ filename: string; csv: string; rowCount: number }>
 > {
   const session = await getSessionUser();
+
+  // 2026-12-07 (security audit): /insights is public, so this export is
+  // anonymous by design, but it runs four heavy aggregate queries and
+  // writes an audit row per call. Unthrottled that is a cheap way to
+  // load the database and flood the audit log.
+  const limit = await enforce("public-export", session?.id ?? (await clientIpKey()));
+  if (!limit.ok) {
+    return fail("Too many exports. Please wait a few minutes and try again.");
+  }
 
   const [snapshot, skillsGap, heatmap, freshness] = await Promise.all([
     analyticsSnapshotQuery(),

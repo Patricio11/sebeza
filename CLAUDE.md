@@ -199,3 +199,17 @@ Built after the Rustenburg finding (47 of 80 seekers from one town via a share b
 - **Job-hunter hint** on `/search` (`lib/search/job-hunt.ts`): shown for job-hunt wording or a typed query with no results; never to employer, admin or gov viewers.
 - **Share card** on the seeker dashboard (`lib/attribution/share.ts`): the link names the channel and the sharer's town slug only, never the person.
 - `/search` filters are validated against known values before use; do not pass raw query params into filters.
+
+## Security audit, 2026-12-07 (docs/SECURITY_AUDIT_2026_12.md, docs/VPS_SECURITY_CHECKLIST.md)
+
+- **Client address**: `lib/rate-limit/ip-headers.ts` is the ONE place that decides which header is trusted (x-real-ip, then the RIGHT-most x-forwarded-for; `SEBENZA_CLIENT_IP_HEADER` overrides). Better Auth reads the same list. Never read `x-forwarded-for` directly.
+- **Raw Better Auth HTTP endpoints are disabled** (`disabledPaths` in `lib/auth/server.ts`): sign-up, sign-in, reset, verification, update-user, change-*, two-factor/*. Everything goes through the Server Actions, which call `auth.api.*` in-process. A new auth flow needs a Server Action, not a client `fetch` to `/api/auth/...`.
+- **Security events**: `recordSecurityEvent` / `recordRequestSecurityEvent` (`lib/security/events.ts`, table `security_events`, migration 0085) feed `/admin/security`. Add a kind to `SECURITY_EVENT_KINDS` and to `EVENT_GROUPS` in `lib/security/query.ts`. Never store a raw email there; use `subjectHashFor`.
+- **Second-factor lockout**: 6 open challenges in 15 minutes locks the password step for that account (hooks in `lib/auth/server.ts`). The two-factor plugin replaces the sign-in response after user hooks run, so detect a challenge by `twoFactorEnabled` on the user, not by the response body.
+- **Rate limiter**: `lib/rate-limit/postgres.ts` (table `rate_limit_hits`, migration 0086) in production, memory in dev and vitest (`rateLimitStoreName()`, env `SEBENZA_RATE_LIMIT_STORE`). It fails open to memory on a database error. Call sites still use only `enforce` / `peek`.
+- Scanner paths (`lib/security/probe-paths.ts`) are rewritten by `proxy.ts` to a bare 404 and logged. `db:seed` refuses non-local hosts.
+- **Badge wording (Verification-Honesty)**: a PROFILE that passed the browser selfie reads "Selfie checked" (`<VerificationBadge subject="profile">`), never "Verified". Employment confirmed by an emailed contact reads "Confirmed by a named contact", never "Employer-verified". Organisations and qualifications checked by an admin keep "Verified".
+- **A GET never records anything.** The employment verification page only reads (`previewVerificationByToken`); the answer is a form POST to `submitVerificationResponse`. Mail scanners open links, so any emailed link that changes state must land on a page with a button.
+- **Viewer is read-only**: every org-member action that changes something, reveals a contact or downloads a document calls `memberCanEdit` (`lib/employer/org-role.ts`). Pools also need a verified organisation.
+- **Admin-typed endpoints** (LLM URL, S3 endpoint, SMTP host) go through `lib/security/outbound.ts` at save AND at use. Private and loopback destinations need the operator env `SEBENZA_ALLOW_PRIVATE_OUTBOUND=1`.
+- **Account erasure re-asks the password** (`auth.api.verifyPassword`, server-scoped).

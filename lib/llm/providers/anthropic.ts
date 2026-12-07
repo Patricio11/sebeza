@@ -17,6 +17,7 @@ import type {
   LlmProviderResponse,
   LlmProviderSuggestion,
 } from "../types";
+import { assertOutboundUrl } from "@/lib/security/outbound";
 
 const ANTHROPIC_DEFAULT_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_API_VERSION = "2023-06-01";
@@ -39,6 +40,7 @@ export async function callAnthropic(
     ],
   };
 
+  if (call.endpointUrl?.trim()) await assertOutboundUrl(url);
   const res = await fetch(url, {
     method: "POST",
     headers: {

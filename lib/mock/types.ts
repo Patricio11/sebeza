@@ -203,7 +203,7 @@ export interface PublicProfile {
    * was verified by a contact via the one-shot email flow. NULL when
    * not verified, or when the verification has aged past the 12-month
    * badge lifetime (D6). When set, the public renderer surfaces an
-   * "Employer-verified · MMM YYYY" badge alongside the existing
+   * "Confirmed by a named contact · MMM YYYY" badge alongside the existing
    * "Currently at" line.
    */
   employmentVerifiedAt?: string | null;

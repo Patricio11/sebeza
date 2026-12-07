@@ -11,7 +11,7 @@
  *                       flips two_factor_enabled = true
  */
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/FormField";
 import { PasswordField } from "@/components/ui/PasswordField";
@@ -36,6 +36,32 @@ export function TwoFactorSetupForm({ email, postSetupHref }: Props) {
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [qrSrc, setQrSrc] = useState<string | null>(null);
+
+  // 2026-12-07 (security audit): the QR is drawn IN THE BROWSER. It used
+  // to be an <img> pointing at a third-party QR service with the whole
+  // otpauth:// URI in the query string, which handed every admin's and
+  // employer's second-factor secret (and email) to that company's
+  // access logs. The secret must never leave this page.
+  useEffect(() => {
+    if (!totpURI) {
+      setQrSrc(null);
+      return;
+    }
+    let cancelled = false;
+    import("qrcode")
+      .then((qr) => qr.toDataURL(totpURI, { width: 220, margin: 1 }))
+      .then((dataUrl) => {
+        if (!cancelled) setQrSrc(dataUrl);
+      })
+      .catch(() => {
+        // The manual URI below still works without the picture.
+        if (!cancelled) setQrSrc(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [totpURI]);
 
   function submitPassword(e: React.FormEvent) {
     e.preventDefault();
@@ -99,9 +125,6 @@ export function TwoFactorSetupForm({ email, postSetupHref }: Props) {
   }
 
   if (stage === "show-codes") {
-    const qrSrc =
-      totpURI &&
-      `https://api.qrserver.com/v1/create-qr-code/?size=220x220&format=svg&data=${encodeURIComponent(totpURI)}`;
     return (
       <div className="flex flex-col gap-6">
         <div>

@@ -21,6 +21,7 @@ import type {
   LlmProviderResponse,
   LlmProviderSuggestion,
 } from "../types";
+import { assertOutboundUrl } from "@/lib/security/outbound";
 
 // Self-hosted is free at the per-call level (fixed infra cost). We
 // still log a token count for the admin dashboard.
@@ -48,6 +49,7 @@ export async function callSelfHosted(
     ],
   };
 
+  await assertOutboundUrl(call.endpointUrl.trim());
   const res = await fetch(call.endpointUrl.trim(), {
     method: "POST",
     headers: {

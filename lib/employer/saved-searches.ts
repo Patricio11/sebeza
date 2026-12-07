@@ -21,6 +21,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { verifyEmployer } from "@/lib/auth/dal";
 import { logAccess } from "@/lib/audit";
+import { memberCanEdit, READ_ONLY_ROLE_MESSAGE } from "@/lib/employer/org-role";
 import { searchProfilesQuery } from "@/db/queries/profiles";
 import type { SearchFilters } from "@/lib/mock/types";
 
@@ -70,6 +71,10 @@ export async function saveSearch(
 ): Promise<ActionResult<{ id: string }>> {
   const session = await verifyEmployer();
   if (!session.orgId) return fail("No organisation membership on file.");
+  // 2026-12-07 (security audit, C4): Viewers are read-only.
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
   const parsed = saveSearchSchema.safeParse(input);
   if (!parsed.success) return fail("Please check the form and try again.");
 
@@ -149,6 +154,9 @@ export async function deleteSavedSearch(input: {
   const session = await verifyEmployer();
   if (!session.orgId) return fail("No organisation membership on file.");
   if (!input?.id) return fail("Missing saved-search id.");
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
 
   const db = getDb();
   const result = await db

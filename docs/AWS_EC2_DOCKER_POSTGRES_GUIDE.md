@@ -6,6 +6,11 @@
 
 > **Audience**: someone who has used a terminal but may not have used AWS before. Every step has a concrete command. No "click around the AWS console and figure it out" hand-waving.
 
+> **SECURITY WARNING, 2026-12-07 (audit finding C11). Do not follow this guide for the South African VPS.**
+> It was written for the app on Vercel and the database on a separate server, which forced the database to be reachable from the internet. On the VPS the app and the database sit on the SAME machine, so the database must listen on `127.0.0.1` only and port 5432 must stay closed.
+> Follow [VPS_SECURITY_CHECKLIST.md](VPS_SECURITY_CHECKLIST.md) section 3 instead. Four steps below are unsafe on a single server and each is marked **UNSAFE ON THE VPS** where it appears: the `0.0.0.0/0` rule (2.2), `ufw allow 5432` (4.4), the `5432:5432` port mapping (7.2), and `listen_addresses = '*'` with the `0.0.0.0/0` line in `pg_hba.conf` (7.3, 7.4).
+> Docker publishes a mapped port straight through `ufw`: `"5432:5432"` puts the database on the internet even with the firewall on. Use `"127.0.0.1:5432:5432"`.
+
 ---
 
 ## 0. Before you start
@@ -120,7 +125,7 @@ You can use the default VPC if you want speed; for a pilot that's acceptable. Th
 Vercel publishes its egress IP ranges for production deployments here:
 - <https://vercel.com/docs/edge-network/regions#egress-ips> (look for the latest list)
 - The IPs change occasionally. Setting up a static-IP egress on Vercel ([Vercel Secure Compute](https://vercel.com/docs/security/secure-compute)) is the production-grade solution, but it costs extra.
-- **Pilot shortcut**: allow `0.0.0.0/0` on the Postgres port AND require SSL + strong passwords + a non-default username. This is acceptable for a pilot; tighten with Vercel Secure Compute before launch. See [section 11](#11-tls-postgres-over-ssl) for the TLS posture.
+- **UNSAFE ON THE VPS (never do this when the app runs on the same server; leave the port closed).** Pilot shortcut for the retired Vercel layout only: allow `0.0.0.0/0` on the Postgres port AND require SSL + strong passwords + a non-default username. This is acceptable for a pilot; tighten with Vercel Secure Compute before launch. See [section 11](#11-tls-postgres-over-ssl) for the TLS posture.
 
 ### 2.3 Allocate an Elastic IP (static public IP)
 
@@ -221,7 +226,7 @@ sudo timedatectl set-timezone Africa/Johannesburg
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 sudo ufw allow 22/tcp    # SSH
-sudo ufw allow 5432/tcp  # Postgres (will be SG-restricted too)
+sudo ufw allow 5432/tcp  # UNSAFE ON THE VPS: skip this line when the app runs on the same server
 sudo ufw --force enable
 sudo ufw status
 ```
@@ -379,6 +384,7 @@ services:
       # Tune for ~2GB RAM. For t4g.medium, bump these proportionally.
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
+      # UNSAFE ON THE VPS: use "127.0.0.1:5432:5432" when the app runs on the same server.
       - "5432:5432"
     volumes:
       - /var/lib/postgresql:/var/lib/postgresql/data
@@ -416,6 +422,8 @@ Paste:
 # Sebenza Postgres tuning  optimised for t4g.small (2 vCPU, 2 GB RAM).
 # For t4g.medium (4 GB RAM): double shared_buffers + effective_cache_size.
 
+# UNSAFE ON THE VPS: the container is only reachable through the port
+# mapping, so the mapping must be 127.0.0.1:5432:5432 (see the warning at the top).
 listen_addresses = '*'
 port = 5432
 max_connections = 100
@@ -468,6 +476,8 @@ local   all          all                               trust
 host    all          postgres     127.0.0.1/32         scram-sha-256
 host    all          postgres     ::1/128              scram-sha-256
 
+# UNSAFE ON THE VPS: on a single server replace 0.0.0.0/0 below with the
+# Docker bridge network (for example 172.17.0.0/16).
 # Sebenza application user from any host (the SG is the actual gate)
 # scram-sha-256 + TLS make this safe even from 0.0.0.0/0
 hostssl all          sebenza      0.0.0.0/0            scram-sha-256

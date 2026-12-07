@@ -869,6 +869,12 @@ export async function selfReportPlacement(
       id: organizationId,
       name: parsed.data.organizationName,
       verification: "unverified",
+      // 2026-12-07 (security audit): without this the row took the
+      // column default, "sebenza_registered", so any seeker could mint
+      // an organisation that every "is this a real registered employer"
+      // check accepted (the public employer picker, employment
+      // verification, agency client linking).
+      origin: "seeker_named",
     });
   }
 

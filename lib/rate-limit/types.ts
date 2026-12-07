@@ -131,6 +131,24 @@ export const BUCKETS = {
    * notification cannon).
    */
   "self-apply": { limit: 10, windowSeconds: 60 * 60 },
+  /**
+   * 2026-12-07 (security audit): account creation per CLIENT IP.
+   * Generous on purpose: a campus lab, a library or a whole mobile
+   * network behind carrier NAT signs up from one address, and a
+   * community sign-up drive is exactly the traffic this platform wants.
+   * 40 an hour still stops a script minting accounts and mail without
+   * bound.
+   */
+  "signup": { limit: 40, windowSeconds: 60 * 60 },
+  /**
+   * 2026-12-07: phone verification. Sends cost money and land on a
+   * number the caller chooses, so sends are capped per user; and a
+   * 6-digit code needs an attempt cap or it can simply be guessed.
+   */
+  /** 2026-12-07: anonymous CSV exports off the public /insights page. */
+  "public-export": { limit: 10, windowSeconds: 10 * 60 },
+  "phone-send": { limit: 3, windowSeconds: 15 * 60 },
+  "phone-verify": { limit: 5, windowSeconds: 15 * 60 },
 } as const;
 
 export type BucketName = keyof typeof BUCKETS;

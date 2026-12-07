@@ -17,6 +17,7 @@ import {
   MessageSquareQuote,
   Plug,
   Route,
+  Activity,
 } from "lucide-react";
 import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import type { DashboardNavItem } from "./dashboardChrome";
@@ -131,6 +132,13 @@ export const ADMIN_NAV: DashboardNavItem[] = [
     label: "Oversight log",
     href: "/admin/oversight",
     icon: ShieldAlert,
+  },
+  // 2026-12-07: break-in attempts, risky settings, system health.
+  {
+    key: "security",
+    label: "System & security",
+    href: "/admin/security",
+    icon: Activity,
   },
   {
     key: "users",

@@ -12,6 +12,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { recordSecurityEventFromRequest } from "@/lib/security/events";
 
 export function isAuthorizedCron(request: Request):
   | { ok: true }
@@ -37,6 +38,12 @@ export function isAuthorizedCron(request: Request):
   const b = Buffer.from(expected);
   const matches = a.length === b.length && timingSafeEqual(a, b);
   if (!matches) {
+    // 2026-12-07: a wrong or missing secret on a job endpoint is someone
+    // knocking. Fire-and-forget; the recorder never throws.
+    void recordSecurityEventFromRequest(request, {
+      kind: "cron.unauthorized",
+      meta: { presented: header ? "wrong" : "none" },
+    });
     return {
       ok: false,
       response: NextResponse.json(
@@ -45,5 +52,9 @@ export function isAuthorizedCron(request: Request):
       ),
     };
   }
+  // Heartbeat (one row per job per hour) so /admin/security can show
+  // when each scheduled job last ran. On Vercel the scheduler was the
+  // platform; on the VPS it is a crontab that can silently stop.
+  void recordSecurityEventFromRequest(request, { kind: "cron.ok" });
   return { ok: true };
 }

@@ -383,7 +383,9 @@
     "pending": "Verifikasie hangende",
     "verified": "Geverifieer",
     "rejected": "Afgekeur",
-    "selfReported": "Self gerapporteer"
+    "selfReported": "Self gerapporteer",
+    "selfieChecked": "Selfie nagegaan",
+    "selfieCheckedHelp": "Hierdie persoon het 'n lewendige selfie-toets op hul eie toestel geslaag. Dit wys 'n persoon was teenwoordig. Dit bevestig nie wie hulle is nie."
   },
   "profile": {
     "headerVerification": "Verifikasie",
@@ -502,7 +504,7 @@
     },
     "qualifications": {
       "title": "Kwalifikasies",
-      "subtitle": "Lys self jou kwalifikasies. Hulle verskyn presies soos jy hulle invoer, eerlik gemerk as ongeverifieer. Geen sertifikaat-oplaaie nodig nie: die Geverifieer-kenteken kom van die lewendige selfie-toets op jou profiel.",
+      "subtitle": "Lys self jou kwalifikasies. Hulle verskyn presies soos jy hulle invoer, eerlik gemerk as ongeverifieer. Geen sertifikaat-oplaaie nodig nie: die Selfie nagegaan-kenteken kom van die lewendige selfie-toets op jou profiel.",
       "add": "Voeg 'n kwalifikasie by",
       "uploadCert": "Laai sertifikaat op",
       "empty": "Nog geen kwalifikasies nie. Minstens een ambagsertifikaat of diploma bou werkgewervertroue.",
@@ -1834,7 +1836,7 @@
       "q4": "Watter dorpe en soorte werk dek julle?",
       "a4": "Al nege provinsies, en werk van algemene en kleinhandelpersoneel tot ambagslui en professionele mense. Dekking groei dorp vir dorp; die lewendige getalle op hierdie bladsy wys waar mense vandag is.",
       "q5": "Hoe weet ek 'n profiel is eg en op datum?",
-      "a5": "Elke profiel wys hoe onlangs die persoon hul status bevestig het en of dit 'n Geverifieer-kenteken dra, verdien deur 'n lewendige selfie-toets. Sebenza merk nooit iets by verstek as geverifieer nie.",
+      "a5": "Elke profiel wys hoe onlangs die persoon hul status bevestig het en of dit 'n Selfie nagegaan-kenteken dra, verdien deur 'n lewendige selfie-toets. Sebenza merk nooit iets by verstek as geverifieer nie.",
       "finalHeading": "Jou volgende aanstelling is dalk reeds op die register.",
       "finalBody": "Registreer binne 'n paar minute en soek vandag volgens vaardigheid en dorp.",
       "toRecruiters": "Stel jy vir kliënte aan? Sien Sebenza vir werwers",

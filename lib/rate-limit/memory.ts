@@ -21,6 +21,36 @@ interface Entry {
 
 const store = new Map<string, Entry>();
 
+// 2026-12-07 (security audit): keys were never removed, so every new
+// source address left an entry behind for the life of the process. On
+// a long-running server (the VPS, unlike short-lived serverless
+// instances) that is slow unbounded memory growth an attacker can
+// drive on purpose. Sweep expired keys periodically and cap the map.
+const MAX_KEYS = 50_000;
+const SWEEP_EVERY_MS = 60_000;
+const LONGEST_WINDOW_MS =
+  Math.max(...Object.values(BUCKETS).map((b) => b.windowSeconds)) * 1000;
+let lastSweep = 0;
+
+function sweep(now: number): void {
+  if (now - lastSweep < SWEEP_EVERY_MS && store.size < MAX_KEYS) return;
+  lastSweep = now;
+  for (const [key, entry] of store) {
+    const newest = entry.hits[entry.hits.length - 1];
+    if (newest === undefined || newest < now - LONGEST_WINDOW_MS) {
+      store.delete(key);
+    }
+  }
+  // Still over the cap after expiry: drop oldest-inserted first.
+  if (store.size > MAX_KEYS) {
+    let excess = store.size - MAX_KEYS;
+    for (const key of store.keys()) {
+      store.delete(key);
+      if (--excess <= 0) break;
+    }
+  }
+}
+
 function gc(now: number, windowMs: number, entry: Entry): void {
   // Drop hits outside the window. Mutates in place; cheap for the
   // small windows we use (< 1000 entries per key in any plausible
@@ -38,6 +68,7 @@ function snapshot(
 ): RateLimitResult {
   const cfg = BUCKETS[bucket];
   const now = Date.now();
+  sweep(now);
   const windowMs = cfg.windowSeconds * 1000;
   const compoundKey = `${bucket}:${key}`;
   const entry = store.get(compoundKey) ?? { hits: [] };

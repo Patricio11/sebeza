@@ -77,6 +77,28 @@ if (!url) {
   process.exit(1);
 }
 
+// 2026-12-07 (security audit): the seed TRUNCATES tables and creates
+// accounts (including an admin) whose password is written in this
+// public file. It used to run against whatever DATABASE_URL pointed at,
+// and the shared Neon database IS production. It now refuses any
+// non-local host unless the operator types that host's name back.
+{
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    host = "unparseable";
+  }
+  const local = host === "localhost" || host === "127.0.0.1" || host === "::1";
+  if (!local && process.env.SEBENZA_SEED_CONFIRM_HOST !== host) {
+    console.error(
+      `❌ Refusing to seed "${host}": the seed wipes tables and creates accounts with a publicly known password.\n` +
+        `   If this really is a disposable database, re-run with SEBENZA_SEED_CONFIRM_HOST=${host}`,
+    );
+    process.exit(1);
+  }
+}
+
 const db =
   process.env.DATABASE_DRIVER === "postgres-js"
     ? (drizzlePostgresJs(postgres(url, { max: 1 }), {
@@ -99,6 +121,7 @@ async function truncate() {
   // doesn't reference any user-scoped data here.
   await db.execute(sql`
     TRUNCATE TABLE
+      rate_limit_hits,
       reports,
       audit_log,
       taxonomy_suggestions,

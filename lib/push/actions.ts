@@ -16,7 +16,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/dal";
 import { getSetting } from "@/lib/admin/settings";
-import { deviceLabelFrom } from "./config";
+import { deviceLabelFrom, isAllowedPushEndpoint } from "./config";
 import {
   deleteAllSubscriptions,
   deleteSubscription,
@@ -58,7 +58,7 @@ export async function getPushStatus(): Promise<PushStatus> {
 }
 
 const subscribeSchema = z.object({
-  endpoint: z.string().url().max(1000),
+  endpoint: z.string().url().max(1000).refine(isAllowedPushEndpoint),
   p256dh: z.string().min(1).max(300),
   auth: z.string().min(1).max(300),
 });

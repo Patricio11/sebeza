@@ -449,6 +449,7 @@ async function ProfileHero({
                 <VerificationBadge
                   state={profile.verification}
                   visible={verificationVisible}
+                  subject="profile"
                 />
               </div>
             </div>
@@ -649,7 +650,7 @@ async function ProfileHero({
                   Badge spells out the verification posture honestly.
                   Phase 9.23, when the seeker has a verified
                   employment record within the 12-month badge window,
-                  the dossier row also shows the Employer-verified
+                  the dossier row also shows "Confirmed by a named contact"
                   badge with the date. The badge silently decays at
                   12 months. */}
               {profile.currentEmployerName && profile.currentEmployerBadge && (
@@ -665,8 +666,11 @@ async function ProfileHero({
                         : ""}
                     </div>
                     {profile.employmentVerifiedAt && (
-                      <div className="mt-1.5 inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.18em] text-[color:var(--color-brand-strong)]">
-                        Employer-verified ·{" "}
+                      <div
+                        title="A person the seeker named at this employer confirmed the employment by email. Sebenza did not check who that person is."
+                        className="mt-1.5 inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)]"
+                      >
+                        Confirmed by a named contact ·{" "}
                         {formatRoleStartedAt(profile.employmentVerifiedAt)}
                       </div>
                     )}

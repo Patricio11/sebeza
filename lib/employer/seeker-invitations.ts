@@ -44,6 +44,8 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { verifyOrgVerified } from "@/lib/auth/dal";
 import { logAccess } from "@/lib/audit";
+import { memberCanEdit, READ_ONLY_ROLE_MESSAGE } from "@/lib/employer/org-role";
+import { enforce } from "@/lib/rate-limit";
 import { notifyAllAdmins } from "@/lib/notifications/server";
 import { sendEmail } from "@/lib/email/send";
 import { seekerInviteEmail } from "@/lib/email/templates/seeker-invite";
@@ -103,6 +105,9 @@ export async function inviteSeeker(
   input: z.infer<typeof inviteSchema>,
 ): Promise<ActionResult<{ inviteId: string }>> {
   const session = await verifyOrgVerified();
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success) {
     return fail(parsed.error.issues[0]?.message ?? "Invalid input.");
@@ -303,6 +308,9 @@ export async function withdrawSeekerInvitation(
   input: z.infer<typeof withdrawSchema>,
 ): Promise<ActionResult> {
   const session = await verifyOrgVerified();
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
   const parsed = withdrawSchema.safeParse(input);
   if (!parsed.success) return fail("Invalid input.");
   const db = getDb();
@@ -350,8 +358,18 @@ export async function resendSeekerInvitation(
   input: z.infer<typeof resendSchema>,
 ): Promise<ActionResult> {
   const session = await verifyOrgVerified();
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
   const parsed = resendSchema.safeParse(input);
   if (!parsed.success) return fail("Invalid input.");
+  // 2026-12-07 (security audit): a resend creates no new row, so the
+  // daily cap (which counts rows) never saw it and one pending invite
+  // could be re-sent without limit: a mail cannon from our domain.
+  const resendLimit = await enforce("invite", `resend:${session.orgId}`);
+  if (!resendLimit.ok) {
+    return fail("Resend limit reached for this hour. Please try again later.");
+  }
   const db = getDb();
 
   const rows = await db

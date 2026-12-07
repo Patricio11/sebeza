@@ -42,6 +42,7 @@ const ADMIN_ROUTES: ReadonlyArray<{ path: string; name: string }> = [
   { path: "/en/admin/testimonials", name: "testimonials" },
   { path: "/en/admin/audit-log", name: "audit-log" },
   { path: "/en/admin/oversight", name: "oversight" },
+  { path: "/en/admin/security", name: "security" },
   { path: "/en/admin/users", name: "users" },
   { path: "/en/admin/users/user_andile-z", name: "user-detail" },
   { path: "/en/admin/notifications", name: "notifications" },

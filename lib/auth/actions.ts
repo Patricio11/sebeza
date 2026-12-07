@@ -53,6 +53,10 @@ import { validateDob } from "@/lib/auth/id-validation";
 import { safeInternalPath } from "@/lib/nav/safe-internal-path";
 import { enforce, peek } from "@/lib/rate-limit";
 import { clientIpKey, emailKey } from "@/lib/rate-limit/client-ip";
+import {
+  recordRequestSecurityEvent,
+  subjectHashFor,
+} from "@/lib/security/events";
 import { getSetting } from "@/lib/admin/settings";
 import {
   defaultPrefFor,
@@ -325,6 +329,25 @@ export async function signUpSeeker(
   // (Phase 2 acceptance criterion). We require it on the form too.
   if (!REQUIRED_FOR_SEARCHABILITY.every((p) => v.grantedConsents.includes(p))) {
     return fail("Searchability consent is required to create a profile.");
+  }
+
+
+  // 2026-12-07 (security audit): sign-up sends mail (a verification
+  // email, or the "you already have an account" notice) and was the one
+  // public mail-sending path with no throttle: a loop could flood a
+  // victim's inbox from our domain or mint accounts without bound.
+  // Per IP for volume, per address for the inbox. The neutral success
+  // shape is returned when limited, so the response still says nothing
+  // about whether the address is registered.
+  {
+    const [ipOk, addrOk] = await Promise.all([
+      enforce("signup", await clientIpKey()),
+      enforce("email-send", emailKey(v.email)),
+    ]);
+    if (!ipOk.ok) {
+      return fail("Too many sign-ups from this connection. Please try again later.");
+    }
+    if (!addrOk.ok) return ok({ next: "/verify-email" });
   }
 
   // Phase 32.3.9 (security remediation)  duplicate address: respond
@@ -1092,6 +1115,25 @@ export async function signUpEmployer(
   if (!parsed.success) return fail("Please check the form and try again.");
   const v = parsed.data;
 
+
+  // 2026-12-07 (security audit): sign-up sends mail (a verification
+  // email, or the "you already have an account" notice) and was the one
+  // public mail-sending path with no throttle: a loop could flood a
+  // victim's inbox from our domain or mint accounts without bound.
+  // Per IP for volume, per address for the inbox. The neutral success
+  // shape is returned when limited, so the response still says nothing
+  // about whether the address is registered.
+  {
+    const [ipOk, addrOk] = await Promise.all([
+      enforce("signup", await clientIpKey()),
+      enforce("email-send", emailKey(v.email)),
+    ]);
+    if (!ipOk.ok) {
+      return fail("Too many sign-ups from this connection. Please try again later.");
+    }
+    if (!addrOk.ok) return ok({ next: "/verify-email" });
+  }
+
   // Phase 32.3.9  same neutral duplicate handling as the seeker path.
   // Employer addresses are the higher-value enumeration target (which
   // companies are registered here?), so this matters on both forms.
@@ -1247,6 +1289,11 @@ export async function signIn(
   const ipKey = await clientIpKey();
   const signInLimit = await peek("signin", ipKey);
   if (!signInLimit.ok) {
+    await recordRequestSecurityEvent({
+      kind: "auth.signin.throttled",
+      path: "/sign-in",
+      subjectHash: subjectHashFor(v.email),
+    });
     return fail(
       "Too many sign-in attempts. Please wait a few minutes and try again.",
     );
@@ -1254,6 +1301,10 @@ export async function signIn(
 
   try {
     const result = (await auth.api.signInEmail({
+      // 2026-12-07: pass the request headers through. Without them the
+      // session row had no IP or user agent, and the auth hooks that
+      // feed /admin/security could not say where an attempt came from.
+      headers: await requestHeadersIfAny(),
       body: {
         email: v.email,
         password: v.password,
@@ -1297,6 +1348,12 @@ export async function signIn(
       // password  destroy it before returning, or a suspended user
       // would leave here holding a valid cookie.
       await revokeAllSessionsForEmail(v.email);
+      await recordRequestSecurityEvent({
+        kind: "auth.signin.suspended",
+        path: "/sign-in",
+        subjectHash: subjectHashFor(v.email),
+        meta: { state: moderation },
+      });
       return fail(
         moderation === "erased"
           ? "This account has been erased and can no longer be used."
@@ -1469,6 +1526,8 @@ export async function revokeConsent(
   const headers = await nextHeaders();
   const sess = await auth.api.getSession({ headers });
   if (!sess) return fail("Not signed in.");
+  // The TypeScript type is not enforced over the wire.
+  if (!CONSENT_PURPOSES.includes(purpose)) return fail("Unknown consent.");
 
   const db = getDb();
   await db
@@ -1496,6 +1555,7 @@ export async function regrantConsent(
   const headers = await nextHeaders();
   const sess = await auth.api.getSession({ headers });
   if (!sess) return fail("Not signed in.");
+  if (!CONSENT_PURPOSES.includes(purpose)) return fail("Unknown consent.");
 
   const db = getDb();
   await db
@@ -1583,6 +1643,19 @@ function toMessage(e: unknown): string {
     console.error("[signUp] unmapped error:", e);
   }
   return "Sign-up failed. Please try again.";
+}
+
+/**
+ * The current request's headers, or undefined when there is no request
+ * (unit and integration tests call the actions directly). Never throws:
+ * a missing request context must not read as a wrong password.
+ */
+async function requestHeadersIfAny(): Promise<Headers | undefined> {
+  try {
+    return new Headers(await nextHeaders());
+  } catch {
+    return undefined;
+  }
 }
 
 function redactSurname(fullName: string): string {

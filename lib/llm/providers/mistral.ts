@@ -17,6 +17,7 @@ import type {
   LlmProviderResponse,
   LlmProviderSuggestion,
 } from "../types";
+import { assertOutboundUrl } from "@/lib/security/outbound";
 
 const MISTRAL_DEFAULT_URL = "https://api.mistral.ai/v1/chat/completions";
 const ZAR_PER_INPUT_TOKEN = 0.001;
@@ -41,6 +42,7 @@ export async function callMistral(
     ],
   };
 
+  if (call.endpointUrl?.trim()) await assertOutboundUrl(url);
   const res = await fetch(url, {
     method: "POST",
     headers: {

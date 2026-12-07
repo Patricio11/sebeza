@@ -27,6 +27,7 @@ import type {
   LlmProviderResponse,
   LlmProviderSuggestion,
 } from "../types";
+import { assertOutboundUrl } from "@/lib/security/outbound";
 
 const OPENAI_DEFAULT_URL = "https://api.openai.com/v1/chat/completions";
 const ZAR_PER_INPUT_TOKEN = 0.001;
@@ -59,6 +60,7 @@ export async function callOpenAi(
       : { response_format: { type: "json_object" as const } }),
   };
 
+  if (call.endpointUrl?.trim()) await assertOutboundUrl(url);
   const res = await fetch(url, {
     method: "POST",
     headers: {

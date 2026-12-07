@@ -192,7 +192,9 @@ export function EmploymentVerificationPanel({
           </h3>
           <p className="mt-1 text-sm text-[color:var(--color-ink-soft)]">
             One contact, one email. They get a single email with three
-            buttons (verify / can&rsquo;t confirm / not their employee).
+            choices (confirm / can&rsquo;t confirm / not their employee).
+            If they confirm, your profile shows &ldquo;Confirmed by a named
+            contact&rdquo;. It cannot be yourself.
             Whatever they pick, we delete their email from our records.
             14-day window; you can withdraw any time before they respond.
           </p>
@@ -283,8 +285,8 @@ function ResolvedStrip({ current }: { current: MyVerificationRow }) {
           icon: CheckCircle2,
           tone: "border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)]",
           iconClass: "text-[color:var(--color-brand-strong)]",
-          title: `Verified at ${current.employerName ?? "your employer"}`,
-          body: `${current.contactName} confirmed your employment. The Employer-verified badge appears on your public profile until ${new Date(new Date(current.respondedAt ?? current.requestedAt).valueOf() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString("en-ZA", { year: "numeric", month: "short" })}.`,
+          title: `Confirmed at ${current.employerName ?? "your employer"}`,
+          body: `${current.contactName} confirmed your employment. Your public profile shows "Confirmed by a named contact" until ${new Date(new Date(current.respondedAt ?? current.requestedAt).valueOf() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString("en-ZA", { year: "numeric", month: "short" })}.`,
         };
       case "declined":
       case "disputed":

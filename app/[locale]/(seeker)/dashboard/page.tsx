@@ -370,6 +370,7 @@ export default async function SeekerOverviewPage({
             <VerificationBadge
               state={me.verification}
               visible={verificationVisible}
+              subject="profile"
             />
           </header>
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">

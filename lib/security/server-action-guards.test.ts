@@ -91,6 +91,8 @@ const ALLOWLIST: Record<string, string> = {
   // ── Token-authenticated (the token is the proof). ──
   "lib/profile/employment-verification.ts::respondToVerification":
     "public endpoint hit from the emailed link; single-use verification token is the proof",
+  "lib/profile/employment-verification.ts::submitVerificationResponse":
+    "form target on the public verification page; same single-use token is the proof",
   "lib/employer/seeker-invitations.ts::declineSeekerInvitation":
     "invite recipient has no account yet; signed token is the proof",
   "lib/employer/seeker-invitations.ts::reportSeekerInvitation":

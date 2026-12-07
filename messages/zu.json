@@ -382,7 +382,9 @@
     "pending": "Ukuqinisekiswa kusalindile",
     "verified": "Kuqinisekisiwe",
     "rejected": "Kunqatshiwe",
-    "selfReported": "Kubikwe nguwe"
+    "selfReported": "Kubikwe nguwe",
+    "selfieChecked": "Iselfie ihloliwe",
+    "selfieCheckedHelp": "Lo muntu uphumelele ukuhlolwa kweselfie ebukhoma kudivayisi yakhe. Kukhombisa ukuthi umuntu ubekhona. Akuqinisekisi ukuthi ungubani."
   },
   "profile": {
     "headerVerification": "Ukuqinisekiswa",
@@ -500,7 +502,7 @@
     },
     "qualifications": {
       "title": "Iziqu",
-      "subtitle": "Faka iziqu zakho ngokwakho. Zivela njengoba nje uzifakile, zibhalwe ngokwethembeka ukuthi azikaqinisekiswa. Akudingeki ukulayisha izitifiketi: ibheji ethi Kuqinisekisiwe itholakala ngokuhlolwa kwe-selfie ebukhoma kuphrofayela yakho.",
+      "subtitle": "Faka iziqu zakho ngokwakho. Zivela njengoba nje uzifakile, zibhalwe ngokwethembeka ukuthi azikaqinisekiswa. Akudingeki ukulayisha izitifiketi: ibheji ethi Iselfie ihloliwe itholakala ngokuhlolwa kwe-selfie ebukhoma kuphrofayela yakho.",
       "add": "Engeza isiqu",
       "uploadCert": "Layisha isitifiketi",
       "empty": "Azikho iziqu okwamanje. Ukwengeza okungenani isitifiketi somsebenzi wezandla noma idiploma kwakha ukwethenjwa ngabaqashi.",
@@ -1832,7 +1834,7 @@
       "q4": "Yimaphi amadolobha nezinhlobo zomsebenzi enizihlanganisayo?",
       "a4": "Zonke izifundazwe eziyisishiyagalolunye, nomsebenzi kusukela kwabasebenzi abajwayelekile nabasezitolo kuya kochwepheshe bemisebenzi yezandla nabaqeqeshiwe. Ukufinyelela kukhula idolobha ngedolobha; izinombolo eziphilayo kuleli khasi zikhombisa lapho abantu bekhona namuhla.",
       "q5": "Ngazi kanjani ukuthi iphrofayela ingeyangempela futhi isesikhathini?",
-      "a5": "Iphrofayela ngayinye ikhombisa ukuthi umuntu uqinisekise nini isimo sakhe nokuthi inebheji elithi Kuqinisekisiwe yini, elitholakala ngokuhlolwa kwe-selfie ebukhoma. I-Sebenza ayilokothi imake lutho njengokuqinisekisiwe ngokuzenzakalelayo.",
+      "a5": "Iphrofayela ngayinye ikhombisa ukuthi umuntu uqinisekise nini isimo sakhe nokuthi inebheji elithi Iselfie ihloliwe yini, elitholakala ngokuhlolwa kwe-selfie ebukhoma. I-Sebenza ayilokothi imake lutho njengokuqinisekisiwe ngokuzenzakalelayo.",
       "finalHeading": "Umuntu ozomqasha olandelayo kungenzeka usekurejista.",
       "finalBody": "Bhalisa ngemizuzu embalwa bese usesha ngekhono nangedolobha namuhla.",
       "toRecruiters": "Uqashela amaklayenti? Bona i-Sebenza yabaqashi bezinkampani",

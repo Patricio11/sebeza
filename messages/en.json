@@ -551,7 +551,9 @@
     "pending": "Verification pending",
     "verified": "Verified",
     "rejected": "Rejected",
-    "selfReported": "Self-reported"
+    "selfReported": "Self-reported",
+    "selfieChecked": "Selfie checked",
+    "selfieCheckedHelp": "This person passed a live selfie check on their own device. It shows a person was present. It does not confirm who they are."
   },
   "profile": {
     "headerVerification": "Verification",
@@ -671,7 +673,7 @@
     },
     "qualifications": {
       "title": "Qualifications",
-      "subtitle": "List your qualifications yourself. They show exactly as you enter them, honestly labelled unverified. No certificate uploads needed: the Verified badge comes from the live selfie check on your profile.",
+      "subtitle": "List your qualifications yourself. They show exactly as you enter them, honestly labelled unverified. No certificate uploads needed: the Selfie checked badge comes from the live selfie check on your profile.",
       "add": "Add a qualification",
       "uploadCert": "Upload certificate",
       "empty": "No qualifications yet. Adding at least one trade certificate or diploma builds employer trust.",
@@ -699,7 +701,11 @@
       "exportCta": "Request data export",
       "deleteTitle": "Erase my account",
       "deleteBody": "Soft-deletes your profile immediately (no longer searchable). A 30-day grace period applies, after that we permanently erase. Audit logs are retained anonymised, as POPIA requires.",
-      "deleteCta": "Request erasure"
+      "deleteCta": "Request erasure",
+      "erasePasswordLabel": "Your password",
+      "erasePasswordHelp": "We ask for it again so nobody else holding your phone can erase your account.",
+      "eraseWrongPassword": "That password is not correct.",
+      "eraseTooMany": "Too many wrong passwords. Wait a few minutes and try again."
     },
     "account": {
       "title": "Account",
@@ -1897,7 +1903,7 @@
       "q4": "Which towns and kinds of work do you cover?",
       "a4": "All nine provinces, and work from general and retail staff to artisans and professionals. Coverage grows town by town; the live counts on this page show where people are today.",
       "q5": "How do I know a profile is real and current?",
-      "a5": "Each profile shows how recently the person confirmed their status and whether it carries a Verified badge, earned through a live selfie check. Sebenza never marks anything verified by default.",
+      "a5": "Each profile shows how recently the person confirmed their status and whether it carries a Selfie checked badge, earned through a live selfie check on the person's own device. Sebenza never marks anything verified by default.",
       "finalHeading": "Your next hire may already be on the register.",
       "finalBody": "Register in a few minutes and search by skill and town today.",
       "toRecruiters": "Hiring for clients? See Sebenza for recruiters",

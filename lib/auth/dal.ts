@@ -207,7 +207,10 @@ export async function verifyRole(role: UserRole): Promise<SessionUser> {
  */
 export async function verifyAdmin(): Promise<SessionUser> {
   const user = await verifySession();
-  if (user.role !== "admin") redirect(roleHome(user.role));
+  if (user.role !== "admin") {
+    await recordWorkspaceDenial(user, "admin");
+    redirect(roleHome(user.role));
+  }
   await enforceTwoFactorSetup(user);
   return user;
 }
@@ -225,10 +228,36 @@ export async function verifyAdmin(): Promise<SessionUser> {
 export async function verifyGov(): Promise<SessionUser> {
   const user = await verifySession();
   if (user.role !== "gov" && user.role !== "admin") {
+    await recordWorkspaceDenial(user, "gov");
     redirect(roleHome(user.role));
   }
   await enforceTwoFactorSetup(user);
   return user;
+}
+
+/**
+ * 2026-12-07: a signed-in account reaching for the admin or government
+ * workspace without the role is not an accident (nothing in the product
+ * links there), so it is worth a row on /admin/security. Lazy import
+ * keeps the recorder out of the hot path for everyone else.
+ */
+async function recordWorkspaceDenial(
+  user: SessionUser,
+  workspace: "admin" | "gov",
+): Promise<void> {
+  try {
+    const { recordRequestSecurityEvent } = await import(
+      "@/lib/security/events"
+    );
+    await recordRequestSecurityEvent({
+      kind: "authz.denied",
+      actorUserId: user.id,
+      path: `/${workspace}`,
+      meta: { workspace, role: user.role },
+    });
+  } catch {
+    // Recording must never change the outcome of the guard.
+  }
 }
 
 /**

@@ -251,7 +251,7 @@ export default async function EmployerDossierPage({
                 {profile.displayName}
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-3">
-                <VerificationBadge state={profile.verification} visible={verificationVisible} />
+                <VerificationBadge state={profile.verification} visible={verificationVisible} subject="profile" />
                 <StatusChip
                   status={profile.status}
                   confirmedAt={profile.statusConfirmedAt}

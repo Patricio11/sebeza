@@ -75,9 +75,9 @@ export function employmentVerificationEmail(
       us to email you <strong>once</strong> to confirm they currently work
       there.
     </p>
-    <p style="margin:0 0 16px;">Three options:</p>
+    <p style="margin:0 0 16px;">Three options. Each opens a page where you confirm your answer with one more press, so nothing is recorded by accident:</p>
     <div style="margin:0 0 20px;">
-      ${ctaButton(verifyHref, "Yes, verify they work here", "#006b3c")}
+      ${ctaButton(verifyHref, "Yes, they work here", "#006b3c")}
       ${ctaButton(declineHref, "I can't confirm", "#a06d2d")}
       ${ctaButton(disputeHref, "I'm not this person's employer", "#8c2727")}
     </div>

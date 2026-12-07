@@ -3034,3 +3034,55 @@ export const signupSources = pgTable(
     byCreated: index("signup_sources_created_idx").on(t.createdAt),
   }),
 );
+
+/**
+ * 2026-12-07: security event log, read by /admin/security.
+ *
+ * One row per (kind, source, subject, hour); repeats bump `count` and
+ * `lastAt`. Written only by `lib/security/events.ts`. The IP address is
+ * stored in the clear on purpose (an operator needs it to block a
+ * source) and rows are purged after 90 days. See migration 0085.
+ */
+export const securityEvents = pgTable(
+  "security_events",
+  {
+    id: text("id").primaryKey(),
+    dedupeKey: text("dedupe_key").notNull(),
+    kind: text("kind").notNull(),
+    severity: text("severity").notNull().default("low"),
+    firstAt: timestamp("first_at").notNull().defaultNow(),
+    lastAt: timestamp("last_at").notNull().defaultNow(),
+    count: integer("count").notNull().default(1),
+    ip: text("ip"),
+    userAgent: text("user_agent"),
+    path: text("path"),
+    actorUserId: text("actor_user_id"),
+    subjectHash: text("subject_hash"),
+    meta: jsonb("meta"),
+  },
+  (t) => ({
+    dedupe: uniqueIndex("security_events_dedupe_idx").on(t.dedupeKey),
+    byLastAt: index("security_events_last_at_idx").on(t.lastAt),
+    byKind: index("security_events_kind_last_at_idx").on(t.kind, t.lastAt),
+    bySubject: index("security_events_subject_idx").on(t.subjectHash, t.lastAt),
+  }),
+);
+
+/**
+ * 2026-12-07 (security audit, C10): shared rate-limit counts, one row
+ * per counted hit, so the limits hold across any number of app
+ * processes. `key` is "<bucket>:<identity>" (a source address or an
+ * internal id, never an email). Purged by the limiter after 24 hours.
+ * See migration 0086 and lib/rate-limit/postgres.ts.
+ */
+export const rateLimitHits = pgTable(
+  "rate_limit_hits",
+  {
+    key: text("key").notNull(),
+    hitAt: timestamp("hit_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    byKey: index("rate_limit_hits_key_hit_at_idx").on(t.key, t.hitAt),
+    byHitAt: index("rate_limit_hits_hit_at_idx").on(t.hitAt),
+  }),
+);

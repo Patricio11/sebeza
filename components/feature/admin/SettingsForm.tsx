@@ -144,7 +144,7 @@ const ROWS: SettingRow[] = [
   {
     key: "feature_flag_selfie_verification",
     group: "launch",
-    label: "Selfie verification (the Verified badge)",
+    label: "Selfie verification (the Selfie checked badge)",
     type: "boolean",
     hint:
       "Seekers earn the profile badge with an in-browser live selfie. " +

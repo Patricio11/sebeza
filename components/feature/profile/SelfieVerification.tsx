@@ -308,11 +308,11 @@ export function SelfieVerification({
           />
           <div>
             <p className="text-sm font-medium text-[color:var(--color-ink)]">
-              Profile verified with a live selfie
+              Live selfie check passed
             </p>
             <p className="mt-0.5 text-xs text-[color:var(--color-ink-soft)]">
               Completed {formatDateZA(verifiedAt)}. Your profile shows
-              the Verified badge.
+              the Selfie checked badge.
             </p>
           </div>
         </div>
@@ -327,8 +327,8 @@ export function SelfieVerification({
               Verify your profile with a live selfie
             </p>
             <p className="mt-0.5 text-xs text-[color:var(--color-ink-soft)]">
-              A quick camera check proves your profile belongs to a real
-              person and earns the Verified badge employers see. The photo
+              A quick camera check shows a real person is behind your
+              profile and earns the Selfie checked badge employers see. The photo
               becomes your profile photo. Nothing else is stored.
             </p>
             <div className="mt-2.5">
@@ -366,7 +366,7 @@ export function SelfieVerification({
               </p>
               <p className="text-xs text-[color:var(--color-ink-soft)]">
                 By continuing you agree to a live photo being taken and used
-                as your profile photo with a Verified badge. You can remove
+                as your profile photo with a Selfie checked badge. You can remove
                 your photo any time.
               </p>
               <Button type="button" variant="primary" size="sm" onClick={begin}>

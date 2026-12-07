@@ -15,6 +15,16 @@ interface Props {
    * the prop keep working unchanged.
    */
   visible?: boolean;
+  /**
+   * 2026-12-07 (security audit, C2). What the badge is attached to.
+   * A PROFILE earns its badge from a live selfie that runs in the
+   * person's own browser, which shows that somebody was present but
+   * cannot prove who they are, so a profile never reads "Verified":
+   * it reads "Selfie checked", with the limit spelled out on hover.
+   * Organisations and qualifications are checked by an administrator
+   * and keep the plain wording.
+   */
+  subject?: "profile" | "record";
   className?: string;
 }
 
@@ -31,6 +41,7 @@ export function VerificationBadge({
   state,
   showLabel = true,
   visible = true,
+  subject = "record",
   className,
 }: Props) {
   // Hooks must run before the early-return to keep the call order stable.
@@ -38,10 +49,12 @@ export function VerificationBadge({
   if (!visible) return null;
   const cfg = STATE[state];
   const Icon = cfg.icon;
-  const label = t(state);
+  const selfie = subject === "profile" && state === "verified";
+  const label = selfie ? t("selfieChecked") : t(state);
   return (
     <span
       aria-label={label}
+      title={selfie ? t("selfieCheckedHelp") : undefined}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-medium",
         cfg.classes,

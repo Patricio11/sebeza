@@ -54,7 +54,8 @@ function icsEscape(s: string): string {
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")
-    .replace(/\r?\n/g, "\\n");
+    // A lone CR is a line break to lenient calendar apps too.
+    .replace(/\r\n|\r|\n/g, "\\n");
 }
 
 /**

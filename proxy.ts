@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { getSessionCookie } from "better-auth/cookies";
 import { routing } from "./i18n/routing";
+import { isProbePath, PROBE_PATH_HEADER } from "./lib/security/probe-paths";
 
 const intl = createIntlMiddleware(routing);
 
@@ -90,7 +91,7 @@ function securityHeaders(): Record<string, string> {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https://api.resend.com https://api.qrserver.com",
+    "connect-src 'self'",
     "frame-ancestors 'none'",
     "form-action 'self'",
     "base-uri 'self'",
@@ -130,6 +131,21 @@ function withSecurityHeaders(response: NextResponse): NextResponse {
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
+  // 2026-12-07 (security audit): scanner probes (/.env, /wp-login.php,
+  // /phpmyadmin ...) are answered by a tiny route that logs the source
+  // for /admin/security and returns a bare 404, instead of rendering
+  // the full branded not-found page for every bot.
+  if (isProbePath(pathname)) {
+    const headers = new Headers(request.headers);
+    headers.set(PROBE_PATH_HEADER, pathname.slice(0, 300));
+    const url = request.nextUrl.clone();
+    url.pathname = "/api/security/probe";
+    url.search = "";
+    return withSecurityHeaders(
+      NextResponse.rewrite(url, { request: { headers } }),
+    );
+  }
+
   if (isProtected(pathname)) {
     // We use Better Auth's default cookie config (no custom `cookiePrefix`
     // in lib/auth/server.ts), so `getSessionCookie(request)` with no opts
@@ -148,5 +164,11 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  matcher: [
+    "/((?!api|_next|_vercel|.*\\..*).*)",
+    // Dotted paths are skipped above (static files). These two bring
+    // back only the ones a scanner asks for; see lib/security/probe-paths.
+    "/(.*\\.(?:php|php5|php7|phtml|asp|aspx|jsp|jspx|cgi|env|sql|bak|old|orig|swp|ini|pem|key|tar|tgz|gz|zip|rar|7z))",
+    "/(\\.(?:env|git|svn|hg|aws|ssh|docker|vscode|DS_Store|htaccess|htpasswd).*)",
+  ],
 };

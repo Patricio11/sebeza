@@ -18,10 +18,11 @@ import * as schema from "@/db/schema";
 import { auth } from "@/lib/auth/server";
 import { getSessionUser } from "@/lib/auth/dal";
 import { logAccess } from "@/lib/audit";
+import { enforce, peek } from "@/lib/rate-limit";
 
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
-  | { ok: false; message: string };
+  | { ok: false; message: string; code?: "wrong_password" | "too_many" };
 
 function ok<T extends object>(extra?: T): { ok: true } & T {
   return { ok: true, ...(extra ?? ({} as T)) };
@@ -33,6 +34,10 @@ function fail(message: string): { ok: false; message: string } {
 const eraseSchema = z.object({
   /** Free text the seeker types to confirm. Must equal "ERASE" exactly. */
   confirm: z.string(),
+  /** 2026-12-07 (security audit, C9): the account password, re-entered.
+   *  Without it, anyone holding an unlocked phone could erase the
+   *  account with one typed word. */
+  password: z.string().min(1).max(200),
 });
 
 export async function eraseMyAccount(
@@ -44,6 +49,35 @@ export async function eraseMyAccount(
   if (!parsed.success) return fail("Confirmation required.");
   if (parsed.data.confirm !== "ERASE") {
     return fail("Type ERASE in capital letters to confirm.");
+  }
+
+  // Re-authenticate. Failures are counted per account so the form
+  // cannot be used to guess the password of a signed-in session.
+  const budgetKey = `reauth:${session.id}`;
+  if (!(await peek("signin", budgetKey)).ok) {
+    return {
+      ok: false,
+      code: "too_many",
+      message: "Too many wrong passwords. Wait a few minutes and try again.",
+    };
+  }
+  let passwordOk = false;
+  try {
+    const res = await auth.api.verifyPassword({
+      body: { password: parsed.data.password },
+      headers: await nextHeaders(),
+    });
+    passwordOk = res?.status === true;
+  } catch {
+    passwordOk = false;
+  }
+  if (!passwordOk) {
+    await enforce("signin", budgetKey);
+    return {
+      ok: false,
+      code: "wrong_password",
+      message: "That password is not correct.",
+    };
   }
 
   const db = getDb();

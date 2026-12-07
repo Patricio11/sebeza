@@ -108,7 +108,7 @@ export function TalentRosterItem({
               {profile.displayName}
             </Link>
           </h3>
-          <VerificationBadge state={profile.verification} visible={verificationVisible} />
+          <VerificationBadge state={profile.verification} visible={verificationVisible} subject="profile" />
         </header>
 
         {/* Profession + city  Phase 9.9 appends years experience after

@@ -28,6 +28,7 @@ import * as schema from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { logAccess } from "@/lib/audit";
+import { recordRequestSecurityEvent } from "@/lib/security/events";
 
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
@@ -150,6 +151,12 @@ export async function verifyTotp(
   const ipKey = await clientIpKey();
   const limit = await peek("2fa-verify", ipKey);
   if (!limit.ok) {
+    await recordRequestSecurityEvent({
+      kind: "auth.2fa.failed",
+      severity: "high",
+      path: "/verify-2fa",
+      meta: { code: "RATE_LIMITED" },
+    });
     return fail(
       "Too many attempts. Wait a few minutes, then try the next code your app shows.",
     );
@@ -204,6 +211,12 @@ export async function verifyBackupCode(
   const ipKey = await clientIpKey();
   const limit = await peek("2fa-verify", ipKey);
   if (!limit.ok) {
+    await recordRequestSecurityEvent({
+      kind: "auth.2fa.failed",
+      severity: "high",
+      path: "/verify-2fa",
+      meta: { code: "RATE_LIMITED" },
+    });
     return fail(
       "Too many attempts. Wait a few minutes, then try the next code your app shows.",
     );

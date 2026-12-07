@@ -90,7 +90,7 @@ export default async function QualificationsPage({
                 className="mt-0.5 size-4 shrink-0 text-[color:var(--color-brand)]"
                 aria-hidden="true"
               />
-              <span>The <strong>Verified</strong> profile badge comes from the live selfie check on your profile page.</span>
+              <span>The <strong>Selfie checked</strong> profile badge comes from the live selfie check on your profile page.</span>
             </li>
           </ul>
           <p className="mt-5 text-xs text-[color:var(--color-ink-soft)]">

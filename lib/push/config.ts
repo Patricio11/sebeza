@@ -107,3 +107,34 @@ export function deviceLabelFrom(userAgent: string | null): string | null {
             : null;
   return platform ? `${browser} on ${platform}` : browser;
 }
+
+/**
+ * 2026-12-07 (security audit): the server POSTs to this URL whenever it
+ * notifies the user, so an unrestricted value let any signed-in account
+ * aim the server at an internal address (the database port, a cloud
+ * metadata service) and read back whether it answered. Real browsers
+ * only ever hand out endpoints on their vendor's push service, so the
+ * endpoint must be https on one of those hosts.
+ */
+const PUSH_HOST_SUFFIXES = [
+  "fcm.googleapis.com",
+  ".push.services.mozilla.com",
+  ".notify.windows.com",
+  ".push.apple.com",
+];
+
+export function isAllowedPushEndpoint(value: string): boolean {
+  try {
+    const u = new URL(value);
+    if (u.protocol !== "https:") return false;
+    if (u.username || u.password || u.port) return false;
+    const host = u.hostname.toLowerCase();
+    return PUSH_HOST_SUFFIXES.some((suffix) =>
+      suffix.startsWith(".")
+        ? host.endsWith(suffix)
+        : host === suffix || host.endsWith(`.${suffix}`),
+    );
+  } catch {
+    return false;
+  }
+}

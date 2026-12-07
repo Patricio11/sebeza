@@ -37,6 +37,7 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { decryptField } from "@/lib/crypto";
 import { StorageError, BUCKET } from "./config";
+import { outboundUrlBlockReason } from "@/lib/security/outbound";
 
 export type StorageProvider = "s3";
 export type StorageSource = "admin" | "none";
@@ -63,6 +64,14 @@ function s3Backend(
   const region = config.region || "af-south-1";
   const bucket = config.bucket || BUCKET;
   const hasStaticKeys = Boolean(secrets.accessKeyId && secrets.secretAccessKey);
+
+  // 2026-12-07 (security audit, C6): a stored endpoint is re-checked
+  // when the client is built, so a row edited outside the admin form
+  // cannot point the server at an internal address.
+  if (config.endpoint) {
+    const blocked = outboundUrlBlockReason(config.endpoint);
+    if (blocked) throw new Error(`Storage endpoint refused: ${blocked}`);
+  }
 
   const client = new S3Client({
     region,

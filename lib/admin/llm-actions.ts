@@ -34,6 +34,7 @@ import { encryptField } from "@/lib/crypto";
 import { logAccess } from "@/lib/audit";
 import { verifyAdmin } from "@/lib/auth/dal";
 import { testActiveProvider, testProviderById } from "@/lib/llm/curriculum";
+import { checkOutboundUrl } from "@/lib/security/outbound";
 
 export type LlmActionResult =
   | { ok: true; message?: string; latencyMs?: number }
@@ -93,6 +94,12 @@ export async function configureLlmProvider(
   // default for someone's private inference server.
   if (data.providerId === "self_hosted" && !data.endpointUrl) {
     return fail("Self-hosted requires an endpoint URL.");
+  }
+  // 2026-12-07 (security audit, C6): never point the server at an
+  // internal address (see lib/security/outbound.ts).
+  if (data.endpointUrl) {
+    const blocked = await checkOutboundUrl(data.endpointUrl);
+    if (blocked) return fail(blocked);
   }
 
   const credentialBlob = JSON.stringify({

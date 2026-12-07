@@ -10,11 +10,14 @@
 
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { eraseMyAccount } from "@/lib/profile/erase";
 
 export function SelfEraseForm() {
   const [expanded, setExpanded] = useState(false);
+  const t = useTranslations("seekerDash.privacy");
   const [confirm, setConfirm] = useState("");
+  const [password, setPassword] = useState("");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -24,9 +27,15 @@ export function SelfEraseForm() {
     startTransition(async () => {
       // eraseMyAccount redirects to "/" on success  we don't get a
       // result back when it succeeds.
-      const res = await eraseMyAccount({ confirm });
+      const res = await eraseMyAccount({ confirm, password });
       if (!res.ok) {
-        setError(res.message);
+        setError(
+          res.code === "wrong_password"
+            ? t("eraseWrongPassword")
+            : res.code === "too_many"
+              ? t("eraseTooMany")
+              : res.message,
+        );
       }
     });
   }
@@ -60,6 +69,20 @@ export function SelfEraseForm() {
         placeholder="ERASE"
         className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-danger)] bg-white px-3 font-mono text-sm"
       />
+      <label className="flex flex-col gap-1 text-xs text-[color:var(--color-ink-soft)]">
+        <span className="font-medium text-[color:var(--color-ink)]">
+          {t("erasePasswordLabel")}
+        </span>
+        <input
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-danger)] bg-white px-3 text-sm text-[color:var(--color-ink)]"
+        />
+        <span>{t("erasePasswordHelp")}</span>
+      </label>
       {error && (
         <p
           role="alert"
@@ -71,7 +94,7 @@ export function SelfEraseForm() {
       <div className="flex items-center gap-2">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || password.length === 0}
           className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-[color:var(--color-danger)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
         >
           <Trash2 className="size-4" aria-hidden="true" />
@@ -82,6 +105,7 @@ export function SelfEraseForm() {
           onClick={() => {
             setExpanded(false);
             setConfirm("");
+            setPassword("");
             setError(null);
           }}
           className="text-xs uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-ink)]"

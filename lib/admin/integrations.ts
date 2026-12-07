@@ -26,6 +26,7 @@ import {
   resolveVapid,
   subscriptionCount,
 } from "@/lib/push/send";
+import { checkOutboundHost, checkOutboundUrl } from "@/lib/security/outbound";
 
 export type IntegrationResult = { ok: true } | { ok: false; error: string };
 
@@ -101,6 +102,18 @@ export async function saveIntegration(
   if (!ch.success) return { ok: false, error: "Unknown channel." };
   const cfg = configSchemas[ch.data].safeParse(config);
   if (!cfg.success) return { ok: false, error: "Invalid configuration." };
+
+  // 2026-12-07 (security audit, C6): an endpoint or mail host on an
+  // internal network is refused (see lib/security/outbound.ts).
+  const typed = cfg.data as Record<string, string | undefined>;
+  if (ch.data === "storage" && typed.endpoint) {
+    const blocked = await checkOutboundUrl(typed.endpoint);
+    if (blocked) return { ok: false, error: blocked };
+  }
+  if (ch.data === "email" && typed.provider === "smtp" && typed.host) {
+    const blocked = await checkOutboundHost(typed.host);
+    if (blocked) return { ok: false, error: blocked };
+  }
 
   // Drop empty secret fields; refuse an all-empty secret set for providers
   // that need one (console needs none).

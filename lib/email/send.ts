@@ -33,6 +33,7 @@
 
 import "server-only";
 import { resolveIntegration } from "@/lib/integrations/resolve";
+import { assertOutboundHost } from "@/lib/security/outbound";
 
 export interface SendEmailInput {
   to: string;
@@ -188,6 +189,10 @@ export async function sendEmail(input: SendEmailInput): Promise<{
       );
     }
     const port = Number(portRaw);
+    // 2026-12-07 (security audit, C6): a host typed on the admin page
+    // may not be an internal address. The env value is the operator's
+    // own and is trusted.
+    if (admin) await assertOutboundHost(host);
     // `secure: true` => TLS-on-connect (port 465 convention).
     // `secure: false` => STARTTLS on a non-TLS port (587 / 2525). Both
     // are encrypted in flight  the flag only picks the handshake.

@@ -29,6 +29,7 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { randomUUID, createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { verifyRole } from "@/lib/auth/dal";
@@ -175,6 +176,17 @@ export async function requestEmploymentVerification(
     return fail(parsed.error.issues[0]?.message ?? "Invalid input.");
   }
   const v = parsed.data;
+
+  // 2026-12-07 (security audit, C1): a seeker cannot name themselves.
+  // This stops the laziest self-confirmation only; a second mailbox
+  // still works, which is why the badge is worded as "confirmed by a
+  // named contact" and never as verified by the employer.
+  if (v.contactEmail.toLowerCase() === session.email.trim().toLowerCase()) {
+    return fail(
+      "Name someone else at your employer. You cannot confirm your own employment.",
+    );
+  }
+
   const db = getDb();
 
   // Locate the seeker's profile + ensure status='employed' (D2) +
@@ -527,7 +539,7 @@ export async function respondToVerification(
         ? "Your employment verification went through"
         : "Your employment verification didn't go through",
       body: positive
-        ? `Your contact at ${r.employerName ?? "the employer"} confirmed you work there. Your public profile now shows the "Employer-verified" badge.`
+        ? `Your contact at ${r.employerName ?? "the employer"} confirmed you work there. Your public profile now shows "Confirmed by a named contact".`
         : `Your contact at ${r.employerName ?? "the employer"} wasn't able to confirm your employment. You can request another verification any time with a different contact at the same employer.`,
       link: "/dashboard/profile",
       meta: { verificationId: r.id, outcome: newState },
@@ -553,6 +565,27 @@ export async function respondToVerification(
     orgName: r.employerName ?? "the employer",
     contactName: r.contactName,
   };
+}
+
+/**
+ * 2026-12-07 (security audit, C1): the form target for the public
+ * verification page. Recording an answer is a POST from a button the
+ * contact presses, never a side effect of opening the emailed link.
+ * The token in the form is
+ * the credential, exactly as for `respondToVerification`.
+ */
+export async function submitVerificationResponse(
+  formData: FormData,
+): Promise<void> {
+  const token = String(formData.get("token") ?? "");
+  const outcome = String(formData.get("outcome") ?? "");
+  const parsed = respondSchema.safeParse({ token, outcome });
+  if (!parsed.success) redirect("/");
+  const result = await respondToVerification(parsed.data);
+  const recorded = result.ok ? result.outcome : "invalid";
+  redirect(
+    `/verify-employment/${encodeURIComponent(parsed.data.token)}?recorded=${recorded}`,
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────

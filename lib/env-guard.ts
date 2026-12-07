@@ -33,17 +33,34 @@ export function assertNoTestEscapeHatchesInProduction(): void {
   // ("production" | "preview" | "development"); NODE_ENV is
   // "production" for any production BUILD, including the local E2E
   // server, so it cannot be the discriminator on its own.
+  //
+  // 2026-12-07 (security audit): off Vercel there is no VERCEL_ENV, so
+  // on the VPS this guard could never fire. The public URL is the
+  // host-independent signal: the Playwright harness always serves
+  // http://localhost, and nothing real does.
   const isRealDeployment =
     process.env.VERCEL_ENV === "production" ||
-    process.env.VERCEL_ENV === "preview";
+    process.env.VERCEL_ENV === "preview" ||
+    !isLocalUrl(process.env.BETTER_AUTH_URL);
 
   if (isRealDeployment) {
     throw new Error(
       "FATAL: SEBENZA_E2E_HTTP=1 is set in a deployed environment " +
-        `(VERCEL_ENV=${process.env.VERCEL_ENV}). This flag exists ONLY for the ` +
+        `(VERCEL_ENV=${process.env.VERCEL_ENV ?? "unset"}, BETTER_AUTH_URL=${process.env.BETTER_AUTH_URL ?? "unset"}). This flag exists ONLY for the ` +
         "local Playwright harness: it exempts admins from the 2FA hard-require " +
         "and strips upgrade-insecure-requests from the CSP. Remove it from the " +
         "environment and redeploy.",
     );
+  }
+}
+
+function isLocalUrl(value: string | undefined): boolean {
+  // Unset means the localhost default in lib/auth/server.ts.
+  if (!value) return true;
+  try {
+    const host = new URL(value).hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+  } catch {
+    return false;
   }
 }

@@ -30,6 +30,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { verifyEmployer, verifyOrgVerified } from "@/lib/auth/dal";
 import { logAccess } from "@/lib/audit";
+import { memberCanEdit, READ_ONLY_ROLE_MESSAGE } from "@/lib/employer/org-role";
 import { createNotification } from "@/lib/notifications/server";
 
 export type ActionResult<T extends object = object> =
@@ -69,6 +70,9 @@ export async function markAsHired(
   input: z.infer<typeof markAsHiredSchema>,
 ): Promise<ActionResult<{ placementId: string }>> {
   const session = await verifyOrgVerified();
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
   const parsed = markAsHiredSchema.safeParse(input);
   if (!parsed.success) return fail("Please check the form and try again.");
   const v = parsed.data;
@@ -274,6 +278,9 @@ export async function deletePlacement(input: {
   placementId: string;
 }): Promise<ActionResult> {
   const session = await verifyOrgVerified();
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
   if (!input?.placementId) return fail("Missing placement id.");
   const db = getDb();
 

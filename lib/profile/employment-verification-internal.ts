@@ -109,3 +109,59 @@ export async function supersedeEmploymentVerifications(args: {
     }
   }
 }
+
+/**
+ * 2026-12-07 (security audit, C1): READ-ONLY look-up for the public
+ * verification page. The page used to record the contact's answer as
+ * soon as the emailed link was opened, so a mail scanner that
+ * pre-opens links could mark employment as confirmed with no human
+ * involved. The page now only reads here; the answer is recorded by a
+ * button the person presses (a POST).
+ *
+ * The token is the credential: the caller must pass the token from the
+ * URL and nothing else. Returns null when no row carries that token
+ * (never issued, already answered, or withdrawn).
+ */
+export interface VerificationPreview {
+  state: string;
+  expired: boolean;
+  contactName: string;
+  seekerName: string;
+  orgName: string;
+}
+
+export async function previewVerificationByToken(
+  token: string,
+): Promise<VerificationPreview | null> {
+  if (typeof token !== "string" || token.length < 8 || token.length > 128) {
+    return null;
+  }
+  const rows = await getDb()
+    .select({
+      state: schema.employmentVerifications.state,
+      expiresAt: schema.employmentVerifications.expiresAt,
+      contactName: schema.employmentVerifications.contactName,
+      seekerName: schema.profiles.displayName,
+      orgName: schema.organizations.name,
+    })
+    .from(schema.employmentVerifications)
+    .innerJoin(
+      schema.profiles,
+      eq(schema.profiles.id, schema.employmentVerifications.profileId),
+    )
+    .leftJoin(
+      schema.organizations,
+      eq(schema.organizations.id, schema.employmentVerifications.employerOrgId),
+    )
+    .where(eq(schema.employmentVerifications.verificationToken, token))
+    .limit(1);
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    state: r.state,
+    expired: r.state === "expired" || r.expiresAt.valueOf() < Date.now(),
+    contactName: r.contactName,
+    seekerName: r.seekerName,
+    orgName: r.orgName ?? "the employer",
+  };
+}

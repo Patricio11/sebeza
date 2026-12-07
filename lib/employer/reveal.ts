@@ -24,9 +24,10 @@
 
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { verifyOrgVerified } from "@/lib/auth/dal";
+import { memberCanEdit, READ_ONLY_ROLE_MESSAGE } from "@/lib/employer/org-role";
 import { logAccess } from "@/lib/audit";
 import { enforce } from "@/lib/rate-limit";
 import { signedDocumentUrl } from "@/lib/storage/signed";
@@ -61,6 +62,12 @@ export async function revealContact(input: {
 }): Promise<ActionResult<{ contact: ContactReveal }>> {
   if (!input?.handle) return fail("Missing profile handle.");
   const session = await verifyOrgVerified();
+  // 2026-12-07 (security audit, C4): a reveal is an act in the
+  // organisation's name (audited, and the seeker is told), so the
+  // read-only Viewer role cannot perform it.
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
 
   // Phase 26.2 (security audit)  reveal is now rate-limited per org (the
   // "reveal" bucket, 20/hr). The verified-org gate + consent + audit still
@@ -85,11 +92,36 @@ export async function revealContact(input: {
     })
     .from(schema.profiles)
     .innerJoin(schema.appUser, eq(schema.appUser.id, schema.profiles.userId))
-    .where(eq(schema.profiles.handle, input.handle))
+    .where(
+      and(
+        eq(schema.profiles.handle, input.handle),
+        // 2026-12-07 (security audit): an erased or suspended account's
+        // contact details must not be handed out. Erasure leaves the
+        // consent row "granted" during the 30-day grace window, so
+        // consent alone did not stop this.
+        isNull(schema.profiles.deletedAt),
+        isNull(schema.appUser.deletedAt),
+        isNull(schema.appUser.suspendedAt),
+      ),
+    )
     .limit(1);
 
   const row = profileRows[0];
   if (!row) return fail("Profile not found.");
+
+  // A seeker who blocked this organisation has said no to it. Same
+  // answer as a missing profile, so the block itself is not disclosed.
+  const blocked = await db
+    .select({ id: schema.seekerBlockedEmployers.id })
+    .from(schema.seekerBlockedEmployers)
+    .where(
+      and(
+        eq(schema.seekerBlockedEmployers.profileId, row.profileId),
+        eq(schema.seekerBlockedEmployers.orgId, session.orgId),
+      ),
+    )
+    .limit(1);
+  if (blocked[0]) return fail("Profile not found.");
 
   // Consent check  must be explicitly granted (not 'none' or 'revoked').
   const consentRows = await db
@@ -167,6 +199,15 @@ export async function downloadQualification(input: {
 }): Promise<ActionResult<{ url: string }>> {
   if (!input?.qualificationId) return fail("Missing qualification id.");
   const session = await verifyOrgVerified();
+  if (!(await memberCanEdit(session.id, session.orgId))) {
+    return fail(READ_ONLY_ROLE_MESSAGE);
+  }
+  // 2026-12-07 (security audit): same per-org budget as contact reveal.
+  // Without it signed document links could be minted in bulk.
+  const limit = await enforce("reveal", `doc:${session.orgId}`);
+  if (!limit.ok) {
+    return fail("Download limit reached for this hour, please try again shortly.");
+  }
   const db = getDb();
 
   // Join the qualification → its profile → owning user → document_sharing

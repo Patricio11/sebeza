@@ -382,7 +382,9 @@
     "pending": "Ukuqinisekiswa kusalindile",
     "verified": "Iqinisekisiwe",
     "rejected": "Yaliwe",
-    "selfReported": "Kuxelwe nguwe"
+    "selfReported": "Kuxelwe nguwe",
+    "selfieChecked": "Iselfie ihlolwe",
+    "selfieCheckedHelp": "Lo mntu uphumelele uhlolo lweselfie ephilayo kwisixhobo sakhe. Kubonisa ukuba umntu ebekhona. Akuqinisekisi ukuba ungubani."
   },
   "profile": {
     "headerVerification": "Ukuqinisekiswa",
@@ -500,7 +502,7 @@
     },
     "qualifications": {
       "title": "Iziqinisekiso",
-      "subtitle": "Dwelisa iziqinisekiso zakho ngokwakho. Zibonakala kanye njengoko uzifakileyo, ziphawulwe ngokunyaniseka njengezingaqinisekiswanga. Akukho mfuneko yokulayisha izatifikethi: ibheji ethi Kuqinisekisiwe ifumaneka ngokuhlolwa kwe-selfie ephilayo kwiprofayile yakho.",
+      "subtitle": "Dwelisa iziqinisekiso zakho ngokwakho. Zibonakala kanye njengoko uzifakileyo, ziphawulwe ngokunyaniseka njengezingaqinisekiswanga. Akukho mfuneko yokulayisha izatifikethi: ibheji ethi Iselfie ihlolwe ifumaneka ngokuhlolwa kwe-selfie ephilayo kwiprofayile yakho.",
       "add": "Yongeza isiqinisekiso",
       "uploadCert": "Layisha isatifikethi",
       "empty": "Akukho ziqinisekiso okwangoku. Ukongeza ubuncinane isatifikethi somsebenzi wezandla okanye idiploma kwakha ukuthenjwa ngabaqeshi.",
@@ -1832,7 +1834,7 @@
       "q4": "Zeziphi iidolophu neentlobo zomsebenzi enizigubungelayo?",
       "a4": "Onke amaphondo alithoba, nomsebenzi ukusuka kubasebenzi ngokubanzi nabasezivenkileni ukuya kwiingcibi neengcali. Ukufikelela kukhula idolophu ngedolophu; amanani aphilayo kweli phepha abonisa apho abantu bakhoyo namhlanje.",
       "q5": "Ndazi njani ukuba iprofayile yeyokwenene kwaye isexesheni?",
-      "a5": "Iprofayile nganye ibonisa ukuba umntu uqinisekise nini imeko yakhe nokuba inebheji ethi Iqinisekisiwe na, efunyanwa ngovavanyo lwe-selfie ephilayo. I-Sebenza ayize iphawule nto njengeqinisekisiweyo ngokuzenzekelayo.",
+      "a5": "Iprofayile nganye ibonisa ukuba umntu uqinisekise nini imeko yakhe nokuba inebheji ethi Iselfie ihlolwe na, efunyanwa ngovavanyo lwe-selfie ephilayo. I-Sebenza ayize iphawule nto njengeqinisekisiweyo ngokuzenzekelayo.",
       "finalHeading": "Umntu oza kumqesha olandelayo usenokuba sele ekwirejista.",
       "finalBody": "Bhalisa ngemizuzu embalwa uze ukhangele ngesakhono nangedolophu namhlanje.",
       "toRecruiters": "Uqeshela abathengi? Bona i-Sebenza yabaqeshi beenkampani",

@@ -16,11 +16,27 @@ import { outcomesQuery } from "@/lib/analytics/outcomes";
 import { logAccess } from "@/lib/audit";
 import { getSessionUser } from "@/lib/auth/dal";
 import { csvDisposition, csvFromRows } from "@/lib/analytics/csv";
+import { enforce } from "@/lib/rate-limit";
+import { clientIpKey } from "@/lib/rate-limit/client-ip";
 
 export async function GET() {
   // Surface is public  `/insights` itself is unauthenticated. Audit
   // log records who triggered the export when known.
   const session = await getSessionUser();
+
+  // 2026-12-07 (security audit): public and anonymous by design, but
+  // each call writes an audit row; the pen test wrote 40 in a third of
+  // a second. Throttled per signed-in user or per client address.
+  const limit = await enforce(
+    "public-export",
+    session?.id ?? (await clientIpKey()),
+  );
+  if (!limit.ok) {
+    return NextResponse.json(
+      { ok: false, message: "Too many exports. Please try again shortly." },
+      { status: 429 },
+    );
+  }
 
   const outcomes = await outcomesQuery();
 
