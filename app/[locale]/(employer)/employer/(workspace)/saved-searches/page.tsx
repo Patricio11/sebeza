@@ -4,6 +4,8 @@ import { OrgVerificationBanner } from "@/components/layout/OrgVerificationBanner
 import { verifyEmployer } from "@/lib/auth/dal";
 import { loadSavedSearches } from "@/lib/employer/saved-searches";
 import { SavedSearchesManager } from "@/components/feature/employer/SavedSearchesManager";
+import { getMyOrgRole } from "@/lib/employer/vacancies";
+import { canEditVacancies } from "@/lib/employer/vacancies-types";
 
 export default async function SavedSearchesPage({
   params,
@@ -16,7 +18,11 @@ export default async function SavedSearchesPage({
   const t = await getTranslations("employerDash.savedSearches");
   const tOuter = await getTranslations("employerDash");
 
-  const initial = await loadSavedSearches();
+  const [initial, role] = await Promise.all([
+    loadSavedSearches(),
+    getMyOrgRole(),
+  ]);
+  const canEdit = canEditVacancies(role);
 
   return (
     <DashboardMasthead
@@ -33,7 +39,7 @@ export default async function SavedSearchesPage({
         ) : null
       }
     >
-      <SavedSearchesManager initial={initial} locale={locale} />
+      <SavedSearchesManager initial={initial} locale={locale} canEdit={canEdit} />
     </DashboardMasthead>
   );
 }

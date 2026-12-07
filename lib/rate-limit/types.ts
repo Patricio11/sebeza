@@ -112,6 +112,15 @@ export const BUCKETS = {
    */
   "invite": { limit: 10, windowSeconds: 60 * 60 },
   /**
+   * 2026-12-07 (security audit, C3): email invitations per ORG per day,
+   * counting EVERY attempt. The daily cap inside `inviteSeeker` counts
+   * stored invitations only, and an address that already has an account
+   * is answered without storing one, so an organisation could test any
+   * number of addresses for "is this person on Sebenza?". 60 a day is
+   * above the 50-invitation cap, so honest use never reaches it.
+   */
+  "invite-attempt": { limit: 60, windowSeconds: 24 * 60 * 60 },
+  /**
    * Phase 32.3.8  anonymous abuse reports (`flagProfile`).
    *
    * Filing anonymously is deliberate and correct  a seeker reporting a

@@ -4,6 +4,8 @@ import { OrgVerificationBanner } from "@/components/layout/OrgVerificationBanner
 import { verifyEmployer } from "@/lib/auth/dal";
 import { loadPools } from "@/lib/employer/shortlists";
 import { ShortlistsManager } from "@/components/feature/employer/ShortlistsManager";
+import { getMyOrgRole } from "@/lib/employer/vacancies";
+import { canEditVacancies } from "@/lib/employer/vacancies-types";
 
 export default async function ShortlistsPage({
   params,
@@ -16,7 +18,8 @@ export default async function ShortlistsPage({
   const t = await getTranslations("employerDash.shortlists");
   const tOuter = await getTranslations("employerDash");
 
-  const initial = await loadPools();
+  const [initial, role] = await Promise.all([loadPools(), getMyOrgRole()]);
+  const canEdit = canEditVacancies(role);
 
   return (
     <DashboardMasthead
@@ -33,7 +36,7 @@ export default async function ShortlistsPage({
         ) : null
       }
     >
-      <ShortlistsManager initial={initial} />
+      <ShortlistsManager initial={initial} canEdit={canEdit} />
     </DashboardMasthead>
   );
 }

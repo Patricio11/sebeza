@@ -168,7 +168,7 @@ npm run test:e2e     # Playwright (Docker test Postgres + .env.test.local)
 ## Environment (see `.env.example` for the full annotated list)
 - `SEBENZA_DATA_PROVIDER`  defaults to `db`; `mock` is dev/test-only (throws in prod).
 - `DATABASE_URL` (+ optional `DATABASE_DRIVER=postgres-js`) · `SEBENZA_ENCRYPTION_KEY` (base64, 32B).
-- `BETTER_AUTH_SECRET` · `CRON_SECRET` (all 20 cron routes fail closed without it).
+- `BETTER_AUTH_SECRET` · `CRON_SECRET` (every cron route fails closed without it).
 - Storage: configured on /admin/integrations (no env vars) · SMTP: `EMAIL_TRANSPORT`, `SMTP_*`.
 
 ## When in doubt
@@ -215,3 +215,8 @@ Built after the Rustenburg finding (47 of 80 seekers from one town via a share b
 - **Viewer is read-only**: every org-member action that changes something, reveals a contact or downloads a document calls `memberCanEdit` (`lib/employer/org-role.ts`). Pools also need a verified organisation.
 - **Admin-typed endpoints** (LLM URL, S3 endpoint, SMTP host) go through `lib/security/outbound.ts` at save AND at use. Private and loopback destinations need the operator env `SEBENZA_ALLOW_PRIVATE_OUTBOUND=1`.
 - **Account erasure re-asks the password** (`auth.api.verifyPassword`, server-scoped).
+- **CSP uses a per-request nonce in production** (`proxy.ts`): no `'unsafe-inline'` for scripts. Never add an inline `<script>` or an inline event handler; a `next/script` needs `nonce` (read `x-nonce` from `headers()`). JSON-LD blocks are data and are fine. Styles still allow inline. Every page must stay request-rendered: a statically prerendered page would lose its bootstrap scripts.
+- **zod is v4**: `{ error: "..." }`, not `errorMap`. drizzle-zod was removed (unused).
+- **Security digest**: `/api/cron/security-digest` emails admins only when `summariseDigest` says `worthSending` (`lib/security/digest.ts`). 24 scheduled jobs now.
+- **Viewer UI**: pass `canEdit` (from `getMyOrgRole` + `canEditVacancies`) to employer components so read-only members do not see controls the server would refuse.
+- Dates with a time: `formatDateTimeZA`; month and year: `formatMonthZA` (lib/utils). Same hydration rule as `formatDateZA`.

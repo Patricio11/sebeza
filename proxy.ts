@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { getSessionCookie } from "better-auth/cookies";
 import { routing } from "./i18n/routing";
@@ -69,7 +69,7 @@ function isProtected(pathname: string): boolean {
  * nothing legitimate breaks under report-only mode. Tracked at
  * docs/popia/ENCRYPTION_INVENTORY.md "Open items".
  */
-function securityHeaders(): Record<string, string> {
+function securityHeaders(nonce?: string): Record<string, string> {
   const csp = [
     "default-src 'self'",
     // Phase 26.4 (security audit)  `unsafe-eval` is DEV-ONLY (Turbopack HMR
@@ -83,9 +83,21 @@ function securityHeaders(): Record<string, string> {
     // `unsafe-eval` implies wasm). It permits WebAssembly compilation
     // ONLY  it does NOT re-open `eval()` for JavaScript, so the XSS
     // backstop stays intact.
+    //
+    // 2026-12-07 (security audit, C7): production pages no longer allow
+    // inline scripts. Each request gets a one-time nonce; Next.js reads
+    // it from the Content-Security-Policy REQUEST header (set in
+    // `proxy` below) and stamps it on its own bootstrap scripts, so an
+    // injected `<script>` without the nonce does not run. Every page is
+    // rendered per request, which is what makes a nonce possible. Dev
+    // keeps the loose policy because the dev tooling injects scripts.
+    // No 'strict-dynamic': 'self' must keep working for the MediaPipe
+    // loader and the service worker.
     process.env.NODE_ENV === "development"
       ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'"
-      : "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+      : nonce
+        ? `script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval'`
+        : "script-src 'self' 'wasm-unsafe-eval'",
     // MediaPipe loads its wasm glue through a worker/blob URL.
     "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline'",
@@ -120,8 +132,11 @@ function securityHeaders(): Record<string, string> {
   };
 }
 
-function withSecurityHeaders(response: NextResponse): NextResponse {
-  const headers = securityHeaders();
+function withSecurityHeaders(
+  response: NextResponse,
+  nonce?: string,
+): NextResponse {
+  const headers = securityHeaders(nonce);
   for (const [k, v] of Object.entries(headers)) {
     response.headers.set(k, v);
   }
@@ -160,7 +175,19 @@ export default function proxy(request: NextRequest) {
     }
   }
 
-  return withSecurityHeaders(intl(request));
+  // One nonce per page request. The policy goes on the REQUEST so the
+  // renderer can read the nonce, and on the RESPONSE so the browser
+  // enforces it. next-intl copies the request headers it is given onto
+  // the request it forwards, so the header survives the locale step.
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(
+    "Content-Security-Policy",
+    securityHeaders(nonce)["Content-Security-Policy"]!,
+  );
+  requestHeaders.set("x-nonce", nonce);
+  const forwarded = new NextRequest(request, { headers: requestHeaders });
+  return withSecurityHeaders(intl(forwarded), nonce);
 }
 
 export const config = {

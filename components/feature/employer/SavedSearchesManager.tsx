@@ -37,9 +37,12 @@ import { formatRelativeTime } from "@/lib/utils";
 interface Props {
   initial: SavedSearchRow[];
   locale: string;
+  /** False for the read-only Viewer role: controls that change
+   *  anything are not rendered. Default true. */
+  canEdit?: boolean;
 }
 
-export function SavedSearchesManager({ initial, locale }: Props) {
+export function SavedSearchesManager({ initial, locale, canEdit = true }: Props) {
   const [rows, setRows] = useState<SavedSearchRow[]>(initial);
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({ name: "", query: "", province: "" });
@@ -178,6 +181,10 @@ export function SavedSearchesManager({ initial, locale }: Props) {
             </Button>
           </div>
         </div>
+      ) : !canEdit ? (
+        <p className="rounded-[var(--radius-sm)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-3 py-2 text-xs text-[color:var(--color-ink-soft)]">
+          Your role is read-only. An Owner or Recruiter can make changes here.
+        </p>
       ) : (
         <div className="flex justify-end">
           <Button
@@ -278,6 +285,7 @@ export function SavedSearchesManager({ initial, locale }: Props) {
                   >
                     <RefreshCw className="size-4" aria-hidden="true" />
                   </button>
+                  {canEdit && (
                   <button
                     type="button"
                     aria-label="Delete saved search"
@@ -295,6 +303,7 @@ export function SavedSearchesManager({ initial, locale }: Props) {
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
+                  )}
                 </div>
               </li>
             );

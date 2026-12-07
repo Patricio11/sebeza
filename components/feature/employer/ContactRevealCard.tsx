@@ -15,18 +15,23 @@
 import { useState, useTransition } from "react";
 import { Lock, MailCheck, ShieldCheck, AlertTriangle } from "lucide-react";
 import { revealContact, type ContactReveal } from "@/lib/employer/reveal";
+import { formatDateTimeZA } from "@/lib/utils";
 
 interface Props {
   handle: string;
   consentState: "granted" | "revoked" | "none";
   /** Set when this org has already revealed this seeker recently. */
   initialReveal?: ContactReveal | null;
+  /** False for the read-only Viewer role: the server refuses the reveal,
+   *  so the button is replaced by a plain explanation. Default true. */
+  canEdit?: boolean;
 }
 
 export function ContactRevealCard({
   handle,
   consentState,
   initialReveal,
+  canEdit = true,
 }: Props) {
   const [reveal, setReveal] = useState<ContactReveal | null>(
     initialReveal ?? null,
@@ -68,10 +73,7 @@ export function ContactRevealCard({
         <p className="mt-2 text-xs text-[color:var(--color-ink-soft)]">
           {reveal.city} · consent v{reveal.consentVersion} on file ·
           revealed{" "}
-          {new Date(reveal.revealedAt).toLocaleString(undefined, {
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}
+          {formatDateTimeZA(reveal.revealedAt)}
         </p>
       </div>
     );
@@ -127,6 +129,12 @@ export function ContactRevealCard({
         Clicking reveal writes a row to the audit log under your name. The
         seeker can see this on their activity ledger.
       </p>
+      {!canEdit ? (
+        <p className="mt-4 rounded-[var(--radius-sm)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-3 py-2 text-sm text-[color:var(--color-ink-soft)]">
+          Your role is read-only. Ask an Owner or Recruiter in your
+          organisation to reveal this contact.
+        </p>
+      ) : (
       <button
         type="button"
         onClick={handleReveal}
@@ -136,6 +144,7 @@ export function ContactRevealCard({
         <MailCheck className="size-4" aria-hidden="true" />
         {pending ? "Revealing…" : "Reveal contact"}
       </button>
+      )}
       {error && (
         <p className="mt-3 inline-flex items-center gap-2 text-sm text-[color:var(--color-danger)]">
           <AlertTriangle className="size-4" aria-hidden="true" />

@@ -33,9 +33,12 @@ import {
 
 interface Props {
   initial: PoolSummary[];
+  /** False for the read-only Viewer role: controls that change
+   *  anything are not rendered. Default true. */
+  canEdit?: boolean;
 }
 
-export function ShortlistsManager({ initial }: Props) {
+export function ShortlistsManager({ initial, canEdit = true }: Props) {
   const [pools, setPools] = useState<PoolSummary[]>(initial);
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({ name: "", description: "" });
@@ -167,6 +170,10 @@ export function ShortlistsManager({ initial }: Props) {
             </Button>
           </div>
         </div>
+      ) : !canEdit ? (
+        <p className="rounded-[var(--radius-sm)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-3 py-2 text-xs text-[color:var(--color-ink-soft)]">
+          Your role is read-only. An Owner or Recruiter can make changes here.
+        </p>
       ) : (
         <div className="flex justify-end">
           <Button
@@ -232,6 +239,7 @@ export function ShortlistsManager({ initial }: Props) {
                           {m.profession} · {m.city}
                         </div>
                       </div>
+                      {canEdit && (
                       <button
                         type="button"
                         aria-label={`Remove ${m.displayName} from pool`}
@@ -241,6 +249,7 @@ export function ShortlistsManager({ initial }: Props) {
                       >
                         <X className="size-4" aria-hidden="true" />
                       </button>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -250,6 +259,7 @@ export function ShortlistsManager({ initial }: Props) {
                 </p>
               )}
 
+              {canEdit && (
               <div className="mt-4 flex items-center gap-2">
                 <Button
                   type="button"
@@ -263,6 +273,7 @@ export function ShortlistsManager({ initial }: Props) {
                   Delete pool
                 </Button>
               </div>
+              )}
             </li>
           ))}
         </ul>

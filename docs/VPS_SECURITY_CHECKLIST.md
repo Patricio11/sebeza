@@ -85,10 +85,25 @@ server {
     }
 }
 
-server {                                # apex and plain http go to the canonical host
+server {                                # plain http: both names go to https
     listen 80;
-    listen 443 ssl http2;
     server_name sebenzasa.com www.sebenzasa.com;
+    return 301 https://www.sebenzasa.com$request_uri;
+}
+
+server {                                # https on the bare domain goes to www
+    listen 443 ssl http2;
+    server_name sebenzasa.com;
+
+    # The certificate must cover BOTH names (certbot -d www.sebenzasa.com -d sebenzasa.com).
+    ssl_certificate     /etc/letsencrypt/live/www.sebenzasa.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/www.sebenzasa.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # The app sets this header on its own pages. The bare-domain redirect
+    # never reaches the app, so nginx must send it here, or browsers are
+    # not told to use HTTPS for sebenzasa.com and its subdomains.
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
     return 301 https://www.sebenzasa.com$request_uri;
 }
 ```
@@ -96,6 +111,8 @@ server {                                # apex and plain http go to the canonica
 - [ ] The config above (or its equivalent) is live, with a Let's Encrypt certificate that auto-renews.
 - [ ] The app listens on `127.0.0.1:3000` only (`next start -H 127.0.0.1`). From outside, `curl http://<server-ip>:3000` must fail.
 - [ ] If Cloudflare (or any CDN) is put in front: set `SEBENZA_CLIENT_IP_HEADER=cf-connecting-ip` and firewall ports 80/443 to the CDN's address ranges only. Otherwise leave that variable unset.
+- [ ] `curl -sI https://sebenzasa.com | grep -i strict-transport` shows `includeSubDomains`.
+- [ ] `curl -s https://www.sebenzasa.com/.well-known/security.txt` returns the contact address.
 - [ ] Proof it works: sign in to `/admin/security`. The address beside your own admin session must be YOUR public address, not `127.0.0.1` and not the server's.
 
 ## 5. The app
@@ -111,12 +128,13 @@ server {                                # apex and plain http go to the canonica
 
 ## 6. Scheduled jobs
 
-On Vercel, `vercel.json` ran 23 jobs. On the VPS nothing runs them unless a
+On Vercel, `vercel.json` ran the scheduled jobs (24 of them). On the VPS nothing runs them unless a
 crontab does. One of them hard-deletes erased accounts, which is a POPIA duty.
 
 - [ ] `/etc/sebenza/cron.env` exists, mode 600, containing `CRON_SECRET=...`.
 - [ ] `node scripts/print-crontab.mjs http://127.0.0.1:3000 | sudo tee /etc/cron.d/sebenza`
 - [ ] Next morning: `/admin/security`, section "Scheduled jobs", shows every job "On time".
+- [ ] One of the jobs (`security-digest`, 05:30 UTC) emails every admin account on days with something to act on. Make sure the admin accounts use mailboxes somebody reads.
 
 ## 7. After go-live
 

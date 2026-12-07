@@ -25,6 +25,9 @@ import type { ContactReveal } from "@/lib/employer/reveal";
 import { FileText, MapPin, Briefcase } from "lucide-react";
 import { listProjectsForHandle } from "@/lib/profile/projects-read";
 import { ProjectsShowcase } from "@/components/feature/profile/ProjectsShowcase";
+import { getMyOrgRole } from "@/lib/employer/vacancies";
+import { canEditVacancies } from "@/lib/employer/vacancies-types";
+import { formatMonthZA } from "@/lib/utils";
 
 const REVEAL_GATE_DAYS = 30;
 
@@ -39,6 +42,9 @@ export default async function EmployerDossierPage({
   const sp = await searchParams;
   setRequestLocale(locale);
   const session = await verifyOrgVerified();
+  // Read-only Viewers see the dossier but not the reveal or download
+  // controls (the server refuses those actions for them anyway).
+  const canEdit = canEditVacancies(await getMyOrgRole());
 
   // Phase 9.8.6  optional vacancy linkage from ?vacancyId=… The
   // server resolves the vacancy title here (org-scoped via
@@ -471,6 +477,7 @@ export default async function EmployerDossierPage({
                         qualificationId={q.id}
                         hasDocument={!!q.hasDocument}
                         documentSharingGranted={documentConsent === "granted"}
+                        canEdit={canEdit}
                       />
                     </div>
                   </li>
@@ -494,6 +501,7 @@ export default async function EmployerDossierPage({
             handle={handle}
             consentState={contactConsent}
             initialReveal={initialReveal}
+            canEdit={canEdit}
           />
 
           <div id="mark-as-hired" />
@@ -520,10 +528,7 @@ export default async function EmployerDossierPage({
             items={[
               {
                 label: "Member since",
-                value: new Date(profile.memberSince).toLocaleDateString(
-                  undefined,
-                  { year: "numeric", month: "short" },
-                ),
+                value: formatMonthZA(profile.memberSince),
               },
               {
                 label: "Completeness",

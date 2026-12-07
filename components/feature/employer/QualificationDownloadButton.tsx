@@ -17,15 +17,21 @@ interface Props {
   qualificationId: string;
   hasDocument: boolean;
   documentSharingGranted: boolean;
+  /** False for the read-only Viewer role. Default true. */
+  canEdit?: boolean;
 }
 
 export function QualificationDownloadButton({
   qualificationId,
   hasDocument,
   documentSharingGranted,
+  canEdit = true,
 }: Props) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  // Read-only members cannot download documents; show nothing to press.
+  if (!canEdit) return null;
 
   if (!hasDocument) {
     return (

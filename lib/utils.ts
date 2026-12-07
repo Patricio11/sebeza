@@ -61,3 +61,29 @@ const ZA_DATE = new Intl.DateTimeFormat("en-ZA", {
 export function formatDateZA(iso: string | Date): string {
   return ZA_DATE.format(typeof iso === "string" ? new Date(iso) : iso);
 }
+
+const ZA_DATE_TIME = new Intl.DateTimeFormat("en-ZA", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "Africa/Johannesburg",
+});
+
+/** As `formatDateZA`, with the time of day (South African time). */
+export function formatDateTimeZA(iso: string | Date): string {
+  return ZA_DATE_TIME.format(typeof iso === "string" ? new Date(iso) : iso);
+}
+
+const ZA_MONTH = new Intl.DateTimeFormat("en-ZA", {
+  year: "numeric",
+  month: "short",
+  timeZone: "Africa/Johannesburg",
+});
+
+/** Month and year only ("Dec 2026"), hydration-safe. */
+export function formatMonthZA(iso: string | Date): string {
+  return ZA_MONTH.format(typeof iso === "string" ? new Date(iso) : iso);
+}

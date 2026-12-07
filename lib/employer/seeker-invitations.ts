@@ -116,6 +116,22 @@ export async function inviteSeeker(
   const emailLower = v.email.toLowerCase();
   const db = getDb();
 
+  // 2026-12-07 (security audit, C3): every attempt counts, including
+  // the ones answered "already has an account" (which store no row and
+  // so slipped past the daily cap below). Bounds how many addresses an
+  // organisation can test for membership in a day.
+  const attempts = await enforce("invite-attempt", session.orgId);
+  if (!attempts.ok) {
+    await logAccess({
+      kind: "org.seeker_invite.send",
+      actor: session.id,
+      meta: { blockedBy: "attempt_cap" },
+    });
+    return fail(
+      "Your organisation has reached today's limit for invitation attempts. Try again tomorrow.",
+    );
+  }
+
   // ── Rate limit (D7.1) ─────────────────────────────────────────────
   // Counts EVERY attempt today  successful + dedupe + cooldown +
   // validation errors that reached this point. That's the structural

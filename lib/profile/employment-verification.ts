@@ -160,10 +160,8 @@ const requestSchema = z.object({
     .max(160),
   /** D0  the consent ticker on the form. Required true. */
   consentAccepted: z.literal(true, {
-    errorMap: () => ({
-      message:
-        "You must tick the consent box to email the contact once on your behalf.",
-    }),
+    error:
+      "You must tick the consent box to email the contact once on your behalf.",
   }),
 });
 

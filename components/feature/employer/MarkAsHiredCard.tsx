@@ -16,6 +16,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { TextField } from "@/components/ui/FormField";
 import { markAsHired } from "@/lib/employer/placements";
 import type { ContactReveal } from "@/lib/employer/reveal";
+import { formatDateZA } from "@/lib/utils";
 
 interface ExistingPlacement {
   role: string;
@@ -77,9 +78,7 @@ export function MarkAsHiredCard({
         <div className="mt-2 font-display text-xl">{done.role}</div>
         <p className="mt-1 text-sm text-[color:var(--color-ink-soft)]">
           {done.city} · hired{" "}
-          {new Date(done.hiredAt).toLocaleDateString(undefined, {
-            dateStyle: "medium",
-          })}
+          {formatDateZA(done.hiredAt)}
         </p>
         <p className="mt-3 text-xs text-[color:var(--color-ink-soft)]">
           This placement contributes to the live{" "}

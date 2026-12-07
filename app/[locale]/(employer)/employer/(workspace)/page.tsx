@@ -173,7 +173,7 @@ export default async function EmployerOverviewPage({
         <KPI
           label={t("overview.kpis.placements")}
           value={String(placementsThisMonth)}
-          hint={monthStart.toLocaleDateString(undefined, {
+          hint={monthStart.toLocaleDateString("en-ZA", {
             month: "long",
             year: "numeric",
           })}
