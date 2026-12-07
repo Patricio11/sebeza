@@ -23,6 +23,9 @@ export interface TaxonomyOption {
   category?: string;
   slug: string;
   label: string;
+  /** 0082: admin-recorded "also known as" names, for typeahead and
+   *  matching. Absent on mock fallbacks and non-taxonomy options. */
+  aliases?: string[];
 }
 
 /**
@@ -36,7 +39,11 @@ export const getProfessions = unstable_cache(
     try {
       const db = getDb();
       const rows = await db
-        .select({ slug: schema.professions.slug, label: schema.professions.label })
+        .select({
+          slug: schema.professions.slug,
+          label: schema.professions.label,
+          aliases: schema.professions.aliases,
+        })
         .from(schema.professions)
         .orderBy(asc(schema.professions.label));
       if (rows.length > 0) return rows;
@@ -65,6 +72,7 @@ export const getSkills = unstable_cache(
           slug: schema.skills.slug,
           label: schema.skills.label,
           category: schema.skills.category,
+          aliases: schema.skills.aliases,
         })
         .from(schema.skills)
         .orderBy(asc(schema.skills.label));

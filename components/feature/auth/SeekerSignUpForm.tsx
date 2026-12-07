@@ -27,6 +27,7 @@ import { COUNTRIES, flagEmoji } from "@/lib/taxonomy/countries";
 interface ProfessionOption {
   slug: string;
   label: string;
+  aliases?: string[];
 }
 import {
   CONSENT_PURPOSES,
@@ -929,7 +930,10 @@ export function SeekerSignUpForm({
             label={t("step3.professionLabel")}
             value={state.profession}
             onChange={(v) => setState({ ...state, profession: v })}
-            options={PROFESSIONS.map((p) => ({ value: p.label }))}
+            options={PROFESSIONS.map((p) => ({
+              value: p.label,
+              keywords: (p as ProfessionOption).aliases,
+            }))}
             placeholder="Search professions…"
             required
             allowOther

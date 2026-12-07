@@ -856,6 +856,7 @@ export function VacancyForm({
             options={professions.map((p) => ({
               value: p.slug,
               label: p.label,
+              keywords: p.aliases,
             }))}
             placeholder={t("profession.placeholder")}
             allowOther
@@ -922,7 +923,11 @@ export function VacancyForm({
           helpText={t("skillsHelp")}
           values={Array.from(skillSet)}
           onChange={(next) => setSkillSet(new Set(next))}
-          options={skills.map((s) => ({ value: s.slug, label: s.label }))}
+          options={skills.map((s) => ({
+            value: s.slug,
+            label: s.label,
+            keywords: s.aliases,
+          }))}
           suggestedValues={
             profession ? PROFESSION_SKILLS_MAP[profession] ?? [] : []
           }

@@ -437,6 +437,8 @@ export interface AnalyticsSnapshot {
 export interface TaxonomyEntry {
   slug: string;
   label: string;
+  /** Admin-recorded "also known as" names (0082). DB-backed lists only. */
+  aliases?: string[];
 }
 
 export interface Province extends TaxonomyEntry {

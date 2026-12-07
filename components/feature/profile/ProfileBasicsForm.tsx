@@ -61,7 +61,7 @@ const SECONDARY_PROFESSIONS_MAX = 3;
 interface Props {
   initial: InitialValues;
   /** Slug list for the profession select (full set in Phase 7 admin). */
-  professions: { slug: string; label: string }[];
+  professions: { slug: string; label: string; aliases?: string[] }[];
   /** Where the SectionHeading lives  left intact so the existing eyebrow numbering is unaffected. */
   identityHeading: React.ReactNode;
   locationHeading: React.ReactNode;
@@ -402,6 +402,7 @@ export function ProfileBasicsForm({
             options={professions.map((p) => ({
               value: p.slug,
               label: p.label,
+              keywords: p.aliases,
             }))}
             placeholder="Search professions…"
             allowOther
@@ -448,6 +449,7 @@ export function ProfileBasicsForm({
             options={professions.map((p) => ({
               value: p.label,
               label: p.label,
+              keywords: p.aliases,
             }))}
             placeholder={
               secondaryProfessions.length >= SECONDARY_PROFESSIONS_MAX

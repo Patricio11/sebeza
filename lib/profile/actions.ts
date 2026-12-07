@@ -42,6 +42,11 @@ import {
   splitProfessionText,
 } from "@/lib/taxonomy/profession-split";
 import { recordProfessionSuggestions } from "@/lib/taxonomy/profession-suggest";
+import { loadProfessionResolver } from "@/lib/taxonomy/aliases";
+import {
+  PLACEHOLDER_PROFESSION_MESSAGE,
+  isPlaceholderProfession,
+} from "@/lib/taxonomy/profession-normalize";
 
 export type ActionResult<T extends object = object> =
   ({ ok: true } & T) | { ok: false; message: string };
@@ -130,15 +135,23 @@ export async function updateProfileBasics(
 
   // 2026-10-20  a typed "A | B" is primary A + secondary B. Canonical
   // parts take their DB label (so promoted professions count too).
-  const professionLabels = (
-    await db.select({ label: schema.professions.label }).from(schema.professions)
-  ).map((r) => r.label);
-  const split = splitProfessionText(v.profession, professionLabels);
+  // 0082: alias-aware. "admin clerk" or a recorded alias is stored as its
+  // canonical label, so search and the vacancy match never miss it.
+  const { resolver: professionResolver, labels: professionLabels } =
+    await loadProfessionResolver(db);
+  const split = splitProfessionText(v.profession, professionLabels, (s) =>
+    professionResolver.resolve(s),
+  );
   const primaryProfession = split.primary;
+  if (isPlaceholderProfession(primaryProfession)) {
+    return fail(PLACEHOLDER_PROFESSION_MESSAGE);
+  }
   const secondaryProfessions = mergeSecondaryProfessions(
     primaryProfession,
     split.secondaries,
-    v.secondaryProfessions ?? [],
+    (v.secondaryProfessions ?? [])
+      .filter((s) => !isPlaceholderProfession(s))
+      .map((s) => professionResolver.resolve(s) ?? s),
   );
 
   // Recompute completeness based on the new shape. Cheap; keeps the
@@ -198,6 +211,7 @@ export async function updateProfileBasics(
       userId: session.id,
       parts: [primaryProfession, ...secondaryProfessions],
       via: "profile-editor",
+      supersedeOthers: true,
     });
   } catch (e) {
     // eslint-disable-next-line no-console
@@ -399,12 +413,16 @@ export async function updateSkills(
   // grown by /admin/taxonomy + Phase-19 canonicalization), not the frozen
   // constant  a canonicalized skill used to be silently dropped here.
   const liveSkills = await db
-    .select({ slug: schema.skills.slug, label: schema.skills.label })
+    .select({
+      slug: schema.skills.slug,
+      label: schema.skills.label,
+      aliases: schema.skills.aliases,
+    })
     .from(schema.skills);
   const skillRows =
     liveSkills.length > 0
       ? liveSkills
-      : SKILLS.map((s) => ({ slug: s.slug, label: s.label }));
+      : SKILLS.map((s) => ({ slug: s.slug, label: s.label, aliases: [] as string[] }));
   const validSlugs = new Set(skillRows.map((s) => s.slug));
   const canonicalSkills = parsed.data.skills.filter((s) =>
     validSlugs.has(s.slug),

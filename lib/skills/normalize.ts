@@ -67,6 +67,9 @@ export function labelVariants(label: string): string[] {
 export interface SkillLike {
   slug: string;
   label: string;
+  /** Admin-recorded "also known as" names (skills.aliases, 0082):
+   *  "FMCG" also answers to "Fast-moving consumer goods". */
+  aliases?: readonly string[] | null;
 }
 
 /**
@@ -87,6 +90,7 @@ export function buildSkillMatcher(skills: SkillLike[]): SkillMatcher {
   for (const s of skills) {
     add(normalizeSkillText(s.slug), s.slug);
     for (const v of labelVariants(s.label)) add(v, s.slug);
+    for (const a of s.aliases ?? []) add(normalizeSkillText(a), s.slug);
   }
   for (const [slug, aliases] of Object.entries(CURATED_ALIASES)) {
     if (!bySlug.has(slug)) continue; // alias for a skill this DB doesn't have
@@ -136,10 +140,14 @@ export class SkillMatcher {
   expandQueryText(q: string): string {
     const tokens = q.split(/\s+/).filter(Boolean);
     const extraLabels = new Set<string>();
-    // Single tokens plus adjacent bigrams ("node js", "first aid").
-    const candidates: string[] = [...tokens];
-    for (let i = 0; i < tokens.length - 1; i++) {
-      candidates.push(`${tokens[i]} ${tokens[i + 1]}`);
+    // Every run of up to five adjacent words: single tokens, bigrams
+    // ("node js", "first aid") and whole phrases, so a long alias such
+    // as "fast moving consumer goods" still finds "FMCG".
+    const candidates: string[] = [];
+    for (let size = 1; size <= Math.min(5, tokens.length); size++) {
+      for (let i = 0; i + size <= tokens.length; i++) {
+        candidates.push(tokens.slice(i, i + size).join(" "));
+      }
     }
     for (const c of candidates) {
       const n = normalizeSkillText(c);

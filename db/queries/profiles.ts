@@ -338,7 +338,7 @@ export async function searchProfilesQuery(
       // the test runner and a silent fallback there hid the expansion
       // entirely. ~60 tiny indexed rows; negligible next to the FTS.
       const skillRows = await db
-        .select({ slug: schema.skills.slug, label: schema.skills.label })
+        .select({ slug: schema.skills.slug, label: schema.skills.label, aliases: schema.skills.aliases })
         .from(schema.skills);
       if (skillRows.length > 0) {
         q = buildSkillMatcher(skillRows).expandQueryText(q);
@@ -696,7 +696,7 @@ export async function countMatchesByCitizenship(
       // the test runner and a silent fallback there hid the expansion
       // entirely. ~60 tiny indexed rows; negligible next to the FTS.
       const skillRows = await db
-        .select({ slug: schema.skills.slug, label: schema.skills.label })
+        .select({ slug: schema.skills.slug, label: schema.skills.label, aliases: schema.skills.aliases })
         .from(schema.skills);
       if (skillRows.length > 0) {
         q = buildSkillMatcher(skillRows).expandQueryText(q);

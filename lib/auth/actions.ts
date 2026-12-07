@@ -38,6 +38,11 @@ import { notifyAllAdmins } from "@/lib/notifications/server";
 import { slug as slugify } from "@/lib/mock/helpers";
 import { splitProfessionText } from "@/lib/taxonomy/profession-split";
 import { recordProfessionSuggestions } from "@/lib/taxonomy/profession-suggest";
+import { loadProfessionResolver } from "@/lib/taxonomy/aliases";
+import {
+  PLACEHOLDER_PROFESSION_MESSAGE,
+  isPlaceholderProfession,
+} from "@/lib/taxonomy/profession-normalize";
 import {
   CONSENT_PURPOSES,
   type ConsentPurpose,
@@ -303,6 +308,11 @@ export async function signUpSeeker(
   // the form.
   const dobCheck = validateDob(v.dateOfBirth);
   if (!dobCheck.ok) return fail(dobCheck.message);
+  // "N/A" or "None" is not a profession, and a profile carrying it can
+  // never be found. Refused here, before any account row exists.
+  if (isPlaceholderProfession(v.profession)) {
+    return fail(PLACEHOLDER_PROFESSION_MESSAGE);
+  }
   if (!isValidCountryCode(v.nationality)) {
     return fail("That nationality isn't recognised  pick from the list.");
   }
@@ -411,10 +421,13 @@ export async function signUpSeeker(
     // Phase 9.15 / 2026-10-20  a typed "A | B" is primary A + secondary
     // B; canonical parts take their DB label, custom parts go to the
     // admin queue post-transaction (one row each, never the joined text).
-    const professionLabels = (
-      await db.select({ label: schema.professions.label }).from(schema.professions)
-    ).map((r) => r.label);
-    const professionSplit = splitProfessionText(v.profession, professionLabels);
+    const { resolver: professionResolver, labels: professionLabels } =
+      await loadProfessionResolver(db);
+    const professionSplit = splitProfessionText(
+      v.profession,
+      professionLabels,
+      (s) => professionResolver.resolve(s),
+    );
 
     // Phase 9.22  resolve the current-employer FK. Three paths:
     //   1) currentEmployerOrgId picked from the dropdown  verify

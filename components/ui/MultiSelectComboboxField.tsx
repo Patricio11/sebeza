@@ -51,6 +51,9 @@ import { cn } from "@/lib/utils";
 export interface MultiSelectOption {
   value: string;
   label: string;
+  /** Extra names this option answers to (taxonomy aliases). Never
+   *  rendered; matched ignoring case, spaces and symbols. */
+  keywords?: string[];
 }
 
 interface Props {
@@ -106,7 +109,7 @@ interface Props {
 
 // ─────────────────────────────────────────────────────────────────────
 
-function rank(label: string, q: string): number {
+function rank(label: string, q: string, keywords?: string[]): number {
   if (!q) return 0;
   const lower = label.toLowerCase();
   const idx = lower.indexOf(q);
@@ -117,6 +120,13 @@ function rank(label: string, q: string): number {
   const nl = lower.replace(/[^a-z0-9]+/g, "");
   const nq = q.replace(/[^a-z0-9]+/g, "");
   if (nq.length >= 2 && nl.includes(nq)) return 1000 + nl.indexOf(nq);
+  // Aliases rank last: "fast moving consumer goods" surfaces "FMCG".
+  if (nq.length >= 2 && keywords) {
+    for (const k of keywords) {
+      const nk = k.toLowerCase().replace(/[^a-z0-9]+/g, "");
+      if (nk.includes(nq)) return 2000 + nk.indexOf(nq);
+    }
+  }
   return -1;
 }
 
@@ -169,7 +179,7 @@ export function MultiSelectComboboxField({
     const restRows: { o: MultiSelectOption; r: number }[] = [];
     for (const o of options) {
       if (selectedSet.has(o.value)) continue;
-      const r = rank(o.label, q);
+      const r = rank(o.label, q, o.keywords);
       if (q && r === -1) continue;
       if (suggestedSet.has(o.value)) suggestedRows.push({ o, r });
       else restRows.push({ o, r });
@@ -269,8 +279,16 @@ export function MultiSelectComboboxField({
       if (exact) return exact;
       const norm = lower.replace(/[^a-z0-9]+/g, "");
       if (norm.length < 2) return undefined;
-      return options.find(
-        (o) => o.label.toLowerCase().replace(/[^a-z0-9]+/g, "") === norm,
+      return (
+        options.find(
+          (o) => o.label.toLowerCase().replace(/[^a-z0-9]+/g, "") === norm,
+        ) ??
+        // A typed alias is the option itself, never a new suggestion.
+        options.find((o) =>
+          (o.keywords ?? []).some(
+            (k) => k.toLowerCase().replace(/[^a-z0-9]+/g, "") === norm,
+          ),
+        )
       );
     },
     [options],

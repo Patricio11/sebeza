@@ -24,6 +24,8 @@ export interface TaxonomyRow {
   /** Cities only. */
   provinceSlug?: string;
   provinceLabel?: string;
+  /** Skills + professions: "also known as" names (0082). */
+  aliases?: string[];
   /** Provinces aren't editable from this surface (seeded by Stats SA). */
   readOnly?: boolean;
   /** Skills only  technical | professional (2026-08-24). */
@@ -48,6 +50,9 @@ export function TaxonomyManager({ kind, rows, provinces }: Props) {
   const [category, setCategory] = useState<"technical" | "professional">("technical");
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  // 0082: "also known as" names, comma separated, skills + professions.
+  const [aliases, setAliases] = useState("");
+  const hasAliases = kind === "skills" || kind === "professions";
 
   const readOnlyKind = kind === "provinces";
 
@@ -58,6 +63,7 @@ export function TaxonomyManager({ kind, rows, provinces }: Props) {
       (r) =>
         r.label.toLowerCase().includes(q) ||
         r.slug.includes(q) ||
+        (r.aliases ?? []).some((a) => a.toLowerCase().includes(q)) ||
         (r.provinceLabel ?? "").toLowerCase().includes(q),
     );
   }, [rows, query]);
@@ -68,6 +74,7 @@ export function TaxonomyManager({ kind, rows, provinces }: Props) {
     setLabel("");
     setProvinceSlug(provinces?.[0]?.slug ?? "");
     setCategory("technical");
+    setAliases("");
     setShowAdd(true);
     setError(null);
   }
@@ -78,6 +85,7 @@ export function TaxonomyManager({ kind, rows, provinces }: Props) {
     setLabel(row.label);
     setProvinceSlug(row.provinceSlug ?? provinces?.[0]?.slug ?? "");
     setCategory(row.category === "professional" ? "professional" : "technical");
+    setAliases((row.aliases ?? []).join(", "));
     setShowAdd(true);
     setError(null);
   }
@@ -87,14 +95,14 @@ export function TaxonomyManager({ kind, rows, provinces }: Props) {
     startTransition(async () => {
       const res = editingSlug
         ? kind === "skills"
-          ? await updateSkill({ slug: editingSlug, label, category })
+          ? await updateSkill({ slug: editingSlug, label, category, aliases })
           : kind === "professions"
-            ? await updateProfession({ slug: editingSlug, label })
+            ? await updateProfession({ slug: editingSlug, label, aliases })
             : await updateCity({ slug: editingSlug, label, provinceSlug })
         : kind === "skills"
-          ? await addSkill({ slug, label, category })
+          ? await addSkill({ slug, label, category, aliases })
           : kind === "professions"
-            ? await addProfession({ slug, label })
+            ? await addProfession({ slug, label, aliases })
             : await addCity({ slug, label, provinceSlug });
       if (!res.ok) {
         setError(res.message);
@@ -186,6 +194,28 @@ export function TaxonomyManager({ kind, rows, provinces }: Props) {
                 : "bg-[color:var(--color-paper)]")
             }
           />
+          {hasAliases && (
+            <label className="md:order-last md:col-span-4">
+              <span className="block text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]">
+                Also known as (optional, comma separated)
+              </span>
+              <input
+                value={aliases}
+                onChange={(e) => setAliases(e.target.value)}
+                maxLength={400}
+                placeholder={
+                  kind === "skills"
+                    ? "e.g. Fast-moving consumer goods, FMCG sales"
+                    : "e.g. HR Officer, Human Resources"
+                }
+                className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] px-3 text-sm"
+              />
+              <span className="mt-1 block text-xs text-[color:var(--color-ink-soft)]">
+                Anyone who types one of these lands on this entry. Capitals,
+                spaces and symbols are ignored, so only list different words.
+              </span>
+            </label>
+          )}
           {kind === "cities" && provinces ? (
             <CustomSelect
               key={editingSlug ?? "new"}

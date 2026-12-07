@@ -50,9 +50,20 @@ import { slug as slugify } from "@/lib/mock/helpers";
 import { refreshProfileCompleteness } from "@/lib/profile/completeness-internal";
 import {
   mergeSecondaryProfessions,
+  SECONDARY_PROFESSIONS_MAX,
   splitProfessionText,
 } from "@/lib/taxonomy/profession-split";
 import { recordProfessionSuggestions } from "@/lib/taxonomy/profession-suggest";
+import {
+  addProfessionAliases,
+  addSkillAliases,
+  loadProfessionResolver,
+} from "@/lib/taxonomy/aliases";
+import {
+  PLACEHOLDER_PROFESSION_MESSAGE,
+  isPlaceholderProfession,
+  parseAliasInput,
+} from "@/lib/taxonomy/profession-normalize";
 
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
@@ -179,6 +190,18 @@ export async function submitTaxonomySuggestion(
   }
   const customText = parsed.data.customText.trim().replace(/\s+/g, " ");
   if (customText.length < 2) return fail("Too short  at least 2 characters.");
+
+  // "N/A" and "None" answer a required field; they are not suggestions.
+  if (
+    (parsed.data.kind === "profession" || parsed.data.kind === "skill") &&
+    isPlaceholderProfession(customText)
+  ) {
+    return fail(
+      parsed.data.kind === "profession"
+        ? PLACEHOLDER_PROFESSION_MESSAGE
+        : "That is not a skill we can review. Type the skill itself.",
+    );
+  }
 
   const db = getDb();
 
@@ -403,6 +426,11 @@ export interface SuggestionRow {
    *  this exact custom text (case-insensitive)  helps the admin gauge
    *  how popular the suggestion is. */
   submitterCount: number;
+  /** Profession rows only: set when NO submitter's profile carries this
+   *  text any more (autosave caught half-typed text, or they changed
+   *  their mind). Says what they hold now, so the admin can reject
+   *  without guessing. NULL = still live, or not knowable. */
+  staleNote: string | null;
 }
 
 export async function listPendingSuggestions(
@@ -456,6 +484,49 @@ export async function listPendingSuggestions(
   const counts = new Map<string, number>();
   for (const [key, set] of submitters) counts.set(key, set.size);
 
+  // Which profession rows are dead? A row is stale when every submitter
+  // has a seeker profile and none of those profiles carries the text.
+  const staleNotes = new Map<string, string>();
+  if (kind === "profession" && rows.length > 0) {
+    const userIds = Array.from(new Set(rows.map((r) => r.submittedByUserId)));
+    const held = await db
+      .select({
+        userId: schema.profiles.userId,
+        profession: schema.profiles.profession,
+        secondaryProfessions: schema.profiles.secondaryProfessions,
+      })
+      .from(schema.profiles)
+      .where(
+        and(
+          inArray(schema.profiles.userId, userIds),
+          isNull(schema.profiles.deletedAt),
+        ),
+      );
+    const byUser = new Map(held.map((h) => [h.userId, h]));
+    for (const [key, set] of submitters) {
+      let stale = true;
+      const now: string[] = [];
+      for (const uid of set) {
+        const h = byUser.get(uid);
+        if (!h) {
+          stale = false; // employer or no profile: cannot tell
+          break;
+        }
+        const carried = [h.profession, ...(h.secondaryProfessions ?? [])].map(
+          (x) => x.toLowerCase(),
+        );
+        if (carried.includes(key)) {
+          stale = false;
+          break;
+        }
+        now.push(h.profession);
+      }
+      if (stale && now.length > 0) {
+        staleNotes.set(key, Array.from(new Set(now)).slice(0, 3).join(", "));
+      }
+    }
+  }
+
   // Deduplicate by customText, keep the oldest id, sum the submitterCount.
   const seen = new Set<string>();
   const out: SuggestionRow[] = [];
@@ -475,6 +546,7 @@ export async function listPendingSuggestions(
       pendingOrganisationName: r.pendingOrganisationName ?? null,
       pendingOrganisationCity: r.pendingOrganisationCity ?? null,
       submitterCount: counts.get(key) ?? 1,
+      staleNote: staleNotes.get(key) ?? null,
     });
   }
   return out;
@@ -523,6 +595,9 @@ const promoteSchema = z.object({
    *  alongside the name. Empty string clears the city to NULL; omitted
    *  keeps the existing value. Ignored for profession + institution. */
   correctedCity: z.string().trim().max(80).optional(),
+  /** 0082: comma-separated "also known as" names for a skill or
+   *  profession ("Fast-moving consumer goods" for "FMCG"). */
+  aliases: z.string().max(400).optional(),
   note: z.string().max(280).optional(),
 });
 
@@ -571,6 +646,13 @@ export async function promoteTaxonomySuggestion(
       .where(sql`lower(${schema.profiles.profession}) = lower(${row.customText})`);
     backfilledRows = (result as unknown as { rowCount?: number }).rowCount ?? 0;
     backfilledRows += await backfillSecondaryProfessions(db, row.customText, finalLabel);
+    // Remember the submitter's own wording plus anything the admin
+    // added, so the next person who types it lands here directly.
+    const aliasResult = await addProfessionAliases(db, finalSlug, [
+      ...parseAliasInput(parsed.data.aliases ?? ""),
+      row.customText,
+    ]);
+    backfilledRows += aliasResult.profilesMoved;
   } else if (row.kind === "organisation") {
     // Phase 9.22  promote the pending org: update name + city, flip
     // verification='verified'. Then find any OTHER pending orgs with
@@ -676,6 +758,10 @@ export async function promoteTaxonomySuggestion(
       .insert(schema.skills)
       .values({ slug: finalSlug, label: finalLabel })
       .onConflictDoNothing();
+    await addSkillAliases(db, finalSlug, [
+      ...parseAliasInput(parsed.data.aliases ?? ""),
+      row.customText,
+    ]);
 
     const dupes = await db
       .select({
@@ -828,6 +914,10 @@ const mergeSchema = z.object({
   /** The existing canonical slug (profession.slug or institution.slug)
    *  to merge this suggestion INTO. */
   targetSlug: z.string().min(1),
+  /** 0082: keep the submitter's wording as an alias of the target, so
+   *  the next person who types it resolves automatically. Default on;
+   *  the admin unticks it when the wording was junk, not a synonym. */
+  rememberAlias: z.boolean().optional(),
   note: z.string().max(280).optional(),
 });
 
@@ -870,6 +960,12 @@ export async function mergeTaxonomySuggestion(
       .where(sql`lower(${schema.profiles.profession}) = lower(${row.customText})`);
     backfilledRows = (result as unknown as { rowCount?: number }).rowCount ?? 0;
     backfilledRows += await backfillSecondaryProfessions(db, row.customText, targetLabel);
+    if (parsed.data.rememberAlias !== false) {
+      const aliasResult = await addProfessionAliases(db, parsed.data.targetSlug, [
+        row.customText,
+      ]);
+      backfilledRows += aliasResult.profilesMoved;
+    }
   } else if (row.kind === "organisation") {
     // Phase 9.22  merge into an existing canonical org. Target must
     // be picker-visible (sebenza_registered, or verified seeker_named).
@@ -938,6 +1034,9 @@ export async function mergeTaxonomySuggestion(
       .limit(1);
     const target = targetRows[0];
     if (!target) return fail("Target skill not found.");
+    if (parsed.data.rememberAlias !== false) {
+      await addSkillAliases(db, target.slug, [row.customText]);
+    }
     if (row.submittedByUserId) {
       const added = await addSkillToSubmitterProfile(
         db,
@@ -1103,7 +1202,17 @@ export async function rejectTaxonomySuggestion(
 // Admin split (2026-10-20): "A | B" becomes one row per part
 // ─────────────────────────────────────────────────────────────────────
 
-const splitSchema = z.object({ suggestionId: z.string().min(1) });
+const splitSchema = z.object({
+  suggestionId: z.string().min(1),
+  /** Admin-edited parts, first = headline. Lets the admin split text
+   *  that has no "|" at all ("Cashier and petrol attendant",
+   *  "Cooking,cleaning"). Omitted = split on the separator as typed. */
+  parts: z
+    .array(z.string().trim().min(2).max(80))
+    .min(2)
+    .max(1 + SECONDARY_PROFESSIONS_MAX)
+    .optional(),
+});
 
 /**
  * A joined profession suggestion ("AI Specialist | Supply Chain
@@ -1133,12 +1242,42 @@ export async function splitTaxonomySuggestion(
   if (row.kind !== "profession") return fail("Only profession suggestions can be split.");
   if (row.state !== "pending") return fail("This suggestion has already been resolved.");
 
-  const labels = (
-    await db.select({ label: schema.professions.label }).from(schema.professions)
-  ).map((r) => r.label);
-  const split = splitProfessionText(row.customText, labels);
-  if (!split.wasSplit) {
-    return fail('Nothing to split: the text has no "|" or " / " separator.');
+  const { resolver, labels } = await loadProfessionResolver(db);
+  let split: {
+    primary: string;
+    secondaries: string[];
+    customParts: string[];
+  };
+  if (parsed.data.parts) {
+    // Each part takes its canonical label when it has one (by label or
+    // by alias); duplicates and non-answers drop out.
+    const seenParts = new Set<string>();
+    const cleaned: string[] = [];
+    for (const raw of parsed.data.parts) {
+      const text = raw.trim().replace(/\s+/g, " ");
+      if (isPlaceholderProfession(text)) continue;
+      const part = resolver.resolve(text) ?? text;
+      const key = part.toLowerCase();
+      if (seenParts.has(key)) continue;
+      seenParts.add(key);
+      cleaned.push(part);
+    }
+    if (cleaned.length < 2) {
+      return fail("A split needs at least two different professions.");
+    }
+    split = {
+      primary: cleaned[0]!,
+      secondaries: cleaned.slice(1),
+      customParts: cleaned.filter((c) => !resolver.resolve(c)),
+    };
+  } else {
+    const auto = splitProfessionText(row.customText, labels, (t) =>
+      resolver.resolve(t),
+    );
+    if (!auto.wasSplit) {
+      return fail('Nothing to split: the text has no "|" or " / " separator.');
+    }
+    split = auto;
   }
   const parts = [split.primary, ...split.secondaries];
 

@@ -54,7 +54,12 @@ interface Props {
    *  Falls back to the frozen constant when not passed (old callers/tests).
    *  2026-08-24: carries `category` (technical | professional) for the
    *  grouped sections below. */
-  skillOptions?: Array<{ slug: string; label: string; category?: string }>;
+  skillOptions?: Array<{
+    slug: string;
+    label: string;
+    category?: string;
+    aliases?: string[];
+  }>;
 }
 
 export function SkillsEditor({
@@ -417,7 +422,11 @@ export function SkillsEditor({
           helpText={t("addHelp")}
           values={items.map((i) => i.slug)}
           onChange={handlePickerChange}
-          options={catalogue.map((s) => ({ value: s.slug, label: s.label }))}
+          options={catalogue.map((s) => ({
+            value: s.slug,
+            label: s.label,
+            keywords: "aliases" in s ? s.aliases : undefined,
+          }))}
           suggestedValues={
             professionSlug ? (PROFESSION_SKILLS_MAP[professionSlug] ?? []) : []
           }

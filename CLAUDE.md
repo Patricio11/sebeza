@@ -33,6 +33,17 @@ PROFILE_PROJECTS_PLAN, MOBILE_FIXES_2026_08_19, COACH_LAUNCH_CHECKLIST):**
   an honest national fallback (`demandBasis`); catalogue grows via **AI drafts an admin approves** on
   /admin/learning-paths; the **Coach's read** narrates a seeker's own data with NO free-text input
   (coach flag family, cached in `compass_reads`).
+- **Taxonomy aliases + queue hygiene (2026-12-07, migration 0082):** `skills.aliases` and
+  `professions.aliases` hold admin-recorded "also known as" names. Matching ignores case,
+  spaces and symbols everywhere (`normalizeSkillText`). A typed profession is stored as its
+  canonical label when a label or alias matches (`lib/taxonomy/profession-normalize.ts`,
+  `lib/taxonomy/aliases.ts`), so nobody is missed by search over wording. Merge remembers the
+  submitter's wording as an alias by default; Promote has an "Also known as" field. Never add
+  a seeker-facing "is this an acronym?" toggle (founder + agreed: friction). Placeholders
+  ("N/A", "None") are refused at save and never queued; do NOT add "None" as a profession.
+  A profile save supersedes that seeker's other pending profession rows (autosave used to
+  queue half-typed text). Any profession row can be split, with admin-edited parts; never
+  auto-split on "and" or a comma ("Health and Safety Officer" is one profession).
 - **Compass, 2026-12-06 rebuild (supersedes the demand line above where they differ):** only a
   search with `actor_org_id` (a verified employer) is demand, on EVERY reader (compass, /insights,
   city demand, curriculum, demand pulse). The page is a readiness header + four client tabs

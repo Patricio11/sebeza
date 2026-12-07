@@ -57,6 +57,12 @@ export interface ComboboxOption {
    * at idx 0 rather than after the flag glyph.
    */
   leading?: string;
+  /**
+   * Extra names this option answers to in type-to-filter (taxonomy
+   * aliases: "FMCG" also answers "fast moving consumer goods"). Never
+   * rendered; matched ignoring case, spaces and symbols.
+   */
+  keywords?: string[];
 }
 
 interface Props {
@@ -106,6 +112,13 @@ function rank(option: ComboboxOption, q: string): number {
   const nl = label.replace(/[^a-z0-9]+/g, "");
   const nq = q.replace(/[^a-z0-9]+/g, "");
   if (nq.length >= 2 && nl.includes(nq)) return 1000 + nl.indexOf(nq);
+  // Aliases rank last: a direct label hit always leads.
+  if (nq.length >= 2 && option.keywords) {
+    for (const k of option.keywords) {
+      const nk = k.toLowerCase().replace(/[^a-z0-9]+/g, "");
+      if (nk.includes(nq)) return 2000 + nk.indexOf(nq);
+    }
+  }
   return -1;
 }
 

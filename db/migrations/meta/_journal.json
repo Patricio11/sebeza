@@ -575,6 +575,13 @@
       "when": 1787270408007,
       "tag": "0081_blueprint_drafts",
       "breakpoints": false
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1787356808007,
+      "tag": "0082_taxonomy_aliases",
+      "breakpoints": false
     }
   ]
 }

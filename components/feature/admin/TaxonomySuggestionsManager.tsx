@@ -41,6 +41,10 @@ import {
   hasProfessionSeparator,
   splitProfessionText,
 } from "@/lib/taxonomy/profession-split";
+import { guessProfessionParts } from "@/lib/taxonomy/profession-normalize";
+
+/** Headline + up to three extra professions, same cap as the profile. */
+const SPLIT_PARTS_MAX = 4;
 
 interface CanonicalOption {
   value: string; // slug
@@ -187,19 +191,41 @@ function SuggestionRowCard({
   const isOrgKind = row.kind === "organisation";
   // 2026-10-20  "A | B" is two professions. Preview the parts with the
   // same splitter the action uses; canonical parts show as such.
-  const splittable =
-    row.kind === "profession" && hasProfessionSeparator(row.customText);
-  const splitPreview = splittable
-    ? splitProfessionText(
-        row.customText,
-        canonical.map((c) => c.label),
-      )
-    : null;
+  // 2026-12: any profession row can be split, and the admin edits the
+  // parts. "Cashier and petrol attendant" has no "|" but is two roles;
+  // "Health and Safety Officer" has an "and" but is one. Only a person
+  // can tell, so the editor opens with a guess and the admin corrects it.
+  const splittable = row.kind === "profession";
+  const hasAliasField = row.kind === "profession" || row.kind === "skill";
+  const [parts, setParts] = useState<string[]>(() => {
+    if (row.kind !== "profession") return [];
+    const canonicalLabels = canonical.map((c) => c.label);
+    const typed = hasProfessionSeparator(row.customText)
+      ? splitProfessionText(row.customText, canonicalLabels)
+      : null;
+    const guess = typed
+      ? [typed.primary, ...typed.secondaries]
+      : guessProfessionParts(row.customText);
+    const padded = guess.slice(0, SPLIT_PARTS_MAX);
+    while (padded.length < 2) padded.push("");
+    return padded;
+  });
+  const filledParts = parts.map((x) => x.trim()).filter((x) => x.length >= 2);
+  const [aliases, setAliases] = useState("");
+  const [rememberAlias, setRememberAlias] = useState(true);
+  const canonicalKeys = new Set(canonical.map((c) => c.label.toLowerCase()));
 
   function onSplit() {
     setError(null);
+    if (filledParts.length < 2) {
+      setError("A split needs at least two professions.");
+      return;
+    }
     startTransition(async () => {
-      const res = await splitTaxonomySuggestion({ suggestionId: row.id });
+      const res = await splitTaxonomySuggestion({
+        suggestionId: row.id,
+        parts: filledParts,
+      });
       if (!res.ok) {
         setError(res.message);
         return;
@@ -220,6 +246,7 @@ function SuggestionRowCard({
         // Phase 9.22  city field only meaningful for org-kind; the
         // action ignores it for other kinds.
         ...(isOrgKind ? { correctedCity } : {}),
+        ...(hasAliasField && aliases.trim() ? { aliases } : {}),
       });
       if (!res.ok) {
         setError(res.message);
@@ -239,6 +266,7 @@ function SuggestionRowCard({
       const res = await mergeTaxonomySuggestion({
         suggestionId: row.id,
         targetSlug: mergeTarget,
+        ...(hasAliasField ? { rememberAlias } : {}),
       });
       if (!res.ok) {
         setError(res.message);
@@ -283,6 +311,13 @@ function SuggestionRowCard({
               <> · seeker said city: <strong>{row.pendingOrganisationCity}</strong></>
             )}
           </p>
+          {row.staleNote && (
+            <p className="mt-1.5 inline-block rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-2 py-1 text-xs text-[color:var(--color-ink-soft)]">
+              No longer on their profile. They now have{" "}
+              <strong className="text-[color:var(--color-ink)]">{row.staleNote}</strong>
+              , so this is safe to reject.
+            </p>
+          )}
         </div>
         {mode === "idle" && (
           <div className="flex flex-wrap gap-2">
@@ -328,34 +363,76 @@ function SuggestionRowCard({
         )}
       </header>
 
-      {mode === "split" && splitPreview && (
+      {mode === "split" && (
         <div className="mt-4 rounded-[var(--radius-sm)] border border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] p-3">
           <p className="text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-accent)]">
             <Scissors className="mr-1 inline size-3" aria-hidden="true" />
-            Split into {1 + splitPreview.secondaries.length} professions
+            Split into separate professions
           </p>
-          <ol className="mt-2 space-y-1 text-sm text-[color:var(--color-ink)]">
-            <li>
-              <span className="text-[color:var(--color-ink-soft)]">Primary: </span>
-              <strong>{splitPreview.primary}</strong>
-              {!splitPreview.customParts.includes(splitPreview.primary) && (
-                <span className="text-[color:var(--color-ink-soft)]"> (already canonical)</span>
-              )}
-            </li>
-            {splitPreview.secondaries.map((s) => (
-              <li key={s}>
-                <span className="text-[color:var(--color-ink-soft)]">Secondary: </span>
-                <strong>{s}</strong>
-                {!splitPreview.customParts.includes(s) && (
-                  <span className="text-[color:var(--color-ink-soft)]"> (already canonical)</span>
-                )}
-              </li>
-            ))}
+          <ol className="mt-2 space-y-2">
+            {parts.map((part, i) => {
+              const known = canonicalKeys.has(part.trim().toLowerCase());
+              return (
+                <li key={i} className="grid gap-1 sm:flex sm:items-center sm:gap-2">
+                  <label
+                    htmlFor={`split-${row.id}-${i}`}
+                    className="text-xs text-[color:var(--color-ink-soft)] sm:w-24 sm:shrink-0"
+                  >
+                    {i === 0 ? "Main" : "Also does"}
+                  </label>
+                  <input
+                    id={`split-${row.id}-${i}`}
+                    type="text"
+                    value={part}
+                    onChange={(e) =>
+                      setParts((prev) =>
+                        prev.map((x, j) => (j === i ? e.target.value : x)),
+                      )
+                    }
+                    maxLength={80}
+                    disabled={pending}
+                    placeholder={i === 0 ? "e.g. Cashier" : "e.g. Petrol Attendant"}
+                    className="w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] px-3 py-2 text-sm sm:flex-1"
+                  />
+                  <span className="text-xs text-[color:var(--color-ink-soft)] sm:w-28 sm:shrink-0">
+                    {part.trim().length < 2
+                      ? ""
+                      : known
+                        ? "In the list"
+                        : "New, needs review"}
+                  </span>
+                  {parts.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setParts((prev) => prev.filter((_, j) => j !== i))
+                      }
+                      disabled={pending}
+                      className="text-xs text-[color:var(--color-ink-soft)] underline underline-offset-2 hover:text-[color:var(--color-ink)]"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ol>
+          {parts.length < SPLIT_PARTS_MAX && (
+            <button
+              type="button"
+              onClick={() => setParts((prev) => [...prev, ""])}
+              disabled={pending}
+              className="mt-2 text-xs text-[color:var(--color-ink)] underline underline-offset-2"
+            >
+              Add another
+            </button>
+          )}
           <p className="mt-2 text-xs text-[color:var(--color-ink-soft)]">
-            Every submitter still carrying the joined text gets the primary as
-            their headline and the rest as secondary professions. Each part that
-            is not canonical yet becomes its own row here for you to review.
+            Edit the wording so each line is one profession. Every submitter
+            still carrying the original text gets the main one as their
+            headline and the rest as extra professions on the same profile. A
+            line that is not in the list yet becomes its own row here for you
+            to promote or merge.
           </p>
           <div className="mt-3 flex justify-end gap-2">
             <Button
@@ -372,7 +449,7 @@ function SuggestionRowCard({
               variant="primary"
               size="sm"
               onClick={onSplit}
-              disabled={pending}
+              disabled={pending || filledParts.length < 2}
             >
               {pending ? "Splitting" : "Confirm split"}
             </Button>
@@ -396,6 +473,35 @@ function SuggestionRowCard({
             disabled={pending}
             className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] px-3 py-2 text-sm"
           />
+          {hasAliasField && (
+            <>
+              <label
+                htmlFor={`aliases-${row.id}`}
+                className="mt-3 block text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-brand-strong)]"
+              >
+                Also known as (optional, comma separated)
+              </label>
+              <input
+                id={`aliases-${row.id}`}
+                type="text"
+                value={aliases}
+                onChange={(e) => setAliases(e.target.value)}
+                maxLength={400}
+                disabled={pending}
+                placeholder={
+                  row.kind === "skill"
+                    ? "e.g. Fast-moving consumer goods"
+                    : "e.g. HR Officer, Human Resources"
+                }
+                className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] px-3 py-2 text-sm"
+              />
+              <p className="mt-1 text-xs text-[color:var(--color-ink-soft)]">
+                The full name if this is an abbreviation, or the abbreviation
+                if this is the full name. Anyone who types either lands on this
+                entry. Capitals, spaces and symbols are already ignored.
+              </p>
+            </>
+          )}
           {isOrgKind && (
             <>
               <label className="mt-3 block text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-brand-strong)]">
@@ -454,6 +560,23 @@ function SuggestionRowCard({
             placeholder={`Search existing ${kindLabel}s…`}
             helpText="All profiles carrying this exact custom text will be re-pointed at the target."
           />
+          {hasAliasField && (
+            <label className="mt-3 flex items-start gap-2 text-xs text-[color:var(--color-ink)]">
+              <input
+                type="checkbox"
+                checked={rememberAlias}
+                onChange={(e) => setRememberAlias(e.target.checked)}
+                disabled={pending}
+                className="mt-0.5"
+              />
+              <span>
+                Remember &ldquo;{row.customText}&rdquo; as another name for the
+                target, so the next person who types it lands there
+                automatically. Untick if this wording is a mistake, not a
+                real synonym.
+              </span>
+            </label>
+          )}
           <div className="mt-3 flex justify-end gap-2">
             <Button
               type="button"

@@ -23,6 +23,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { verifyAdmin } from "@/lib/auth/dal";
 import { logAccess } from "@/lib/audit";
+import { addProfessionAliases, addSkillAliases } from "@/lib/taxonomy/aliases";
+import { parseAliasInput } from "@/lib/taxonomy/profession-normalize";
 
 export type ActionResult<T extends object = object> =
   ({ ok: true } & T) | { ok: false; message: string };
@@ -57,6 +59,8 @@ const skillSchema = z.object({
   /** 2026-08-24  technical | professional; omitted keeps the current
    *  value on update and defaults technical on add. */
   category: z.enum(["technical", "professional"]).optional(),
+  /** 0082: comma-separated "also known as" names. Omitted = unchanged. */
+  aliases: z.string().max(400).optional(),
 });
 
 export async function addSkill(
@@ -80,6 +84,11 @@ export async function addSkill(
     label: parsed.data.label,
     category: parsed.data.category ?? "technical",
   });
+  if (parsed.data.aliases !== undefined) {
+    await addSkillAliases(db, parsed.data.slug, parseAliasInput(parsed.data.aliases), {
+      replace: true,
+    });
+  }
 
   await logAccess({
     kind: "taxonomy.add",
@@ -113,6 +122,11 @@ export async function updateSkill(
     .where(eq(schema.skills.slug, parsed.data.slug))
     .returning({ slug: schema.skills.slug });
   if (updated.length === 0) return fail("Skill not found.");
+  if (parsed.data.aliases !== undefined) {
+    await addSkillAliases(db, parsed.data.slug, parseAliasInput(parsed.data.aliases), {
+      replace: true,
+    });
+  }
 
   await logAccess({
     kind: "taxonomy.edit",
@@ -163,7 +177,12 @@ export async function removeSkill(input: {
 // Professions
 // ─────────────────────────────────────────────────────────────────────────────
 
-const professionSchema = z.object({ slug: SLUG, label: LABEL });
+const professionSchema = z.object({
+  slug: SLUG,
+  label: LABEL,
+  /** 0082: comma-separated "also known as" names. Omitted = unchanged. */
+  aliases: z.string().max(400).optional(),
+});
 
 export async function addProfession(
   input: z.infer<typeof professionSchema>,
@@ -185,6 +204,11 @@ export async function addProfession(
     slug: parsed.data.slug,
     label: parsed.data.label,
   });
+  if (parsed.data.aliases !== undefined) {
+    await addProfessionAliases(db, parsed.data.slug, parseAliasInput(parsed.data.aliases), {
+      replace: true,
+    });
+  }
 
   await logAccess({
     kind: "taxonomy.add",
@@ -212,6 +236,13 @@ export async function updateProfession(
     .where(eq(schema.professions.slug, parsed.data.slug))
     .returning({ slug: schema.professions.slug });
   if (updated.length === 0) return fail("Profession not found.");
+  if (parsed.data.aliases !== undefined) {
+    // Also moves profiles already carrying one of these wordings onto
+    // the canonical label, so they are found from now on.
+    await addProfessionAliases(db, parsed.data.slug, parseAliasInput(parsed.data.aliases), {
+      replace: true,
+    });
+  }
 
   await logAccess({
     kind: "taxonomy.edit",

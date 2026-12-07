@@ -40,15 +40,24 @@ export function hasProfessionSeparator(text: string): boolean {
 export function splitProfessionText(
   text: string,
   canonicalLabels: Iterable<string>,
+  /** Optional alias-aware lookup (lib/taxonomy/profession-normalize):
+   *  "admin clerk" or a recorded alias resolves to its canonical label. */
+  resolve?: (s: string) => string | null,
 ): ProfessionSplit {
   const canonical = new Map<string, string>();
   for (const label of canonicalLabels) canonical.set(label.toLowerCase(), label);
-  const toCanonical = (s: string) => canonical.get(s.toLowerCase()) ?? s;
+  const toCanonical = (s: string) =>
+    canonical.get(s.toLowerCase()) ?? resolve?.(s) ?? s;
 
   const whole = clean(text);
   // A canonical label that itself contains a separator is never split.
   if (canonical.has(whole.toLowerCase())) {
     return { primary: toCanonical(whole), secondaries: [], customParts: [], wasSplit: false };
+  }
+  // Same for a whole line that is a known alias of one profession.
+  const wholeResolved = resolve?.(whole);
+  if (wholeResolved) {
+    return { primary: wholeResolved, secondaries: [], customParts: [], wasSplit: false };
   }
 
   const seen = new Set<string>();

@@ -619,6 +619,9 @@ export const skills = pgTable("skills", {
    *  the profile editor, public profile and pickers; admin
    *  recategorises on /admin/taxonomy. */
   category: text("category").notNull().default("technical"),
+  /** 0082: admin-recorded "also known as" names. Matching ignores case
+   *  and symbols, so "FMCG" here answers "fmcg" and "F.M.C.G.". */
+  aliases: text("aliases").array().notNull().default(sql`'{}'::text[]`),
 });
 
 /**
@@ -2343,6 +2346,9 @@ export const cities = pgTable("cities", {
 export const professions = pgTable("professions", {
   slug: text("slug").primaryKey(),
   label: text("label").notNull(),
+  /** 0082: admin-recorded "also known as" names ("HR Officer"). A typed
+   *  alias is stored as the canonical label, so search never misses. */
+  aliases: text("aliases").array().notNull().default(sql`'{}'::text[]`),
 });
 
 /**

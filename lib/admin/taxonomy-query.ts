@@ -16,6 +16,8 @@ export interface TaxonomyRowDb {
   label: string;
   provinceSlug?: string;
   provinceLabel?: string;
+  /** Skills + professions (0082): "also known as" names. */
+  aliases?: string[];
 }
 
 export interface TaxonomyData {
@@ -35,11 +37,16 @@ export async function loadTaxonomy(): Promise<TaxonomyData> {
         slug: schema.skills.slug,
         label: schema.skills.label,
         category: schema.skills.category,
+        aliases: schema.skills.aliases,
       })
       .from(schema.skills)
       .orderBy(asc(schema.skills.label)),
     db
-      .select({ slug: schema.professions.slug, label: schema.professions.label })
+      .select({
+        slug: schema.professions.slug,
+        label: schema.professions.label,
+        aliases: schema.professions.aliases,
+      })
       .from(schema.professions)
       .orderBy(asc(schema.professions.label)),
     db
