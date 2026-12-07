@@ -56,6 +56,12 @@ export async function LandingHeader() {
             {t("insights")}
           </Link>
           <Link
+            href="/employers"
+            className="rounded-sm transition-colors hover:text-[color:var(--color-sa-green)]"
+          >
+            {t("forEmployers")}
+          </Link>
+          <Link
             href="/marketing"
             className="rounded-sm transition-colors hover:text-[color:var(--color-sa-green)]"
           >

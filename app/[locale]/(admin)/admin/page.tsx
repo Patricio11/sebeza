@@ -5,6 +5,7 @@ import { recentAuditEventsFromDb } from "@/lib/audit";
 import { verifyAdmin } from "@/lib/auth/dal";
 import { adminOverviewCounts } from "@/lib/admin/users";
 import { ShieldCheck, Flag, Users, ScrollText } from "lucide-react";
+import { SignupSourcesCard } from "@/components/feature/admin/SignupSourcesCard";
 import { HelpLink } from "@/components/feature/help/HelpLink";
 
 export default async function AdminOverviewPage({
@@ -149,6 +150,7 @@ export default async function AdminOverviewPage({
           </ol>
         )}
       </section>
+      <SignupSourcesCard />
     </DashboardMasthead>
   );
 }

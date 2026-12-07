@@ -33,10 +33,13 @@ import { signedPhotoUrl } from "@/lib/storage/signed";
 import { isStorageAvailable } from "@/lib/storage/backend";
 
 export interface DataProvider {
-  /** `offset` skips rows for page 2 onward; a page holds 50. */
+  /** `offset` skips rows for page 2 onward; a page holds 50.
+   *  `recordEvent: false` for pages that LIST people without anyone
+   *  having searched (town and profession pages): they must not count
+   *  as employer demand. `limit` trims the list. */
   searchProfiles(
     filters: SearchFilters,
-    opts?: { offset?: number },
+    opts?: { offset?: number; recordEvent?: boolean; limit?: number },
   ): Promise<SearchResult>;
   getProfile(handle: string): Promise<PublicProfile | null>;
   getAnalyticsSnapshot(): Promise<AnalyticsSnapshot>;
@@ -57,7 +60,7 @@ const mockProvider: DataProvider = {
     });
     return {
       total: ranked.length,
-      profiles: ranked.slice(offset, offset + 50),
+      profiles: ranked.slice(offset, offset + (opts?.limit ?? 50)),
     };
   },
 
@@ -91,6 +94,8 @@ const dbProvider: DataProvider = {
   async searchProfiles(filters, opts) {
     const { total, profiles } = await searchProfilesQuery(filters, {
       offset: opts?.offset,
+      recordEvent: opts?.recordEvent,
+      limit: opts?.limit,
     });
     const signed = await signPhotoUrls(profiles);
     return { total, profiles: signed };

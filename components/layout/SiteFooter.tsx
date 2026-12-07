@@ -80,7 +80,9 @@ export function SiteFooter() {
             {/* A logged-out seeker belongs at sign-up, not at the
                 /dashboard sign-in wall the old link sent them to. */}
             <FooterLink href="/sign-up/seeker">{t("forSeekers")}</FooterLink>
-            <FooterLink href="/sign-up/employer">{t("forEmployers")}</FooterLink>
+            <FooterLink href="/employers">{t("forEmployers")}</FooterLink>
+            <FooterLink href="/recruiters">{t("forRecruiters")}</FooterLink>
+            <FooterLink href="/talent">{t("talentDirectory")}</FooterLink>
             <FooterLink href="/insights">{tNav("insights")}</FooterLink>
           </FooterColumn>
 

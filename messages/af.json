@@ -13,7 +13,8 @@
     "menu": "Kieslys",
     "skipToContent": "Spring na hoofinhoud",
     "howItWorks": "Hoe dit werk",
-    "contact": "Kontak"
+    "contact": "Kontak",
+    "forEmployers": "Vir werkgewers"
   },
   "landing": {
     "hero": {
@@ -77,7 +78,9 @@
       "contactPage": "Kontak ons",
       "followUs": "Volg Sebenza",
       "signoff": "Suid-Afrikaanse talent. Sigbaar. In reële tyd.",
-      "languageNote": "Regs- en toestemmingsteks bly in Engels totdat dit professioneel vertaal is. Dit word nooit masjienvertaal nie."
+      "languageNote": "Regs- en toestemmingsteks bly in Engels totdat dit professioneel vertaal is. Dit word nooit masjienvertaal nie.",
+      "forRecruiters": "Vir werwers",
+      "talentDirectory": "Talent volgens dorp"
     },
     "chips": {
       "chefs": "Sjefs",
@@ -349,6 +352,13 @@
       "previous": "Vorige",
       "next": "{count, plural, =1 {Volgende 1} other {Volgende #}}",
       "page": "Bladsy {page} van {pages}"
+    },
+    "jobHunt": {
+      "eyebrow": "Soek jy werk?",
+      "title": "Sebenza is nie 'n werksbord nie. Werkgewers vind jou hier.",
+      "body": "Hierdie soektog vind mense, nie vakatures nie. Skep een gratis profiel met wat jy doen en waar jy is, en werkgewers wat jou vaardighede in jou omgewing nodig het, kan jou vind en nooi. Dit neem 'n paar minute op enige foon.",
+      "cta": "Skep my gratis profiel",
+      "ctaSignedIn": "Voltooi my profiel"
     }
   },
   "status": {
@@ -1754,5 +1764,127 @@
       "title": "Volg Sebenza",
       "body": "Nuus en wenke, op die platforms wat jy reeds gebruik. Vir hulp met jou rekening is e-pos die vinnigste."
     }
+  },
+  "audience": {
+    "meta": {
+      "employersTitle": "Stel personeel aan in Suid-Afrika: soek regte mense volgens vaardigheid en dorp",
+      "employersDescription": "Vind kassiere, bestuurders, ambagslui, administratiewe personeel en professionele mense naby jou. Soek Sebenza se lewendige talentregister volgens vaardigheid en plek, nooi die regte mense en teken die aanstelling aan. Gratis om te registreer en te soek.",
+      "recruitersTitle": "Vir werwers: 'n lewendige kandidaatregister met toestemming vir Suid-Afrika",
+      "recruitersDescription": "Werwingsagentskappe soek Sebenza se lewendige talentregister volgens vaardigheid, dorp en beskikbaarheid, noem die kliënt op elke vakature en nooi gepaste kandidate met hul toestemming."
+    },
+    "employers": {
+      "eyebrow": "Vir werkgewers",
+      "h1a": "Vind die regte persoon,",
+      "h1bItalic": "naby jou besigheid.",
+      "lead": "Sebenza is 'n lewendige register van Suid-Afrikaners wat gereed is om te werk: wat hulle kan doen, waar hulle woon en wanneer hulle beskikbaar is. Jy soek volgens vaardigheid en dorp, nooi die mense wat pas en teken die aanstelling aan. Geen stapel CV's nie, geen raaiwerk oor wie nog soek nie.",
+      "s1t": "Registreer jou organisasie",
+      "s1b": "'n Paar minute. Jy kan dadelik soek, nog voor verifikasie.",
+      "s2t": "Soek volgens vaardigheid en plek",
+      "s2b": "Kies die werk en die dorp. Resultate word gerangskik volgens vaardigheidspassing en hoe onlangs elke persoon hul status bevestig het.",
+      "s3t": "Plaas 'n vakature en nooi die passings",
+      "s3b": "Sebenza stel die mense voor wat by die rol pas, gerangskik volgens hoeveel van die rol se vaardighede hulle het. Nooi dié wat jy wil hê.",
+      "s4t": "Kontak word met toestemming ontsluit",
+      "s4b": "Sodra jou organisasie geverifieer is en die persoon aanvaar, sien jy hul kontakbesonderhede. Elke onthulling word aangeteken, en die persoon kan sien wie hulle gekontak het."
+    },
+    "recruiters": {
+      "eyebrow": "Vir werwers en agentskappe",
+      "h1a": "'n Kandidaatpoel wat",
+      "h1bItalic": "leef, nie geargiveer is nie.",
+      "lead": "Die meeste kandidaatdatabasisse verouder die week nadat hulle gebou is. Sebenza vra elke persoon om een status op datum te hou en rangskik volgens hoe vars dit is. Registreer as 'n werwingsmaatskappy, soek volgens vaardigheid, dorp en beskikbaarheid, en werk elke kliënt se rol van een plek af.",
+      "s1t": "Registreer as 'n werwingsmaatskappy",
+      "s1b": "Sê vir ons jy stel namens kliënte aan. Jy kan dadelik soek.",
+      "s2t": "Noem die kliënt op elke vakature",
+      "s2b": "Kandidate sien by wie die rol werklik is. Jou kliëntkontak bly privaat vir jou organisasie.",
+      "s3t": "Pas, kortlys en nooi",
+      "s3b": "Sebenza rangskik kandidate volgens hoeveel van die rol se vaardighede hulle het. Bou talentpoele en nooi die kortlys in een stap.",
+      "s4t": "Skeduleer onderhoude en teken die plasing aan",
+      "s4b": "Onderhoudsuitnodigings, herinneringe en bywoning is ingebou. 'n Bevestigde plasing word een keer en eerlik aangeteken."
+    },
+    "shared": {
+      "ctaRegister": "Registreer jou organisasie",
+      "ctaSearch": "Soek die register",
+      "microcopy": "Registrasie en soek is gratis. Kontakbesonderhede word ontsluit sodra jou organisasie geverifieer is.",
+      "whereEyebrow": "Regstreeks uit die register",
+      "whereHeading": "Waar die talent nou is",
+      "whereLead": "{count, plural, =1 {# persoon is} other {# mense is}} vandag op Sebenza soekbaar. Hierdie getalle kom direk uit die register wanneer die bladsy laai.",
+      "townsLabel": "Volgens dorp",
+      "professionsLabel": "Volgens werk",
+      "whereEmpty": "Die register groei dorp vir dorp. Soek dit om te sien wie vandag naby jou is.",
+      "browseAll": "Blaai deur alle dorpe en soorte werk",
+      "howEyebrow": "Hoe dit werk",
+      "howHeading": "Van soek tot aanstelling in vier stappe",
+      "whyEyebrow": "Waarom dit anders is",
+      "whyHeading": "Gebou sodat jy kan vertrou wat jy sien",
+      "w1t": "Vars, nie vergete nie",
+      "w1b": "Elke profiel wys wanneer die persoon laas hul status bevestig het. Verouderde profiele sak in die rangorde.",
+      "w2t": "Eerlike kentekens",
+      "w2b": "'n Profiel sê slegs Geverifieer wanneer dit nagegaan is. Niks is by verstek geverifieer nie.",
+      "w3t": "Toestemming eerste",
+      "w3b": "Van die begin af vir POPIA gebou. Mense kies om soekbaar te wees, en kontakbesonderhede word slegs met hul instemming gedeel.",
+      "w4t": "Plek maak saak",
+      "w4b": "Soek volgens provinsie en dorp, sodat jy mense vind wat werklik by die werk kan uitkom.",
+      "faqEyebrow": "Vrae",
+      "faqHeading": "Wat werkgewers eerste vra",
+      "q1": "Wat kos dit?",
+      "a1": "Om jou organisasie te registreer en die register te deursoek is gratis. Groter aanstellings- en verslagdoeningsvennootskappe word volgens die grootte van die span geprys: kontak ons om daaroor te praat.",
+      "q2": "Is Sebenza 'n werksbord?",
+      "a2": "Nee. Op 'n werksbord plaas jy 'n advertensie en wag. Op Sebenza soek jy mense wat gereed is om te werk, en die stelsel stel dié voor wat by jou rol pas sodat jy hulle kan nooi.",
+      "q3": "Waarom moet my organisasie geverifieer word?",
+      "a3": "Om werksoekers te beskerm. Jy kan dadelik soek, maar kontakbesonderhede en dokumente bly gesluit totdat ons bevestig het dat jou organisasie eg is.",
+      "q4": "Watter dorpe en soorte werk dek julle?",
+      "a4": "Al nege provinsies, en werk van algemene en kleinhandelpersoneel tot ambagslui en professionele mense. Dekking groei dorp vir dorp; die lewendige getalle op hierdie bladsy wys waar mense vandag is.",
+      "q5": "Hoe weet ek 'n profiel is eg en op datum?",
+      "a5": "Elke profiel wys hoe onlangs die persoon hul status bevestig het en of dit 'n Geverifieer-kenteken dra, verdien deur 'n lewendige selfie-toets. Sebenza merk nooit iets by verstek as geverifieer nie.",
+      "finalHeading": "Jou volgende aanstelling is dalk reeds op die register.",
+      "finalBody": "Registreer binne 'n paar minute en soek vandag volgens vaardigheid en dorp.",
+      "toRecruiters": "Stel jy vir kliënte aan? Sien Sebenza vir werwers",
+      "toEmployers": "Stel jy vir jou eie span aan? Sien Sebenza vir werkgewers"
+    }
+  },
+  "talent": {
+    "indexMetaTitle": "Vind werkers volgens dorp en soort werk in Suid-Afrika",
+    "indexMetaDescription": "Blaai deur Sebenza se lewendige talentregister volgens dorp en soort werk. Sien hoeveel mense naby jou gereed is om te werk, soek dan en nooi hulle.",
+    "indexEyebrow": "Talentgids",
+    "indexH1": "Mense gereed om te werk, volgens dorp en ambag",
+    "indexLead": "{count, plural, =1 {# persoon is} other {# mense is}} vandag op Sebenza soekbaar. 'n Dorp of soort werk verskyn hier sodra genoeg mense aangesluit het.",
+    "townsHeading": "Dorpe",
+    "professionsHeading": "Soorte werk",
+    "empty": "Die gids vul aan soos mense aansluit. Soek intussen die volle register.",
+    "people": "{count, plural, =1 {# persoon} other {# mense}}",
+    "townMetaTitle": "Stel aan in {town}: {count} mense gereed om te werk in {town}, {province}",
+    "townMetaDescription": "{count} mense in {town}, {province} is op Sebenza en gereed om te werk: {examples}. Soek volgens vaardigheid, sien wie beskikbaar is en nooi hulle. Gratis om te registreer.",
+    "townEyebrow": "Talent in {province}",
+    "townH1": "{count, plural, =1 {# persoon} other {# mense}} gereed om te werk in {town}",
+    "townLead": "Almal hier het gekies om deur werkgewers gevind te word. Soek hulle volgens vaardigheid, sien hoe vars elke profiel is en nooi die mense wat by jou rol pas.",
+    "whatTheyDo": "Wat hulle doen",
+    "somePeopleTown": "Sommige van die mense in {town}",
+    "seeAllTown": "Sien al {count} in {town}",
+    "professionMetaTitle": "{profession}: vind en stel aan in Suid-Afrika",
+    "professionMetaDescription": "{count} mense gelys as {profession} is op Sebenza en gereed om te werk, in {examples}. Soek volgens dorp, sien wie beskikbaar is en nooi hulle. Gratis om te registreer.",
+    "professionEyebrow": "Soort werk",
+    "professionH1": "{count, plural, =1 {# persoon} other {# mense}} gelys as {profession}",
+    "professionLead": "Almal hier het gekies om deur werkgewers gevind te word. Verfyn volgens dorp, sien hoe vars elke profiel is en nooi die mense wat by jou rol pas.",
+    "whereTheyAre": "Waar hulle is",
+    "somePeopleProfession": "Sommige van die mense wat hierdie werk doen",
+    "seeAllProfession": "Sien al {count}",
+    "employerTitle": "Stel jy aan?",
+    "employerBody": "Registreer jou organisasie om mense te nooi en, sodra geverifieer, kontakbesonderhede te sien. Soek is gratis.",
+    "employerCta": "Registreer jou organisasie",
+    "seekerTitleTown": "Woon jy in {town} en soek jy werk?",
+    "seekerTitleProfession": "Doen jy self hierdie werk?",
+    "seekerTitleHub": "Soek jy self werk?",
+    "seekerBody": "Sebenza is nie 'n werksbord nie: werkgewers vind jou hier. Skep een gratis profiel en word na regte rolle naby jou genooi.",
+    "seekerCta": "Skep my gratis profiel",
+    "moreTowns": "Meer dorpe",
+    "moreWork": "Meer soorte werk",
+    "backToDirectory": "Alle dorpe en soorte werk"
+  },
+  "shareSebenza": {
+    "title": "Ken jy iemand wat werk soek?",
+    "body": "Sebenza is gratis vir werksoekers. Deel dit met 'n vriend, 'n familielid of jou gemeenskapsgroep sodat werkgewers hulle ook kan vind.",
+    "whatsapp": "Deel op WhatsApp",
+    "copy": "Kopieer die skakel",
+    "copied": "Skakel gekopieer",
+    "message": "Ek het by Sebenza aangesluit, 'n gratis Suid-Afrikaanse webwerf waar werkgewers jou vind volgens jou vaardighede en waar jy woon. Dit is nie 'n werksbord nie: jy maak een profiel en hulle nooi jou. Maak joune hier: {url}"
   }
 }

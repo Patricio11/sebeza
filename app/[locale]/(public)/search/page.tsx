@@ -21,7 +21,9 @@ import { isOpenToTag } from "@/lib/mock/types";
 import { findProvinceBySlug, findCityBySlug } from "@/lib/mock/taxonomy";
 import { getProfessions } from "@/lib/taxonomy/query";
 import { getSetting } from "@/lib/admin/settings";
-import { SearchX } from "lucide-react";
+import { ArrowRight, SearchX } from "lucide-react";
+import { shouldShowJobSeekerHint } from "@/lib/search/job-hunt";
+import { provinceSlugFor } from "@/lib/geo/canonical";
 // Phase 13.8  per-row "Invite to vacancy" affordance for the
 // employer view of /search. The page itself stays public; the
 // detection + data load happens before render and the slot is
@@ -112,15 +114,38 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
   const verificationVisible = await getSetting<boolean>(
     "feature_flag_verification_badges_visible",
   );
-  const query = asString(sp.q) ?? "";
+  // Every filter is checked against what it is allowed to be. A value
+  // that is not a known province, a slug-shaped city or a listed option
+  // is dropped (the search log had injection probes stored as a
+  // "province"). Free text is capped.
+  const query = (asString(sp.q) ?? "").slice(0, 200);
+  const slugShaped = (v: string | undefined) =>
+    v && /^[a-z0-9-]{1,60}$/.test(v) ? v : null;
+  const oneOf = <T extends string>(v: string | undefined, allowed: readonly T[]) =>
+    allowed.includes(v as T) ? (v as T) : null;
+  const provinceSlug = provinceSlugFor(asString(sp.province));
   const filters: F = {
     query,
-    profession: asString(sp.profession) ?? null,
-    province: asString(sp.province) ?? null,
-    city: asString(sp.city) ?? null,
-    status: (asString(sp.status) as EmploymentStatus) ?? null,
-    seniority: (asString(sp.seniority) as Seniority) ?? null,
-    verification: (asString(sp.verification) as VerificationStatus) ?? null,
+    profession: (asString(sp.profession) ?? "").slice(0, 120) || null,
+    province: provinceSlug,
+    city: provinceSlug ? slugShaped(asString(sp.city)) : null,
+    status: oneOf<EmploymentStatus>(asString(sp.status), [
+      "open_to_work",
+      "employed",
+      "self_employed",
+      "studying",
+      "unemployed",
+    ]),
+    seniority: oneOf<Seniority>(asString(sp.seniority), [
+      "junior",
+      "intermediate",
+      "senior",
+    ]),
+    verification: oneOf<VerificationStatus>(asString(sp.verification), [
+      "verified",
+      "pending",
+      "unverified",
+    ]),
     highlightCitizens: sp.highlight === "1",
     openToInternships: sp.internships === "1",
     openToGraduateProgrammes: sp.graduates === "1",
@@ -170,6 +195,11 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
             offset: (page - 1) * PAGE_SIZE,
           });
   }
+  const showJobSeekerHint = shouldShowJobSeekerHint({
+    query,
+    total: result.total,
+    viewerRole: viewer?.role ?? null,
+  });
   const pageCount = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
   const firstShown = result.profiles.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastShown = (page - 1) * PAGE_SIZE + result.profiles.length;
@@ -399,6 +429,38 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
               vacancies={pickerVacancies}
             >
             <section aria-label="Talent roster">
+              {showJobSeekerHint && (
+                <aside
+                  aria-labelledby="job-hunt-hint-h"
+                  className="mb-6 rounded-[var(--radius-md)] border-2 border-[color:var(--color-ink)] bg-[color:var(--color-surface)] p-5 md:p-6"
+                >
+                  <p className="text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-brand-strong)]">
+                    {t("jobHunt.eyebrow")}
+                  </p>
+                  <h2
+                    id="job-hunt-hint-h"
+                    className="mt-1 font-display text-2xl leading-snug"
+                  >
+                    {t("jobHunt.title")}
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm text-[color:var(--color-ink-soft)]">
+                    {t("jobHunt.body")}
+                  </p>
+                  <Link
+                    href={
+                      (viewer?.role === "seeker"
+                        ? "/dashboard/profile"
+                        : "/sign-up/seeker") as never
+                    }
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[color:var(--color-brand)] px-5 text-sm font-medium text-white hover:bg-[color:var(--color-brand-strong)]"
+                  >
+                    {viewer?.role === "seeker"
+                      ? t("jobHunt.ctaSignedIn")
+                      : t("jobHunt.cta")}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </aside>
+              )}
               {result.profiles.length === 0 ? (
                 <EmptyState
                   title={t("states.empty")}

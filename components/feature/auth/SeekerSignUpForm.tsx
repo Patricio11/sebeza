@@ -1,5 +1,6 @@
 "use client";
 
+import { readFirstTouch } from "@/lib/attribution/client";
 import { useMemo, useState, useTransition } from "react";
 import { useSessionDraft } from "@/lib/hooks/useSessionDraft";
 import { useTranslations } from "next-intl";
@@ -575,6 +576,7 @@ export function SeekerSignUpForm({
           // Phase 9.22  current-employment block. NULL for non-
           // employed / non-self-employed statuses.
           ...employerBlock,
+          source: readFirstTouch(),
           // Phase 34  Self Apply funnel payload.
           ...(applyContext
             ? {

@@ -187,3 +187,15 @@ Verification-Honesty, the rule wins. Read `docs/TO_START_EVERY_SESSION.md` again
 ## House star, not sparkles (2026-12-07)
 
 - Never import lucide's `Sparkles` (or `Sparkle`, `WandSparkles`): the cluster reads as a generic "AI inside" badge. Use `SebenzaStar` from `components/ui/SebenzaStar.tsx`, the four-point compass star. It is built with `createLucideIcon`, so it takes the same props and satisfies `LucideIcon`.
+
+## Reach: front doors, directory, sign-up source (2026-12-07)
+
+Built after the Rustenburg finding (47 of 80 seekers from one town via a share burst, 2 employer accounts, no public employer page).
+
+- **Sign-up source** (`lib/attribution/`, table `signup_sources`, migration 0084): first touch = referring HOST + utm tags + first path, nothing personal. Held in memory; persisted to sessionStorage only with analytics consent. `recordSignupSource` never throws. Admin overview card "Where sign-ups come from" reads `signupSourceSummary`. New channels go in `channelOf` (mail rules before the Google rule).
+- **Front doors**: `/employers` and `/recruiters` (one component, `components/feature/audience/AudienceLanding.tsx`). Counts are live from the register, never typed. Every step must describe something switched ON today (Self Apply is flag-off, so it is not mentioned). CTAs go to `/sign-up/employer`.
+- **Directory**: `/talent`, `/talent/in/<city-slug>`, `/talent/<profession-slug>`, all fed by `db/queries/talent-directory.ts`. A page exists only for a taxonomy town or approved profession with `DIRECTORY_MIN` (5) searchable people; the sitemap lists exactly those. Listings call `searchProfiles(..., { recordEvent: false })` so they never count as employer demand. Public pages stream, so a missing page is the not-found screen plus noindex, not a 404 status.
+- **robots**: `/employer$` (exact) not `/employer` (prefix), or `/employers` gets blocked. Check any new public path against `PRIVATE_PATHS` prefixes.
+- **Job-hunter hint** on `/search` (`lib/search/job-hunt.ts`): shown for job-hunt wording or a typed query with no results; never to employer, admin or gov viewers.
+- **Share card** on the seeker dashboard (`lib/attribution/share.ts`): the link names the channel and the sharer's town slug only, never the person.
+- `/search` filters are validated against known values before use; do not pass raw query params into filters.

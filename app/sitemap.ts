@@ -25,12 +25,13 @@ import * as schema from "@/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { routing } from "@/i18n/routing";
 import { localeUrl } from "@/lib/seo";
+import { getTalentDirectory } from "@/db/queries/talent-directory";
 
 /**
  * Bump when static-page CONTENT meaningfully changes (legal-page
  * updates, landing rewrites)  not on every deploy.
  */
-const CONTENT_UPDATED = new Date("2026-12-06");
+const CONTENT_UPDATED = new Date("2026-12-07");
 
 /**
  * A sitemap route is cached at BUILD time unless told otherwise. With no
@@ -63,6 +64,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/insights", priority: 0.8, changeFrequency: "daily" },
     // The copy-led explainer funnel (docs/MARKETING_PAGE_COPY.md).
     { path: "/marketing", priority: 0.7, changeFrequency: "monthly" },
+    // The front doors for the people who hire, and the directory hub.
+    { path: "/employers", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/recruiters", priority: 0.7, changeFrequency: "weekly" },
+    { path: "/talent", priority: 0.8, changeFrequency: "daily" },
     { path: "/privacy", priority: 0.5, changeFrequency: "monthly" },
     { path: "/paia", priority: 0.5, changeFrequency: "monthly" },
     { path: "/terms", priority: 0.5, changeFrequency: "monthly" },
@@ -111,5 +116,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Build-time DB unreachable  fall back to static surfaces only.
   }
 
-  return [...staticEntries, ...profileEntries];
+  // Town and profession pages: only the ones the directory actually
+  // serves (taxonomy town / approved profession with enough people).
+  // Listed here IFF the page exists, so no entry ever 404s.
+  let directoryEntries: MetadataRoute.Sitemap = [];
+  try {
+    const directory = await getTalentDirectory();
+    const now = new Date();
+    directoryEntries = [
+      ...directory.towns.map((t) => `/talent/in/${t.citySlug}`),
+      ...directory.professions.map((p) => `/talent/${p.slug}`),
+    ].map((path) => ({
+      ...localised(path),
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    }));
+  } catch {
+    // Same fallback as above.
+  }
+
+  return [...staticEntries, ...directoryEntries, ...profileEntries];
 }

@@ -12,7 +12,8 @@
     "menu": "Menu",
     "skipToContent": "Skip to main content",
     "howItWorks": "How it works",
-    "contact": "Contact"
+    "contact": "Contact",
+    "forEmployers": "For employers"
   },
   "landing": {
     "hero": {
@@ -177,7 +178,9 @@
       "contactPage": "Contact us",
       "followUs": "Follow Sebenza",
       "languageNote": "Legal and consent text stays in English until it has been professionally translated. It is never machine-translated.",
-      "signoff": "South African talent. Visible. In real time."
+      "signoff": "South African talent. Visible. In real time.",
+      "forRecruiters": "For recruiters",
+      "talentDirectory": "Talent by town"
     }
   },
   "marketing": {
@@ -517,6 +520,13 @@
       "previous": "Previous",
       "next": "{count, plural, =1 {Next 1} other {Next #}}",
       "page": "Page {page} of {pages}"
+    },
+    "jobHunt": {
+      "eyebrow": "Looking for work?",
+      "title": "Sebenza is not a job board. Employers find you here.",
+      "body": "This search finds people, not vacancies. Create one free profile with what you do and where you are, and employers who need your skills in your area can find and invite you. It takes a few minutes on any phone.",
+      "cta": "Create my free profile",
+      "ctaSignedIn": "Complete my profile"
     }
   },
   "status": {
@@ -1817,5 +1827,127 @@
       "body": "News and tips, on the platforms you already use. For help with your account, email is fastest."
     },
     "operator": "Sebenza is operated by Yetotec (Pty) Ltd, South Africa."
+  },
+  "audience": {
+    "meta": {
+      "employersTitle": "Hire staff in South Africa: search real people by skill and town",
+      "employersDescription": "Find cashiers, drivers, artisans, admin staff and professionals near you. Search Sebenza's live talent register by skill and place, invite the right people, and log the hire. Free to register and search.",
+      "recruitersTitle": "For recruiters: a live, consented candidate register for South Africa",
+      "recruitersDescription": "Recruitment agencies search Sebenza's live talent register by skill, town and availability, name the client on each vacancy, and invite matched candidates with their consent."
+    },
+    "employers": {
+      "eyebrow": "For employers",
+      "h1a": "Find the right person,",
+      "h1bItalic": "near your business.",
+      "lead": "Sebenza is a live register of South Africans who are ready to work: what they can do, where they live and when they are available. You search it by skill and town, invite the people who fit, and record the hire. No pile of CVs, no guessing who is still looking.",
+      "s1t": "Register your organisation",
+      "s1b": "A few minutes. You can search straight away, before verification.",
+      "s2t": "Search by skill and place",
+      "s2b": "Pick the work and the town. Results are ranked by skill match and by how recently each person confirmed their status.",
+      "s3t": "Post a vacancy and invite the matches",
+      "s3b": "Sebenza lines up the people who fit the role, ranked by how many of its skills they hold. Invite the ones you want.",
+      "s4t": "Contact unlocks with consent",
+      "s4b": "Once your organisation is verified and the person accepts, you see their contact details. Every reveal is logged, and the person can see who reached them."
+    },
+    "recruiters": {
+      "eyebrow": "For recruiters and agencies",
+      "h1a": "A candidate pool that is",
+      "h1bItalic": "alive, not archived.",
+      "lead": "Most candidate databases go stale the week they are built. Sebenza asks every person to keep one status current, and ranks by how fresh it is. Register as a recruitment company, search by skill, town and availability, and work each client's role from one place.",
+      "s1t": "Register as a recruitment company",
+      "s1b": "Tell us you hire on behalf of clients. You can search straight away.",
+      "s2t": "Name the client on each vacancy",
+      "s2b": "Candidates see who the role is really with. Your client contact stays private to your organisation.",
+      "s3t": "Match, shortlist and invite",
+      "s3b": "Sebenza ranks candidates by how many of the role's skills they hold. Build talent pools and invite the shortlist in one step.",
+      "s4t": "Schedule interviews and log the placement",
+      "s4b": "Interview invitations, reminders and attendance are built in. A confirmed placement is recorded once, truthfully."
+    },
+    "shared": {
+      "ctaRegister": "Register your organisation",
+      "ctaSearch": "Search the register",
+      "microcopy": "Registering and searching are free. Contact details unlock once your organisation is verified.",
+      "whereEyebrow": "Live from the register",
+      "whereHeading": "Where the talent is right now",
+      "whereLead": "{count, plural, =1 {# person is} other {# people are}} searchable on Sebenza today. These numbers come straight from the register when this page loads.",
+      "townsLabel": "By town",
+      "professionsLabel": "By work",
+      "whereEmpty": "The register is growing town by town. Search it to see who is near you today.",
+      "browseAll": "Browse all towns and work types",
+      "howEyebrow": "How it works",
+      "howHeading": "From search to hire in four steps",
+      "whyEyebrow": "Why it is different",
+      "whyHeading": "Built so you can trust what you see",
+      "w1t": "Fresh, not forgotten",
+      "w1b": "Every profile shows when the person last confirmed their status. Stale profiles sink in the ranking.",
+      "w2t": "Honest badges",
+      "w2b": "A profile says Verified only when it has been checked. Nothing is verified by default.",
+      "w3t": "Consent first",
+      "w3b": "Built for POPIA from the start. People choose to be searchable, and contact details are shared only with their agreement.",
+      "w4t": "Place matters",
+      "w4b": "Search by province and town, so you find people who can actually get to the work.",
+      "faqEyebrow": "Questions",
+      "faqHeading": "What employers ask first",
+      "q1": "What does it cost?",
+      "a1": "Registering your organisation and searching the register are free. Larger hiring and reporting partnerships are priced to the size of the team: contact us to talk about one.",
+      "q2": "Is Sebenza a job board?",
+      "a2": "No. On a job board you post an advert and wait. On Sebenza you search people who are ready to work, and the system lines up the ones who match your role so you can invite them.",
+      "q3": "Why must my organisation be verified?",
+      "a3": "To protect job seekers. You can search immediately, but contact details and documents stay locked until we have confirmed your organisation is real.",
+      "q4": "Which towns and kinds of work do you cover?",
+      "a4": "All nine provinces, and work from general and retail staff to artisans and professionals. Coverage grows town by town; the live counts on this page show where people are today.",
+      "q5": "How do I know a profile is real and current?",
+      "a5": "Each profile shows how recently the person confirmed their status and whether it carries a Verified badge, earned through a live selfie check. Sebenza never marks anything verified by default.",
+      "finalHeading": "Your next hire may already be on the register.",
+      "finalBody": "Register in a few minutes and search by skill and town today.",
+      "toRecruiters": "Hiring for clients? See Sebenza for recruiters",
+      "toEmployers": "Hiring for your own team? See Sebenza for employers"
+    }
+  },
+  "talent": {
+    "indexMetaTitle": "Find workers by town and type of work in South Africa",
+    "indexMetaDescription": "Browse Sebenza's live talent register by town and by type of work. See how many people are ready to work near you, then search and invite them.",
+    "indexEyebrow": "Talent directory",
+    "indexH1": "People ready to work, by town and by trade",
+    "indexLead": "{count, plural, =1 {# person is} other {# people are}} searchable on Sebenza today. A town or type of work appears here once enough people have joined.",
+    "townsHeading": "Towns",
+    "professionsHeading": "Types of work",
+    "empty": "The directory fills in as people join. Search the full register in the meantime.",
+    "people": "{count, plural, =1 {# person} other {# people}}",
+    "townMetaTitle": "Hire in {town}: {count} people ready to work in {town}, {province}",
+    "townMetaDescription": "{count} people in {town}, {province} are on Sebenza and ready to work: {examples}. Search by skill, see who is available and invite them. Free to register.",
+    "townEyebrow": "Talent in {province}",
+    "townH1": "{count, plural, =1 {# person} other {# people}} ready to work in {town}",
+    "townLead": "Everyone here chose to be found by employers. Search them by skill, see how fresh each profile is, and invite the people who fit your role.",
+    "whatTheyDo": "What they do",
+    "somePeopleTown": "Some of the people in {town}",
+    "seeAllTown": "See all {count} in {town}",
+    "professionMetaTitle": "{profession}: find and hire in South Africa",
+    "professionMetaDescription": "{count} people listed as {profession} are on Sebenza and ready to work, in {examples}. Search by town, see who is available and invite them. Free to register.",
+    "professionEyebrow": "Type of work",
+    "professionH1": "{count, plural, =1 {# person} other {# people}} listed as {profession}",
+    "professionLead": "Everyone here chose to be found by employers. Narrow by town, see how fresh each profile is, and invite the people who fit your role.",
+    "whereTheyAre": "Where they are",
+    "somePeopleProfession": "Some of the people doing this work",
+    "seeAllProfession": "See all {count}",
+    "employerTitle": "Hiring?",
+    "employerBody": "Register your organisation to invite people and, once verified, see contact details. Searching is free.",
+    "employerCta": "Register your organisation",
+    "seekerTitleTown": "Live in {town} and looking for work?",
+    "seekerTitleProfession": "Do this work yourself?",
+    "seekerTitleHub": "Looking for work yourself?",
+    "seekerBody": "Sebenza is not a job board: employers find you here. Create one free profile and get invited to real roles near you.",
+    "seekerCta": "Create my free profile",
+    "moreTowns": "More towns",
+    "moreWork": "More types of work",
+    "backToDirectory": "All towns and types of work"
+  },
+  "shareSebenza": {
+    "title": "Know someone looking for work?",
+    "body": "Sebenza is free for job seekers. Share it with a friend, a family member or your community group so employers can find them too.",
+    "whatsapp": "Share on WhatsApp",
+    "copy": "Copy the link",
+    "copied": "Link copied",
+    "message": "I joined Sebenza, a free South African site where employers find you by your skills and where you live. It is not a job board: you make one profile and they invite you. Make yours here: {url}"
   }
 }

@@ -13,7 +13,8 @@
     "menu": "Imenyu",
     "skipToContent": "Tsibela kumxholo ophambili",
     "howItWorks": "Isebenza njani",
-    "contact": "Qhagamshelana nathi"
+    "contact": "Qhagamshelana nathi",
+    "forEmployers": "Kubaqeshi"
   },
   "landing": {
     "hero": {
@@ -77,7 +78,9 @@
       "contactPage": "Qhagamshelana nathi",
       "followUs": "Landela uSebenza",
       "languageNote": "Imibhalo yomthetho neyemvume ihlala ingesiNgesi ide iguqulelwe ziingcali. Ayize iguqulelwe ngomatshini.",
-      "signoff": "Italente yase-South Africa. Iyabonakala. Kwangoku."
+      "signoff": "Italente yase-South Africa. Iyabonakala. Kwangoku.",
+      "forRecruiters": "Kubaqeshi beenkampani",
+      "talentDirectory": "Iitalente ngedolophu"
     },
     "chips": {
       "chefs": "Abapheki",
@@ -348,6 +351,13 @@
       "previous": "Okwangaphambili",
       "next": "{count, plural, =1 {Olandelayo omnye} other {Abalandelayo abangama-#}}",
       "page": "Iphepha {page} kwali-{pages}"
+    },
+    "jobHunt": {
+      "eyebrow": "Ufuna umsebenzi?",
+      "title": "I-Sebenza ayiyobhodi yemisebenzi. Abaqeshi bakufumana apha.",
+      "body": "Olu khangelo lufumana abantu, hayi izithuba zemisebenzi. Yenza iprofayile enye yasimahla ngento oyenzayo nalapho ukhoyo, ukuze abaqeshi abafuna izakhono zakho kwindawo yakho bakufumane baze bakumeme. Kuthatha imizuzu embalwa kuyo nayiphi na ifowuni.",
+      "cta": "Yenza iprofayile yam yasimahla",
+      "ctaSignedIn": "Gqibezela iprofayile yam"
     }
   },
   "status": {
@@ -1752,5 +1762,127 @@
       "title": "Xela ubuqhetseba okanye impatho-mbi",
       "body": "USebenza akaze abahlawulise abafuna umsebenzi. Ukuba umntu osebenzisa uSebenza ukucela imali okanye uziphatha kakubi, sixelele."
     }
+  },
+  "audience": {
+    "meta": {
+      "employersTitle": "Qesha abasebenzi eMzantsi Afrika: khangela abantu bokwenene ngesakhono nangedolophu",
+      "employersDescription": "Fumana abagcini-mali, abaqhubi, iingcibi, abasebenzi base-ofisini neengcali kufutshane nawe. Khangela irejista yeetalente ye-Sebenza ngesakhono nangendawo, umeme abantu abafanelekileyo, uze urekhode ukuqeshwa. Ukubhalisa nokukhangela kusimahla.",
+      "recruitersTitle": "Kubaqeshi beenkampani: irejista yabafuna umsebenzi ephilayo, enemvume, yoMzantsi Afrika",
+      "recruitersDescription": "Ii-arhente zokuqesha zikhangela irejista yeetalente ye-Sebenza ngesakhono, ngedolophu nangokufumaneka, zichaze umthengi kwisithuba ngasinye, zize zimeme abafanelekileyo ngemvume yabo."
+    },
+    "employers": {
+      "eyebrow": "Kubaqeshi",
+      "h1a": "Fumana umntu ofanelekileyo,",
+      "h1bItalic": "kufutshane neshishini lakho.",
+      "lead": "I-Sebenza yirejista ephilayo yabantu boMzantsi Afrika abakulungeleyo ukusebenza: abakwaziyo ukukwenza, apho bahlala khona nokuba bafumaneka nini. Ukhangela ngesakhono nangedolophu, umeme abantu abafanelekileyo, uze urekhode ukuqeshwa. Akukho mfumba yee-CV, akukho kuqashela ukuba ngubani osafunayo.",
+      "s1t": "Bhalisa umbutho wakho",
+      "s1b": "Imizuzu embalwa. Ungakhangela kwangoko, phambi kokuqinisekiswa.",
+      "s2t": "Khangela ngesakhono nangendawo",
+      "s2b": "Khetha umsebenzi nedolophu. Iziphumo zicwangciswa ngokufanelana kwezakhono nangokuba umntu uqinisekise nini imeko yakhe.",
+      "s3t": "Faka isithuba uze umeme abafanelekileyo",
+      "s3b": "I-Sebenza icwangcisa abantu abafanele indima, ngokuba banezakhono ezingaphi zayo. Mema abo ubafunayo.",
+      "s4t": "Iinkcukacha zoqhagamshelwano zivuleka ngemvume",
+      "s4b": "Xa umbutho wakho uqinisekisiwe kwaye umntu evuma, ubona iinkcukacha zakhe zoqhagamshelwano. Konke ukutyhilwa kuyarekhodwa, kwaye umntu uyabona ukuba ngubani oqhagamshelene naye."
+    },
+    "recruiters": {
+      "eyebrow": "Kubaqeshi beenkampani nee-arhente",
+      "h1a": "Iqela labafuna umsebenzi",
+      "h1bItalic": "eliphilayo, elingagcinwanga nje.",
+      "lead": "Uninzi lweenkcukacha zabafuna umsebenzi luphelelwa lixesha kwiveki elandela ukwakhiwa kwalo. I-Sebenza icela umntu ngamnye ukuba agcine imeko enye isexesheni, ize icwangcise ngokuba intsha kangakanani. Bhalisa njengenkampani yokuqesha, ukhangele ngesakhono, ngedolophu nangokufumaneka, uze usebenze indima yomthengi ngamnye kwindawo enye.",
+      "s1t": "Bhalisa njengenkampani yokuqesha",
+      "s1b": "Sixelele ukuba uqesha egameni labathengi. Ungakhangela kwangoko.",
+      "s2t": "Chaza umthengi kwisithuba ngasinye",
+      "s2b": "Abafuna umsebenzi babona ukuba indima ikubani ngokwenene. Iinkcukacha zomthengi wakho zihlala ziyimfihlo kumbutho wakho.",
+      "s3t": "Fanisa, wenze uluhlu olufutshane, umeme",
+      "s3b": "I-Sebenza icwangcisa abafuna umsebenzi ngokuba banezakhono ezingaphi zendima. Yakha amaqela eetalente uze umeme uluhlu olufutshane ngenyathelo elinye.",
+      "s4t": "Cwangcisa udliwano-ndlebe uze urekhode ukubekwa",
+      "s4b": "Izimemo zodliwano-ndlebe, izikhumbuzo nokubakho zakhelwe ngaphakathi. Ukubekwa okuqinisekisiweyo kurekhodwa kanye, ngenyaniso."
+    },
+    "shared": {
+      "ctaRegister": "Bhalisa umbutho wakho",
+      "ctaSearch": "Khangela irejista",
+      "microcopy": "Ukubhalisa nokukhangela kusimahla. Iinkcukacha zoqhagamshelwano zivuleka xa umbutho wakho uqinisekisiwe.",
+      "whereEyebrow": "Ngqo kwirejista",
+      "whereHeading": "Apho iitalente zikhoyo ngoku",
+      "whereLead": "{count, plural, =1 {Umntu o-# uyakhangeleka} other {Abantu abayi-# bayakhangeleka}} kwi-Sebenza namhlanje. La manani avela ngqo kwirejista xa eli phepha livuleka.",
+      "townsLabel": "Ngedolophu",
+      "professionsLabel": "Ngomsebenzi",
+      "whereEmpty": "Irejista ikhula idolophu ngedolophu. Yikhangele ukuze ubone ukuba ngubani okufutshane nawe namhlanje.",
+      "browseAll": "Jonga zonke iidolophu neentlobo zomsebenzi",
+      "howEyebrow": "Isebenza njani",
+      "howHeading": "Ukusuka ekukhangeleni ukuya ekuqesheni ngamanyathelo amane",
+      "whyEyebrow": "Kutheni yahlukile",
+      "whyHeading": "Yakhelwe ukuba uthembe oko ukubonayo",
+      "w1t": "Intsha, ayilityalwanga",
+      "w1b": "Iprofayile nganye ibonisa ukuba umntu ugqibele nini ukuqinisekisa imeko yakhe. Iiprofayile eziphelelwe lixesha ziyehla kuluhlu.",
+      "w2t": "Iibheji ezinyanisekileyo",
+      "w2b": "Iprofayile ithi Iqinisekisiwe kuphela xa ihlolwe. Akukho nto iqinisekiswa ngokuzenzekelayo.",
+      "w3t": "Imvume kuqala",
+      "w3b": "Yakhelwe i-POPIA ukususela ekuqaleni. Abantu bakhetha ukukhangeleka, kwaye iinkcukacha zoqhagamshelwano zabelwana kuphela ngokuvuma kwabo.",
+      "w4t": "Indawo ibalulekile",
+      "w4b": "Khangela ngephondo nangedolophu, ukuze ufumane abantu abanokufika ngokwenene emsebenzini.",
+      "faqEyebrow": "Imibuzo",
+      "faqHeading": "Oko abaqeshi bakubuza kuqala",
+      "q1": "Kubiza malini?",
+      "a1": "Ukubhalisa umbutho wakho nokukhangela irejista kusimahla. Intsebenziswano enkulu yokuqesha nokunika ingxelo ibizwa ngokobukhulu beqela: qhagamshelana nathi ukuze sithethe ngayo.",
+      "q2": "Ingaba i-Sebenza yibhodi yemisebenzi?",
+      "a2": "Hayi. Kwibhodi yemisebenzi ufaka intengiso uze ulinde. Kwi-Sebenza ukhangela abantu abakulungeleyo ukusebenza, kwaye inkqubo icwangcisa abo bafanele indima yakho ukuze ubameme.",
+      "q3": "Kutheni umbutho wam kufuneka uqinisekiswe?",
+      "a3": "Ukukhusela abafuna umsebenzi. Ungakhangela kwangoko, kodwa iinkcukacha zoqhagamshelwano namaxwebhu zihlala zitshixiwe de siqinisekise ukuba umbutho wakho ngowokwenene.",
+      "q4": "Zeziphi iidolophu neentlobo zomsebenzi enizigubungelayo?",
+      "a4": "Onke amaphondo alithoba, nomsebenzi ukusuka kubasebenzi ngokubanzi nabasezivenkileni ukuya kwiingcibi neengcali. Ukufikelela kukhula idolophu ngedolophu; amanani aphilayo kweli phepha abonisa apho abantu bakhoyo namhlanje.",
+      "q5": "Ndazi njani ukuba iprofayile yeyokwenene kwaye isexesheni?",
+      "a5": "Iprofayile nganye ibonisa ukuba umntu uqinisekise nini imeko yakhe nokuba inebheji ethi Iqinisekisiwe na, efunyanwa ngovavanyo lwe-selfie ephilayo. I-Sebenza ayize iphawule nto njengeqinisekisiweyo ngokuzenzekelayo.",
+      "finalHeading": "Umntu oza kumqesha olandelayo usenokuba sele ekwirejista.",
+      "finalBody": "Bhalisa ngemizuzu embalwa uze ukhangele ngesakhono nangedolophu namhlanje.",
+      "toRecruiters": "Uqeshela abathengi? Bona i-Sebenza yabaqeshi beenkampani",
+      "toEmployers": "Uqeshela iqela lakho? Bona i-Sebenza yabaqeshi"
+    }
+  },
+  "talent": {
+    "indexMetaTitle": "Fumana abasebenzi ngedolophu nangohlobo lomsebenzi eMzantsi Afrika",
+    "indexMetaDescription": "Jonga irejista yeetalente ye-Sebenza ngedolophu nangohlobo lomsebenzi. Bona ukuba bangaphi abantu abakulungeleyo ukusebenza kufutshane nawe, uze ukhangele ubameme.",
+    "indexEyebrow": "Uluhlu lweetalente",
+    "indexH1": "Abantu abakulungeleyo ukusebenza, ngedolophu nangomsebenzi",
+    "indexLead": "{count, plural, =1 {Umntu o-# uyakhangeleka} other {Abantu abayi-# bayakhangeleka}} kwi-Sebenza namhlanje. Idolophu okanye uhlobo lomsebenzi luvela apha xa kujoyine abantu abaneleyo.",
+    "townsHeading": "Iidolophu",
+    "professionsHeading": "Iintlobo zomsebenzi",
+    "empty": "Uluhlu luyazala njengoko abantu bejoyina. Okwangoku khangela irejista epheleleyo.",
+    "people": "{count, plural, =1 {umntu o-#} other {abantu abayi-#}}",
+    "townMetaTitle": "Qesha e-{town}: abantu abayi-{count} abakulungeleyo ukusebenza e-{town}, {province}",
+    "townMetaDescription": "Abantu abayi-{count} e-{town}, {province} bakwi-Sebenza kwaye bakulungele ukusebenza: {examples}. Khangela ngesakhono, ubone ukuba ngubani ofumanekayo uze ubameme. Ukubhalisa kusimahla.",
+    "townEyebrow": "Iitalente e-{province}",
+    "townH1": "{count, plural, =1 {Umntu o-#} other {Abantu abayi-#}} abakulungeleyo ukusebenza e-{town}",
+    "townLead": "Wonke umntu olapha ukhethe ukufunyanwa ngabaqeshi. Bakhangele ngesakhono, ubone ukuba iprofayile nganye intsha kangakanani, uze umeme abantu abafanele indima yakho.",
+    "whatTheyDo": "Abakwenzayo",
+    "somePeopleTown": "Abanye babantu base-{town}",
+    "seeAllTown": "Bona bonke abayi-{count} e-{town}",
+    "professionMetaTitle": "{profession}: fumana uze uqeshe eMzantsi Afrika",
+    "professionMetaDescription": "Abantu abayi-{count} ababhalwe njenge-{profession} bakwi-Sebenza kwaye bakulungele ukusebenza, e-{examples}. Khangela ngedolophu, ubone ukuba ngubani ofumanekayo uze ubameme. Ukubhalisa kusimahla.",
+    "professionEyebrow": "Uhlobo lomsebenzi",
+    "professionH1": "{count, plural, =1 {Umntu o-#} other {Abantu abayi-#}} ababhalwe njenge-{profession}",
+    "professionLead": "Wonke umntu olapha ukhethe ukufunyanwa ngabaqeshi. Nciphisa ngedolophu, ubone ukuba iprofayile nganye intsha kangakanani, uze umeme abantu abafanele indima yakho.",
+    "whereTheyAre": "Apho bakhoyo",
+    "somePeopleProfession": "Abanye babantu abenza lo msebenzi",
+    "seeAllProfession": "Bona bonke abayi-{count}",
+    "employerTitle": "Uyaqesha?",
+    "employerBody": "Bhalisa umbutho wakho ukuze umeme abantu kwaye, xa uqinisekisiwe, ubone iinkcukacha zoqhagamshelwano. Ukukhangela kusimahla.",
+    "employerCta": "Bhalisa umbutho wakho",
+    "seekerTitleTown": "Uhlala e-{town} kwaye ufuna umsebenzi?",
+    "seekerTitleProfession": "Uyawenza nawe lo msebenzi?",
+    "seekerTitleHub": "Nawe ufuna umsebenzi?",
+    "seekerBody": "I-Sebenza ayiyobhodi yemisebenzi: abaqeshi bakufumana apha. Yenza iprofayile enye yasimahla uze umenyelwe kwiindima zokwenene ezikufutshane nawe.",
+    "seekerCta": "Yenza iprofayile yam yasimahla",
+    "moreTowns": "Ezinye iidolophu",
+    "moreWork": "Ezinye iintlobo zomsebenzi",
+    "backToDirectory": "Zonke iidolophu neentlobo zomsebenzi"
+  },
+  "shareSebenza": {
+    "title": "Ukhona omaziyo ofuna umsebenzi?",
+    "body": "I-Sebenza isimahla kwabafuna umsebenzi. Yabelane ngayo nomhlobo, ilungu losapho okanye iqela lasekuhlaleni ukuze abaqeshi babafumane nabo.",
+    "whatsapp": "Yabelana kuWhatsApp",
+    "copy": "Khuphela ikhonkco",
+    "copied": "Ikhonkco likhutshelwe",
+    "message": "Ndijoyine i-Sebenza, isiza sasimahla soMzantsi Afrika apho abaqeshi bakufumana khona ngezakhono zakho nalapho uhlala khona. Ayiyobhodi yemisebenzi: wenza iprofayile enye baze bakumeme. Yenza eyakho apha: {url}"
   }
 }

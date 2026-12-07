@@ -3009,3 +3009,28 @@ export const seekerBlockedEmployers = pgTable(
     byOrg: index("idx_blocked_employers_by_org").on(t.orgId),
   }),
 );
+
+/**
+ * 2026-12-07 (0084): where a new account came from: the first touch of
+ * the visit that ended in a sign-up. Coarse on purpose (referring HOST,
+ * campaign tags, first path; see lib/attribution/source.ts), so it
+ * describes a channel and never a person. Removed with the account.
+ */
+export const signupSources = pgTable(
+  "signup_sources",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => appUser.id, { onDelete: "cascade" }),
+    referrerHost: text("referrer_host"),
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    utmContent: text("utm_content"),
+    landingPath: text("landing_path"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    byCreated: index("signup_sources_created_idx").on(t.createdAt),
+  }),
+);

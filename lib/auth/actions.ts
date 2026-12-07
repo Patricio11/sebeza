@@ -19,6 +19,7 @@
  * complete from day one (POPIA §1).
  */
 
+import { recordSignupSource } from "@/lib/attribution/record";
 import { auth } from "./server";
 import { roleHome } from "./guard";
 import { isValidCountryCode, countryLabel } from "@/lib/taxonomy/countries";
@@ -217,6 +218,9 @@ const seekerSignUpSchema = z.object({
    * plain sign-up: the account matters more than the application.
    */
   applyToken: z.string().min(16).max(128).optional(),
+  /** Where this visit came from (first touch). Coarse and optional;
+   *  re-sanitised server-side (lib/attribution/source.ts). */
+  source: z.unknown().optional(),
   /**
    * Phase 34  the "Skills for this role" one-tap chips. Validated
    * server-side against the vacancy's own skillSlugs (never a free
@@ -367,6 +371,7 @@ export async function signUpSeeker(
       name: v.fullName,
       role: "seeker",
     });
+    await recordSignupSource(user.id, v.source);
 
     // Create profile + consents + (optional) academic in one transaction.
     const profileId = `prof_${user.id}`;
@@ -1075,6 +1080,9 @@ const employerSignUpSchema = z.object({
   email: z.string().email(),
   phone: z.string().optional(),
   password: z.string().min(10).max(128),
+  /** Where this visit came from (first touch). Coarse and optional;
+   *  re-sanitised server-side (lib/attribution/source.ts). */
+  source: z.unknown().optional(),
 });
 
 export async function signUpEmployer(
@@ -1101,6 +1109,7 @@ export async function signUpEmployer(
       name: v.fullName,
       role: "employer",
     });
+    await recordSignupSource(user.id, v.source);
 
     const orgId = `org_${user.id}`;
 

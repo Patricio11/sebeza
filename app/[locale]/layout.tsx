@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SourceCapture } from "@/components/feature/SourceCapture";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { Fraunces, Hanken_Grotesk } from "next/font/google";
@@ -179,6 +180,7 @@ export default async function LocaleLayout({
         </a>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
+          <SourceCapture />
           {/* Phase 9  cookie consent banner. Renders only when no
               choice has been made yet (consent.recordedAt === null). */}
           <CookieConsentBanner alreadyDecided={Boolean(consent.recordedAt)} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { readFirstTouch } from "@/lib/attribution/client";
 import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -113,6 +114,7 @@ export function EmployerSignUpForm() {
       email: fields.email,
       phone: fields.phone,
       password,
+      source: readFirstTouch(),
     };
 
     if (passwordMismatch) {

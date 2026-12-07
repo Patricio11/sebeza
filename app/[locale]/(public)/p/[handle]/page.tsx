@@ -55,7 +55,10 @@ export async function generateMetadata({ params }: Props) {
     isProfileIndexableQuery(handle),
   ]);
   if (!p) return { title: "Profile" };
-  const title = `${p.displayName} · ${p.profession}`;
+  // The town goes in the title: people search "cashier Rustenburg",
+  // and the place is the half of that the old title left out.
+  const town = p.city?.trim();
+  const title = `${p.displayName} · ${p.profession}${town ? ` in ${town}` : ""}`;
   // Honest by construction: no empty city ("based in , Western Cape"),
   // and "verified" only when the badge is actually earned.
   const place = [p.city?.trim(), p.province].filter(Boolean).join(", ");

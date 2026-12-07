@@ -30,6 +30,9 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { PushOptIn } from "@/components/feature/notifications/PushOptIn";
+import { ShareSebenzaCard } from "@/components/feature/seeker/ShareSebenzaCard";
+import { citySlugFor, provinceSlugFor } from "@/lib/geo/canonical";
+import { SITE_URL } from "@/lib/seo";
 import { Inbox } from "lucide-react";
 import { HelpLink } from "@/components/feature/help/HelpLink";
 import { WelcomeBackCard } from "@/components/feature/seeker/WelcomeBackCard";
@@ -636,6 +639,13 @@ export default async function SeekerOverviewPage({
             can only be granted from the person's own tap, here. Renders
             nothing when push is flagged off or unsupported. */}
         <PushOptIn />
+
+        {/* 2026-12-07: pass it on. The link names the channel and the
+            sharer's town only, never the person (lib/attribution/share). */}
+        <ShareSebenzaCard
+          siteUrl={SITE_URL}
+          citySlug={citySlugFor(me.city, provinceSlugFor(me.province))}
+        />
 
         {/* Activity  real audit log filtered to this seeker */}
         <ActivitySection

@@ -24,7 +24,9 @@ import { SITE_URL } from "@/lib/seo";
 const PRIVATE_PATHS = [
   "/dashboard",
   "/dashboard/",
-  "/employer",
+  // `$` = exact match. A bare "/employer" is a PREFIX rule and would
+  // also block the public "/employers" page (2026-12-07).
+  "/employer$",
   "/employer/",
   "/admin",
   "/admin/",
@@ -53,7 +55,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/"],
+        // Explicit, for crawlers that ignore `$`: the longer rule wins.
+        allow: ["/", "/employers", ...nonDefaultLocales.map((l) => `/${l}/employers`)],
         disallow,
       },
     ],
