@@ -17,7 +17,8 @@ import { overallFreshnessConfidence } from "@/lib/mock/analytics";
 import { getLandingTrends, type LandingTrends } from "@/db/queries/landing";
 import { getProfessions, type TaxonomyOption } from "@/lib/taxonomy/query";
 import { TestimonialsRail } from "@/components/feature/TestimonialsRail";
-import { ArrowUpRight, MapPin, Clock, Sparkles, Quote } from "lucide-react";
+import { ArrowUpRight, MapPin, Clock, Quote } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Landing page  Mzansi National.
@@ -497,7 +498,7 @@ async function PulseStrip({
               </span>
             }
             footnote={t("pulse.footProvinces")}
-            iconRight={<Sparkles className="size-4" aria-hidden="true" />}
+            iconRight={<SebenzaStar className="size-4" aria-hidden="true" />}
           />
         </div>
       </div>

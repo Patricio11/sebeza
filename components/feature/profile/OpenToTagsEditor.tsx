@@ -24,7 +24,8 @@ import {
   OPEN_TO_TAG_HINT,
   type OpenToTag,
 } from "@/lib/mock/types";
-import { Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 interface Props {
   initial: OpenToTag[];
@@ -107,7 +108,7 @@ export function OpenToTagsEditor({ initial }: Props) {
         </Button>
         {saved && !dirty && (
           <span className="inline-flex items-center gap-1 text-xs text-[color:var(--color-brand-strong)]">
-            <Sparkles className="size-3" aria-hidden="true" />
+            <SebenzaStar className="size-3" aria-hidden="true" />
             Saved
           </span>
         )}

@@ -14,11 +14,11 @@ import {
   Eye,
   MessageCircle,
   CheckCircle2,
-  Sparkles,
   TrendingUp,
   ArrowUpRight,
   Compass,
 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import { getCompassForProfile } from "@/db/queries/career-compass";
 import { StatusCard } from "@/components/feature/profile/StatusCard";
 import { SelfReportPlacementCard } from "@/components/feature/profile/SelfReportPlacementCard";
@@ -611,7 +611,7 @@ export default async function SeekerOverviewPage({
           className="rounded-[var(--radius-md)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] p-6"
         >
           <header className="mb-3 flex items-center gap-2">
-            <Sparkles
+            <SebenzaStar
               className="size-4 text-[color:var(--color-accent)]"
               aria-hidden="true"
             />

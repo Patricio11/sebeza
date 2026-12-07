@@ -16,9 +16,9 @@ import {
   ChevronRight,
   Loader2,
   Search,
-  Sparkles,
   X,
 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import { BrandDialog } from "@/components/ui/BrandDialog";
 import { Button } from "@/components/ui/Button";
 import { ComboboxField } from "@/components/ui/ComboboxField";
@@ -119,7 +119,7 @@ export function CatalogDraftsPanel({
         id="catalog-drafts-h"
         className="flex items-center gap-2 font-display text-lg"
       >
-        <Sparkles
+        <SebenzaStar
           className="size-4 text-[color:var(--color-accent)]"
           aria-hidden="true"
         />
@@ -206,7 +206,7 @@ export function CatalogDraftsPanel({
               aria-hidden="true"
             />
           ) : (
-            <Sparkles className="mr-1.5 size-3.5" aria-hidden="true" />
+            <SebenzaStar className="mr-1.5 size-3.5" aria-hidden="true" />
           )}
           {pending
             ? "Drafting…"
@@ -570,7 +570,7 @@ function DraftDialog({
 
           <div className="rounded-[var(--radius-md)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] p-4">
             <p className="flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.2em] text-[color:var(--color-ink)]">
-              <Sparkles
+              <SebenzaStar
                 className="size-3.5 text-[color:var(--color-accent)]"
                 aria-hidden="true"
               />

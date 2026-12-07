@@ -71,13 +71,13 @@ import { buildStudentSnapshot } from "@/db/queries/student-lane";
 import {
   GraduationCap,
   Globe2,
-  Sparkles,
   Briefcase,
   MapPin,
   Building2,
   Landmark,
   Target,
 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import { HelpLink } from "@/components/feature/help/HelpLink";
 
 export default async function CareerCompassPage({
@@ -724,7 +724,7 @@ export default async function CareerCompassPage({
       <details className="group mt-12 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-ink)] bg-[color:var(--color-surface)]">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-[0.72rem] uppercase tracking-[0.22em] text-[color:var(--color-ink)] [&::-webkit-details-marker]:hidden">
           <span className="flex items-center gap-2">
-            <Sparkles className="size-3.5" aria-hidden="true" />
+            <SebenzaStar className="size-3.5" aria-hidden="true" />
             {t("how.title")}
           </span>
           <span

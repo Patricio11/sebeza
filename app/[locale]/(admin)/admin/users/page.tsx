@@ -12,7 +12,8 @@ import { UserRowActions } from "@/components/feature/admin/UserRowActions";
 import { CreateAdminDialog } from "@/components/feature/admin/CreateAdminDialog";
 import type { UserRole } from "@/lib/mock/types";
 import { HelpLink } from "@/components/feature/help/HelpLink";
-import { Users, Briefcase, ShieldCheck, Sparkles, PauseCircle } from "lucide-react";
+import { Users, Briefcase, ShieldCheck, PauseCircle } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 export default async function UsersPage({
   params,
@@ -71,7 +72,7 @@ export default async function UsersPage({
           tone="ink"
         />
         <DirectoryStat
-          icon={<Sparkles className="size-4" aria-hidden="true" />}
+          icon={<SebenzaStar className="size-4" aria-hidden="true" />}
           label="Seekers"
           value={counts.seekers}
           href="/admin/users?role=seeker"

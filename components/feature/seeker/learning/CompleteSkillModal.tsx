@@ -16,7 +16,8 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { completeLearningItem } from "@/lib/seeker/learning";
-import { AlertTriangle, Sparkles, TrendingUp, X } from "lucide-react";
+import { AlertTriangle, TrendingUp, X } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 interface Props {
   itemId: string;
@@ -87,7 +88,7 @@ export function CompleteSkillModal({
         <header className="flex items-start justify-between gap-3 border-b border-[color:var(--color-hairline)] p-5">
           <div>
             <div className="flex items-center gap-1.5 text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--color-brand-strong)]">
-              <Sparkles className="size-3.5" aria-hidden="true" />
+              <SebenzaStar className="size-3.5" aria-hidden="true" />
               Mark complete
             </div>
             <h2 id="complete-h" className="mt-1 font-display text-lg text-[color:var(--color-ink)]">

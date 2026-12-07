@@ -19,7 +19,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Link } from "@/i18n/navigation";
-import { CheckCircle2, ArrowUpRight, Sparkles } from "lucide-react";
+import { CheckCircle2, ArrowUpRight } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import { BrandDialog } from "@/components/ui/BrandDialog";
 import { selfApplyToVacancy } from "@/lib/seeker/self-apply";
 
@@ -97,7 +98,7 @@ export function ApplyIsland({
   if (phase.kind === "already_invited") {
     return (
       <StatusPanel
-        icon={<Sparkles className="size-5" aria-hidden="true" />}
+        icon={<SebenzaStar className="size-5" aria-hidden="true" />}
         title="Good news: you're already invited"
         body={`${orgName} already invited you to this role. Respond to the invitation instead of applying.`}
         cta={{

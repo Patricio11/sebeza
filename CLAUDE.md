@@ -183,3 +183,7 @@ Verification-Honesty, the rule wins. Read `docs/TO_START_EVERY_SESSION.md` again
 - Blueprint batches run client-side, one `requestBlueprintDraft` per profession, with live per-profession status and the failure reason; `fatal` stops the batch. The page lists every profession's pending draft, not only the selected one.
 - `updateLearningPath(id, input, { verify: true })` saves and stamps verification in one write. A plain save never touches `lastVerifiedAt`.
 - E2E: the page can hold other dialogs (cookie banner, mobile nav sheet); target the review dialog with `[role="dialog"][aria-labelledby]`.
+
+## House star, not sparkles (2026-12-07)
+
+- Never import lucide's `Sparkles` (or `Sparkle`, `WandSparkles`): the cluster reads as a generic "AI inside" badge. Use `SebenzaStar` from `components/ui/SebenzaStar.tsx`, the four-point compass star. It is built with `createLucideIcon`, so it takes the same props and satisfies `LucideIcon`.

@@ -12,7 +12,8 @@ import type { MyLearningRow } from "@/lib/seeker/learning";
 import { LearningItemRow } from "./LearningItemRow";
 import { SkillJourneyTimeline } from "./SkillJourneyTimeline";
 import { GrowthMomentumCard, type GrowthMomentum } from "./GrowthMomentumCard";
-import { Bookmark, Sparkles } from "lucide-react";
+import { Bookmark } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 interface Props {
   items: MyLearningRow[];
@@ -69,7 +70,7 @@ export function MyLearningSection({
       {items.length === 0 ? (
         <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-6">
           <div className="flex items-start gap-3">
-            <Sparkles
+            <SebenzaStar
               className="mt-0.5 size-5 text-[color:var(--color-accent)]"
               aria-hidden="true"
             />

@@ -22,10 +22,10 @@ import {
   ChevronRight,
   CircleDashed,
   Loader2,
-  Sparkles,
   X,
   XCircle,
 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 import { BrandDialog } from "@/components/ui/BrandDialog";
 import { Button } from "@/components/ui/Button";
@@ -147,7 +147,7 @@ export function BlueprintDraftPanel({
         id="blueprint-drafts-h"
         className="flex items-center gap-2 font-display text-lg"
       >
-        <Sparkles
+        <SebenzaStar
           className="size-4 text-[color:var(--color-accent)]"
           aria-hidden="true"
         />
@@ -171,7 +171,7 @@ export function BlueprintDraftPanel({
             start([{ slug: selected, label: selectedLabel }], true)
           }
         >
-          <Sparkles className="size-3.5" aria-hidden="true" />
+          <SebenzaStar className="size-3.5" aria-hidden="true" />
           {hasRows || selectedDraft
             ? `Redraft ${selectedLabel}`
             : `Draft ${selectedLabel}`}

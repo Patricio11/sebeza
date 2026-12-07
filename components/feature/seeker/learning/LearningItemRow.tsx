@@ -44,8 +44,8 @@ import {
   ExternalLink,
   Play,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 interface Props {
   item: MyLearningRow;
@@ -287,7 +287,7 @@ export function LearningItemRow({
                   skillJourney ? setCompleteOpen(true) : onComplete()
                 }
               >
-                <Sparkles className="mr-1 size-3.5" aria-hidden="true" />
+                <SebenzaStar className="mr-1 size-3.5" aria-hidden="true" />
                 {pending ? "Saving" : "Mark complete"}
               </Button>
               <Button

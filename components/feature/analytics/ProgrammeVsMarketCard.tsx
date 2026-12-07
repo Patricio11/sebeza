@@ -18,7 +18,8 @@
  */
 
 import { Link } from "@/i18n/navigation";
-import { GraduationCap, Info, Sparkles, TrendingUp } from "lucide-react";
+import { GraduationCap, Info, TrendingUp } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 import type {
   CurriculumCell,
@@ -353,7 +354,7 @@ function ModuleSkillsSection({
   return (
     <div className="border-b border-[color:var(--color-hairline)] bg-[color:var(--color-brand-tint)]/30 px-5 py-4">
       <div className="flex items-baseline gap-2">
-        <Sparkles
+        <SebenzaStar
           className="size-3.5 text-[color:var(--color-brand-strong)]"
           aria-hidden="true"
         />

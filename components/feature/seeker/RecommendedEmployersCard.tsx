@@ -14,7 +14,8 @@
 import type { EmployerLeaderboardRow } from "@/db/queries/employer-leaderboard";
 import { FollowEmployerButton } from "./FollowEmployerButton";
 import { EmployerVerificationChip } from "@/components/feature/seeker/invitations/EmployerVerificationChip";
-import { Building2, Sparkles } from "lucide-react";
+import { Building2 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 interface Props {
   rows: EmployerLeaderboardRow[];
@@ -41,7 +42,7 @@ export function RecommendedEmployersCard({
     >
       <header className="mb-4 flex items-baseline justify-between border-b border-[color:var(--color-hairline)] pb-2">
         <div className="inline-flex items-center gap-2">
-          <Sparkles
+          <SebenzaStar
             className="size-4 text-[color:var(--color-brand-strong)]"
             aria-hidden="true"
           />

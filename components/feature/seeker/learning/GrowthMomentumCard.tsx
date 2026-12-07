@@ -10,7 +10,8 @@
  * Server component  pure display over numbers the page already computed.
  */
 
-import { TrendingUp, Sparkles, Flame } from "lucide-react";
+import { TrendingUp, Flame } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 export interface GrowthMomentum {
   /** Skills completed via the learning loop (self_attested_learning). */
@@ -90,7 +91,7 @@ export function GrowthMomentumCard({ momentum }: { momentum: GrowthMomentum }) {
           </div>
         ) : (
           <div className="shrink-0 rounded-[var(--radius-md)] bg-[color:var(--color-paper)]/[0.06] p-4 text-sm text-[color:var(--color-paper)]/70">
-            <Sparkles className="mb-1 size-4 text-[color:var(--color-accent)]" aria-hidden="true" />
+            <SebenzaStar className="mb-1 size-4 text-[color:var(--color-accent)]" aria-hidden="true" />
             Confirm your status to enter the pool, then climb it.
           </div>
         )}

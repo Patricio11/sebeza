@@ -16,7 +16,6 @@
 
 import { useState, useTransition } from "react";
 import {
-  Sparkles,
   CheckCircle2,
   AlertTriangle,
   KeyRound,
@@ -24,6 +23,7 @@ import {
   Pause,
   Loader2,
 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import {
   configureLlmProvider,
   activateLlmProvider,
@@ -107,7 +107,7 @@ export function LlmProvidersManager({ providers, killSwitchOn }: Props) {
           {pendingTest ? (
             <Loader2 className="size-3 animate-spin" aria-hidden />
           ) : (
-            <Sparkles className="size-3" aria-hidden />
+            <SebenzaStar className="size-3" aria-hidden />
           )}
           Test active provider
         </button>
@@ -318,7 +318,7 @@ function ProviderCard({ provider }: { provider: LlmProviderView }) {
             {testPending ? (
               <Loader2 className="size-3 animate-spin" aria-hidden />
             ) : (
-              <Sparkles className="size-3" aria-hidden />
+              <SebenzaStar className="size-3" aria-hidden />
             )}
             Test
           </button>

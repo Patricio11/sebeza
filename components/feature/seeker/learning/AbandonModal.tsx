@@ -27,7 +27,8 @@ import {
   LEARNING_NOTE_MAX,
   type AbandonReasonValue,
 } from "@/lib/seeker/learning-types";
-import { AlertTriangle, Info, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Info, X } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 interface Props {
   itemId: string;
@@ -244,7 +245,7 @@ export function AbandonModal({ itemId, skillLabel, onClose, onDone }: Props) {
               {freeAlt && (
                 <>
                   <div className="flex items-center gap-1.5 text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--color-brand-strong)]">
-                    <Sparkles className="size-3" aria-hidden="true" />
+                    <SebenzaStar className="size-3" aria-hidden="true" />
                     Free alternative for the same skill
                   </div>
                   <h3 className="mt-1 font-display text-base text-[color:var(--color-ink)]">

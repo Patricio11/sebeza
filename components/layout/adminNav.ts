@@ -12,13 +12,13 @@ import {
   HelpCircle,
   BookOpen,
   GraduationCap,
-  Sparkles,
   Workflow,
   LifeBuoy,
   MessageSquareQuote,
   Plug,
   Route,
 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import type { DashboardNavItem } from "./dashboardChrome";
 
 export const ADMIN_NAV: DashboardNavItem[] = [
@@ -81,7 +81,7 @@ export const ADMIN_NAV: DashboardNavItem[] = [
     key: "customSkills",
     label: "Custom skills",
     href: "/admin/custom-skills",
-    icon: Sparkles,
+    icon: SebenzaStar,
   },
   // Phase 20 ("Skill Prerequisites")  curate the skill dependency graph that
   // sequences compass recommendations.
@@ -101,7 +101,7 @@ export const ADMIN_NAV: DashboardNavItem[] = [
     href: "/admin/integrations",
     icon: Plug,
   },
-  { key: "llm", label: "LLM providers", href: "/admin/llm", icon: Sparkles },
+  { key: "llm", label: "LLM providers", href: "/admin/llm", icon: SebenzaStar },
   // Phase 22.2 ("AI Coach  crisis pathway")  verified crisis-support resources
   // shown to a seeker in distress. Sits by the LLM/AI integration config.
   {

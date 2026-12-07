@@ -10,7 +10,8 @@
  */
 
 import { useState } from "react";
-import { Bot, Loader2, Sparkles } from "lucide-react";
+import { Bot, Loader2 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import { Button } from "@/components/ui/Button";
 import { requestInterviewPractice } from "@/lib/seeker/coach";
 import type { CoachResult } from "@/lib/llm/seeker-coach";
@@ -87,7 +88,7 @@ export function CoachPractice({ defaultRole }: { defaultRole: string }) {
               </>
             ) : (
               <>
-                <Sparkles className="size-4" aria-hidden="true" />
+                <SebenzaStar className="size-4" aria-hidden="true" />
                 Get practice questions
               </>
             )}

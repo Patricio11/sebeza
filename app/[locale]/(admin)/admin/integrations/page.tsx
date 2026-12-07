@@ -13,7 +13,8 @@ import {
   type ChannelView,
 } from "@/components/feature/admin/IntegrationsHub";
 import { estimateAnnouncementRecipients } from "@/lib/admin/announcements";
-import { Database, HardDrive, Sparkles, ShieldCheck } from "lucide-react";
+import { Database, HardDrive, ShieldCheck } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 export const revalidate = 0;
 
@@ -107,7 +108,7 @@ export default async function AdminIntegrationsPage({
           ok={storage.source !== "none"}
         />
         <HealthCard
-          icon={<Sparkles className="size-4" aria-hidden="true" />}
+          icon={<SebenzaStar className="size-4" aria-hidden="true" />}
           title="LLM"
           value={llmActive ? `Active: ${llmActive.displayName}` : "No active provider"}
           detail={coachOn ? "AI coach switch: ON" : "AI coach switch: OFF"}

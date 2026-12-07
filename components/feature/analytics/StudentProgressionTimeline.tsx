@@ -25,9 +25,9 @@ import {
   GraduationCap,
   Briefcase,
   CheckCircle2,
-  Sparkles,
   PencilLine,
 } from "lucide-react";
+import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import type {
   ProgressionEvent,
   ProgressionEventKind,
@@ -202,7 +202,7 @@ function iconFor(kind: ProgressionEventKind) {
     case "learning_completed":
       return CheckCircle2;
     default:
-      return Sparkles;
+      return SebenzaStar;
   }
 }
 
