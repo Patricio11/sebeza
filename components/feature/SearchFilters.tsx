@@ -121,7 +121,10 @@ export function SearchFilters({ defaultFilters, query }: Props) {
         />
       </FilterGroup>
 
-      <FilterGroup label={t("nationality")}>
+      {/* Framed in brand green: this is the one filter that changes the
+          ORDER of results for everyone on the page, so it must not read
+          as just another row in the rail. */}
+      <FilterGroup label={t("nationality")} emphasis>
         <Checkbox
           checked={defaultFilters.highlightCitizens ?? false}
           onChange={(v) => update({ highlightCitizens: v })}
@@ -258,10 +261,32 @@ export function SearchFilters({ defaultFilters, query }: Props) {
   );
 }
 
-function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
+function FilterGroup({
+  label,
+  children,
+  emphasis = false,
+}: {
+  label: string;
+  children: React.ReactNode;
+  /** Rounded brand-green frame for a filter that deserves attention. */
+  emphasis?: boolean;
+}) {
   return (
-    <div>
-      <div className="mb-2 text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]">
+    <div
+      className={
+        emphasis
+          ? "rounded-[var(--radius-md)] border border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)]/30 p-3"
+          : undefined
+      }
+    >
+      <div
+        className={
+          "mb-2 text-[0.7rem] uppercase tracking-[0.22em] " +
+          (emphasis
+            ? "text-[color:var(--color-brand-strong)]"
+            : "text-[color:var(--color-ink-soft)]")
+        }
+      >
         {label}
       </div>
       {children}
