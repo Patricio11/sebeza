@@ -340,6 +340,14 @@
       "completeness": "Ukuphelela kwephrofayela",
       "topSkills": "Amakhono aphambili",
       "sameCity": "Idolobha elifanayo"
+    },
+    "pagination": {
+      "label": "Amakhasi emiphumela",
+      "range": "Kuboniswa {from} kuya ku-{to} kwabangu-{total} abafanelekayo.",
+      "all": "{count, plural, =1 {Kuboniswa ofanelekayo o-1.} other {Kuboniswa bonke abangu-# abafanelekayo.}}",
+      "previous": "Okwedlule",
+      "next": "{count, plural, =1 {Olandelayo o-1} other {Abalandelayo abangu-#}}",
+      "page": "Ikhasi {page} kwangu-{pages}"
     }
   },
   "status": {

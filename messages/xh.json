@@ -340,6 +340,14 @@
       "completeness": "Ukuphelela kweprofayile",
       "topSkills": "Izakhono eziphambili",
       "sameCity": "Isixeko esifanayo"
+    },
+    "pagination": {
+      "label": "Amaphepha eziphumo",
+      "range": "Kuboniswa {from} ukuya ku-{to} kwabangama-{total} abafanelekileyo.",
+      "all": "{count, plural, =1 {Kuboniswa ofanelekileyo omnye.} other {Kuboniswa bonke abangama-# abafanelekileyo.}}",
+      "previous": "Okwangaphambili",
+      "next": "{count, plural, =1 {Olandelayo omnye} other {Abalandelayo abangama-#}}",
+      "page": "Iphepha {page} kwali-{pages}"
     }
   },
   "status": {

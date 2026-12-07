@@ -54,7 +54,7 @@ import {
 // Search
 // ─────────────────────────────────────────────────────────────────────────────
 
-const SEARCH_LIMIT = 50;
+export const SEARCH_LIMIT = 50;
 
 /**
  * Parse a Postgres array literal coming back from a raw `db.execute()`
@@ -375,6 +375,9 @@ export interface SearchOptions {
    *  view must not double-count demand). Default true. */
   recordEvent?: boolean;
   limit?: number;
+  /** Rows to skip (page 2 onward of /search). A later page is the same
+   *  search, so it never writes a second search_events row. */
+  offset?: number;
 }
 
 /**
@@ -523,6 +526,7 @@ export async function searchProfilesQuery(
       ? sql`citizen_group ASC, primary_match ASC, matched_skill_count DESC, score DESC NULLS LAST, p.completeness DESC`
       : sql`citizen_group ASC, primary_match ASC, score DESC NULLS LAST, p.completeness DESC`;
   const limit = Math.min(Math.max(1, options.limit ?? SEARCH_LIMIT), SEARCH_LIMIT);
+  const offset = Math.max(0, Math.floor(options.offset ?? 0));
 
   // Single query: enumerated columns (redaction!), composed score, ordered.
   // Note: `national_id_enc`, `full_surname`, `search_vector`, `email`,
@@ -576,6 +580,7 @@ export async function searchProfilesQuery(
     WHERE ${whereClause}
     ORDER BY ${orderBy}
     LIMIT ${limit}
+    OFFSET ${offset}
   `);
   // Neon's raw `execute()` returns timestamp columns as ISO strings, not
   // Date objects (the typed `db.select()` path applies Drizzle column
@@ -690,7 +695,7 @@ export async function searchProfilesQuery(
   // The vacancy matcher sends no free text any more (skills rank, they
   // do not filter), so it names its demand term explicitly.
   const eventTerm = (options.eventTerms ?? q).trim();
-  if (options.recordEvent !== false) try {
+  if (options.recordEvent !== false && offset === 0) try {
     const termIsReal = isRealSearchTerm(eventTerm);
     let botUa = false;
     try {

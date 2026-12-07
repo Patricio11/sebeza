@@ -1,3 +1,4 @@
+import { Link } from "@/i18n/navigation";
 import { Fragment } from "react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -151,7 +152,37 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
     if (org?.verification === "verified") filters.callerOrgId = org.id;
   }
 
-  const result = await dataProvider.searchProfiles(filters);
+  // 50 per page. `?page=2` walks the rest of the match set; an
+  // out-of-range page falls back to the last one that has rows.
+  const PAGE_SIZE = 50;
+  const requestedPage = Math.max(1, Math.floor(Number(asString(sp.page)) || 1));
+  let page = requestedPage;
+  let result = await dataProvider.searchProfiles(filters, {
+    offset: (page - 1) * PAGE_SIZE,
+  });
+  if (page > 1 && result.profiles.length === 0) {
+    const first = await dataProvider.searchProfiles(filters);
+    page = Math.max(1, Math.ceil(first.total / PAGE_SIZE));
+    result =
+      page === 1
+        ? first
+        : await dataProvider.searchProfiles(filters, {
+            offset: (page - 1) * PAGE_SIZE,
+          });
+  }
+  const pageCount = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
+  const firstShown = result.profiles.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const lastShown = (page - 1) * PAGE_SIZE + result.profiles.length;
+  const pageHref = (n: number) => {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(sp)) {
+      const value = asString(v);
+      if (k !== "page" && value) qs.set(k, value);
+    }
+    if (n > 1) qs.set("page", String(n));
+    const s = qs.toString();
+    return s ? `/search?${s}` : "/search";
+  };
   const t = await getTranslations("search");
 
   // ─── Phase 13.8  employer-only invite affordance on result rows ────
@@ -426,24 +457,52 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
                     })}
                   </ol>
 
-                  {/* Honest end-state. Real pagination is queued for Phase 8
-                      alongside the saved-search match cron, until then we
-                      tell the truth: this is the page-one window, refine
-                      filters to narrow. No dead button. */}
-                  <div className="mt-8 border-t border-dashed border-[color:var(--color-hairline)] pt-4 text-sm text-[color:var(--color-ink-soft)]">
-                    {result.profiles.length < result.total ? (
-                      <p>
-                        Showing the top {result.profiles.length} of{" "}
-                        {nfmt.format(result.total)} matches. Refine the
-                        filters above to narrow the result set.
-                      </p>
-                    ) : (
-                      <p>
-                        Showing all {result.profiles.length} match
-                        {result.profiles.length === 1 ? "" : "es"}.
-                      </p>
+                  {/* Honest end-state: say exactly which rows these are,
+                      and give real links to the rest. */}
+                  <nav
+                    aria-label={t("pagination.label")}
+                    className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[color:var(--color-hairline)] pt-4 text-sm text-[color:var(--color-ink-soft)]"
+                  >
+                    <p>
+                      {pageCount > 1
+                        ? t("pagination.range", {
+                            from: firstShown,
+                            to: lastShown,
+                            total: result.total,
+                          })
+                        : t("pagination.all", { count: result.profiles.length })}
+                    </p>
+                    {pageCount > 1 && (
+                      <div className="flex items-center gap-2">
+                        {page > 1 && (
+                          <Link
+                            href={pageHref(page - 1) as never}
+                            rel="prev"
+                            className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] border border-[color:var(--color-brand)] px-4 text-sm font-medium text-[color:var(--color-brand)] hover:bg-[color:var(--color-brand-tint)]"
+                          >
+                            {t("pagination.previous")}
+                          </Link>
+                        )}
+                        <span className="tabular px-1 text-xs">
+                          {t("pagination.page", { page, pages: pageCount })}
+                        </span>
+                        {page < pageCount && (
+                          <Link
+                            href={pageHref(page + 1) as never}
+                            rel="next"
+                            className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[color:var(--color-brand)] px-5 text-sm font-medium text-white hover:bg-[color:var(--color-brand-strong)]"
+                          >
+                            {t("pagination.next", {
+                              count: Math.min(
+                                PAGE_SIZE,
+                                result.total - lastShown,
+                              ),
+                            })}
+                          </Link>
+                        )}
+                      </div>
                     )}
-                  </div>
+                  </nav>
                 </>
               )}
             </section>

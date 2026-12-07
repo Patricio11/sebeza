@@ -10,11 +10,11 @@
  * small to hit" problem.
  *
  * Visual contract:
- *   - Unchecked: 2px ink-soft border on paper background
- *   - Hover: border darkens to ink
- *   - Checked: ink fill + paper-coloured SVG checkmark (no OS-native
+ *   - Unchecked: 2px brand-green rounded border on paper background
+ *   - Hover: brand-tint fill
+ *   - Checked: brand-green fill + white SVG checkmark (no OS-native
  *             checkmark; consistent across browsers)
- *   - Indeterminate: ink fill + horizontal bar (parent-checkbox
+ *   - Indeterminate: brand fill + horizontal bar (parent-checkbox
  *                    pattern for tri-state filters)
  *   - Focus-visible: brand-tint ring (keyboard users see it; mouse
  *                    users don't, per the focus-visible spec)
@@ -122,14 +122,14 @@ export function Checkbox({
       <span
         aria-hidden="true"
         className={
-          "relative flex shrink-0 items-center justify-center rounded-[3px] border-2 transition-colors " +
+          "relative flex shrink-0 items-center justify-center rounded-[5px] border-2 transition-colors " +
           (align === "start" && size === "md" ? "mt-0.5 " : "") +
           (align === "start" && size === "sm" ? "mt-[3px] " : "") +
           boxSize +
           " " +
           (checked || indeterminate
-            ? "border-[color:var(--color-ink)] bg-[color:var(--color-ink)] text-[color:var(--color-paper)]"
-            : "border-[color:var(--color-ink-soft)] bg-[color:var(--color-paper)] group-hover:border-[color:var(--color-ink)]") +
+            ? "border-[color:var(--color-brand)] bg-[color:var(--color-brand)] text-white"
+            : "border-[color:var(--color-brand)] bg-[color:var(--color-paper)] group-hover:bg-[color:var(--color-brand-tint)]") +
           " peer-focus-visible:ring-2 peer-focus-visible:ring-[color:var(--color-brand)]/40 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-[color:var(--color-paper)]"
         }
       >
@@ -148,7 +148,7 @@ export function Checkbox({
         {indeterminate && !checked && (
           <span
             aria-hidden="true"
-            className="block h-0.5 w-2 rounded-full bg-[color:var(--color-paper)]"
+            className="block h-0.5 w-2 rounded-full bg-white"
           />
         )}
       </span>

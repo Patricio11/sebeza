@@ -341,6 +341,14 @@
       "completeness": "Profielvolledigheid",
       "topSkills": "Topvaardighede",
       "sameCity": "Dieselfde stad"
+    },
+    "pagination": {
+      "label": "Resultaatbladsye",
+      "range": "Wys {from} tot {to} van {total} passings.",
+      "all": "{count, plural, =1 {Wys die 1 passing.} other {Wys al # passings.}}",
+      "previous": "Vorige",
+      "next": "{count, plural, =1 {Volgende 1} other {Volgende #}}",
+      "page": "Bladsy {page} van {pages}"
     }
   },
   "status": {

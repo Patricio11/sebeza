@@ -33,7 +33,11 @@ import { signedPhotoUrl } from "@/lib/storage/signed";
 import { isStorageAvailable } from "@/lib/storage/backend";
 
 export interface DataProvider {
-  searchProfiles(filters: SearchFilters): Promise<SearchResult>;
+  /** `offset` skips rows for page 2 onward; a page holds 50. */
+  searchProfiles(
+    filters: SearchFilters,
+    opts?: { offset?: number },
+  ): Promise<SearchResult>;
   getProfile(handle: string): Promise<PublicProfile | null>;
   getAnalyticsSnapshot(): Promise<AnalyticsSnapshot>;
 }
@@ -43,14 +47,18 @@ export interface DataProvider {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const mockProvider: DataProvider = {
-  async searchProfiles(filters) {
+  async searchProfiles(filters, opts) {
     const ranked = rankProfiles(mockProfiles, filters);
+    const offset = Math.max(0, opts?.offset ?? 0);
     await logAccess({
       kind: "search.profiles",
       actor: "anonymous",
       meta: { filters, resultCount: ranked.length },
     });
-    return { total: ranked.length, profiles: ranked };
+    return {
+      total: ranked.length,
+      profiles: ranked.slice(offset, offset + 50),
+    };
   },
 
   async getProfile(handle) {
@@ -80,8 +88,10 @@ const mockProvider: DataProvider = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const dbProvider: DataProvider = {
-  async searchProfiles(filters) {
-    const { total, profiles } = await searchProfilesQuery(filters);
+  async searchProfiles(filters, opts) {
+    const { total, profiles } = await searchProfilesQuery(filters, {
+      offset: opts?.offset,
+    });
     const signed = await signPhotoUrls(profiles);
     return { total, profiles: signed };
   },

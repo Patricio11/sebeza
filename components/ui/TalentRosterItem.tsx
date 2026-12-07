@@ -82,7 +82,7 @@ export function TalentRosterItem({
         "group relative grid gap-4 border-b border-[color:var(--color-hairline)] py-5",
         leadingSelect ? "grid-cols-[auto_auto_1fr]" : "grid-cols-[auto_1fr]",
         showCitizenHighlight &&
-          "border-l-2 border-l-[color:var(--color-brand)] pl-4",
+          "my-2 rounded-[var(--radius-md)] border border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)]/30 px-4",
         className,
       )}
     >

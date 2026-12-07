@@ -509,6 +509,14 @@
       "completeness": "Profile completeness",
       "topSkills": "Top skills",
       "sameCity": "Same city"
+    },
+    "pagination": {
+      "label": "Result pages",
+      "range": "Showing {from} to {to} of {total} matches.",
+      "all": "{count, plural, =1 {Showing the 1 match.} other {Showing all # matches.}}",
+      "previous": "Previous",
+      "next": "{count, plural, =1 {Next 1} other {Next #}}",
+      "page": "Page {page} of {pages}"
     }
   },
   "status": {
