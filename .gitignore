@@ -47,3 +47,6 @@ next-env.d.ts
 /playwright-report/
 /screenshots
 docs/social_media/videos/node_modules/
+
+
+/screenshots
