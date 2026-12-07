@@ -39,6 +39,7 @@ vi.mock("next/cache", async (importOriginal) => {
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { updateProfileBasics } from "@/lib/profile/actions";
+import { countMatchesByCitizenship, searchProfilesQuery } from "@/db/queries/profiles";
 import {
   listPendingSuggestions,
   mergeTaxonomySuggestion,
@@ -252,5 +253,54 @@ describe("admin split with edited parts", () => {
     const res = await splitTaxonomySuggestion({ suggestionId: id, parts: ["Cashier", "N/A"] });
     expect(res.ok).toBe(false);
     await getDb().execute(sql`DELETE FROM taxonomy_suggestions WHERE id = ${id}`);
+  });
+});
+
+describe("the match itself ignores wording", () => {
+  // Profiles written straight to the table, as if they predate every
+  // tidy-up: nothing canonicalised them, and they must still be found.
+  async function foundWith(stored: string, secondary: string[] = []) {
+    await getDb()
+      .update(schema.profiles)
+      .set({ profession: stored, secondaryProfessions: secondary })
+      .where(eq(schema.profiles.id, original.id));
+    const { profiles } = await searchProfilesQuery(
+      { profession: target.label },
+      { recordEvent: false, limit: 200 },
+    );
+    return profiles.find((p) => p.handle === "andile-z");
+  }
+
+  test.each(["administrative clerk", "ADMINISTRATIVE  CLERK.", "admin-clerk", "Administrator", "office admin"])(
+    "a seeker stored as %s is found for the canonical profession",
+    async (stored) => {
+      expect(await foundWith(stored), stored).toBeTruthy();
+    },
+  );
+
+  test("a secondary profession in another wording counts too", async () => {
+    expect(await foundWith(cashierLabel, ["admin CLERK"])).toBeTruthy();
+  });
+
+  test("a different profession is still not matched", async () => {
+    expect(await foundWith(cashierLabel)).toBeUndefined();
+  });
+
+  test("the supply count agrees with the list", async () => {
+    await foundWith("administrator");
+    const filters = { profession: target.label };
+    const { total } = await searchProfilesQuery(filters, { recordEvent: false, limit: 200 });
+    const counted = await countMatchesByCitizenship(filters);
+    expect(counted.total).toBe(total);
+    expect(total).toBeGreaterThanOrEqual(1);
+  });
+
+  test("an employer can search by the alias as well", async () => {
+    await foundWith(target.label);
+    const { profiles } = await searchProfilesQuery(
+      { profession: "ADMIN clerk" },
+      { recordEvent: false, limit: 200 },
+    );
+    expect(profiles.some((p) => p.handle === "andile-z")).toBe(true);
   });
 });

@@ -351,7 +351,9 @@ export async function supplyHeatmapQuery(): Promise<HeatmapCell[]> {
         COUNT(*)::int AS supply,
         COALESCE(AVG(sebenza_freshness_confidence(p.status_confirmed_at)), 0)::numeric AS freshness
       FROM profiles p
-      LEFT JOIN professions prof ON lower(prof.label) = lower(p.profession)
+      LEFT JOIN professions prof
+        ON regexp_replace(lower(prof.label), '[^a-z0-9]+', '', 'g')
+         = regexp_replace(lower(p.profession), '[^a-z0-9]+', '', 'g')
       WHERE p.deleted_at IS NULL
       GROUP BY p.province, COALESCE(prof.label, p.profession)
       ORDER BY p.province ASC, supply DESC

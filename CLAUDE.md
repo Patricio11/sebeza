@@ -44,6 +44,10 @@ PROFILE_PROJECTS_PLAN, MOBILE_FIXES_2026_08_19, COACH_LAUNCH_CHECKLIST):**
   A profile save supersedes that seeker's other pending profession rows (autosave used to
   queue half-typed text). Any profession row can be split, with admin-edited parts; never
   auto-split on "and" or a comma ("Health and Safety Officer" is one profession).
+  Search and the vacancy match compare NORMALISED wording against every alias of the picked
+  profession (`professionMatchKeys` in `db/queries/profiles.ts`, index + backfill in 0083), so
+  never write `lower(p.profession) = lower(x)` again. Built-in everyday aliases live in
+  `CURATED_PROFESSION_ALIASES` (true equivalents only; a test proves none collide).
 - **Compass, 2026-12-06 rebuild (supersedes the demand line above where they differ):** only a
   search with `actor_org_id` (a verified employer) is demand, on EVERY reader (compass, /insights,
   city demand, curriculum, demand pulse). The page is a readiness header + four client tabs

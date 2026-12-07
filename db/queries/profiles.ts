@@ -24,7 +24,8 @@ import "server-only";
 import { sql, eq, desc, asc, and, isNull, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
-import { buildSkillMatcher } from "@/lib/skills/normalize";
+import { buildSkillMatcher, normalizeSkillText } from "@/lib/skills/normalize";
+import { buildProfessionResolver } from "@/lib/taxonomy/profession-normalize";
 import { logAccess } from "@/lib/audit";
 import type {
   PublicProfile,
@@ -83,7 +84,70 @@ function parsePgEnumArray(raw: unknown): string[] {
  * "kwazulu-natal" to "kwazulu natal" and matched nothing, and it still
  * counted paused, blocked and suspended profiles the list hides).
  */
-function buildSearchConditions(filters: SearchFilters, q: string) {
+/** SQL twin of `normalizeSkillText`: lowercase, letters and digits only.
+ *  Migration 0083 indexes this exact expression on profiles.profession. */
+function normSql(expr: ReturnType<typeof sql>) {
+  return sql`regexp_replace(lower(${expr}), '[^a-z0-9]+', '', 'g')`;
+}
+
+function keyList(keys: string[]) {
+  return sql.join(
+    keys.map((k) => sql`${k}`),
+    sql`, `,
+  );
+}
+
+/** Headline profession is one of these wordings. */
+function primaryProfessionMatch(keys: string[]) {
+  if (keys.length === 0) return sql`false`;
+  return sql`${normSql(sql`p.profession`)} IN (${keyList(keys)})`;
+}
+
+/** Headline OR any secondary profession is one of these wordings. */
+function anyProfessionMatch(keys: string[]) {
+  if (keys.length === 0) return sql`false`;
+  return sql`(
+    ${primaryProfessionMatch(keys)}
+    OR EXISTS (
+      SELECT 1 FROM unnest(p.secondary_professions) AS s
+      WHERE ${normSql(sql`s`)} IN (${keyList(keys)})
+    )
+  )`;
+}
+
+/**
+ * Every normalised wording that means the profession an employer picked:
+ * its label, the admin's "also known as" names and the built-in ones.
+ * A seeker who typed "admin clerk", "ADMIN CLERK." or "Administrator"
+ * is matched to "Administrative Clerk" even if nobody has tidied their
+ * profile yet. A taxonomy read failure falls back to the text itself.
+ */
+async function professionMatchKeys(
+  db: ReturnType<typeof getDb>,
+  text: string,
+): Promise<string[]> {
+  const fallback = normalizeSkillText(text);
+  try {
+    const rows = await db
+      .select({
+        slug: schema.professions.slug,
+        label: schema.professions.label,
+        aliases: schema.professions.aliases,
+      })
+      .from(schema.professions);
+    const keys = buildProfessionResolver(rows).matchKeys(text);
+    return keys.length > 0 ? keys : fallback ? [fallback] : [];
+  } catch {
+    return fallback ? [fallback] : [];
+  }
+}
+
+function buildSearchConditions(
+  filters: SearchFilters,
+  q: string,
+  /** From `professionMatchKeys`; omitted = the filter text only. */
+  professionKeys?: string[],
+) {
   // WHERE clauses  assembled conditionally so a missing filter doesn't
   // narrow the result set.
   const conditions = [sql`p.deleted_at IS NULL`];
@@ -131,12 +195,14 @@ function buildSearchConditions(filters: SearchFilters, q: string) {
     // the GIN index from migration 0048 covers the equality lookup
     // even with the LOWER() wrapper because we hash on the
     // canonical taxonomy LABELs (no case variants in the column).
-    conditions.push(sql`(
-      lower(p.profession) = lower(${filters.profession})
-      OR lower(${filters.profession}) = ANY(
-        SELECT lower(s) FROM unnest(p.secondary_professions) AS s
-      )
-    )`);
+    //
+    // 2026-12-07: wording-blind. Case, spaces and symbols are ignored
+    // and every alias of the picked profession counts.
+    conditions.push(
+      anyProfessionMatch(
+        professionKeys ?? [normalizeSkillText(filters.profession)],
+      ),
+    );
   }
   if (filters.city) {
     const label = filters.city.replace(/-/g, " ");
@@ -382,11 +448,14 @@ export async function searchProfilesQuery(
   // BY's `primary_match ASC` becomes a no-op when the filter is
   // absent). Citizen-Visibility Rule still ranks above this
   // the ORDER BY puts citizen_group first.
-  const primaryMatchKey = filters.profession
-    ? sql`CASE WHEN lower(p.profession) = lower(${filters.profession}) THEN 0 ELSE 1 END`
+  const professionKeys = filters.profession
+    ? await professionMatchKeys(db, filters.profession)
+    : undefined;
+  const primaryMatchKey = professionKeys
+    ? sql`CASE WHEN ${primaryProfessionMatch(professionKeys)} THEN 0 ELSE 1 END`
     : sql`0`;
 
-  const conditions = buildSearchConditions(filters, q);
+  const conditions = buildSearchConditions(filters, q, professionKeys);
 
   // How many of the vacancy's required skills this profile holds. Zero
   // when the caller passed no skill set (public /search). With
@@ -427,12 +496,7 @@ export async function searchProfilesQuery(
   // already in `conditions` and apply to close matches unchanged.
   const close = options.closeTo;
   const closeProfessionMatch = close
-    ? sql`(
-        lower(p.profession) = lower(${close.profession})
-        OR lower(${close.profession}) = ANY(
-          SELECT lower(s) FROM unnest(p.secondary_professions) AS s
-        )
-      )`
+    ? anyProfessionMatch(await professionMatchKeys(db, close.profession))
     : sql`false`;
   if (close) {
     const exact = close.seniority
@@ -705,7 +769,13 @@ export async function countMatchesByCitizenship(
       // keep the raw query
     }
   }
-  const conditions = buildSearchConditions(filters, q);
+  const conditions = buildSearchConditions(
+    filters,
+    q,
+    filters.profession
+      ? await professionMatchKeys(db, filters.profession)
+      : undefined,
+  );
   const whereClause = sql.join(conditions, sql` AND `);
 
   const result = await db.execute(sql`

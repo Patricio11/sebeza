@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { PROFESSIONS } from "@/lib/mock/taxonomy";
 import {
+  CURATED_PROFESSION_ALIASES,
   buildProfessionResolver,
   guessProfessionParts,
   isPlaceholderProfession,
@@ -101,5 +103,57 @@ describe("skill aliases from the taxonomy", () => {
     expect(matcher.expandQueryText("fast-moving consumer goods")).not.toBe(
       "fast-moving consumer goods",
     );
+  });
+});
+
+describe("built-in profession aliases", () => {
+  const resolver = buildProfessionResolver(PROFESSIONS);
+  const label = (slug: string) => PROFESSIONS.find((p) => p.slug === slug)!.label;
+
+  test("every key is a real profession", () => {
+    for (const slug of Object.keys(CURATED_PROFESSION_ALIASES)) {
+      expect(PROFESSIONS.some((p) => p.slug === slug), slug).toBe(true);
+    }
+  });
+
+  test("no alias is claimed by two professions or shadows a label", () => {
+    for (const [slug, aliases] of Object.entries(CURATED_PROFESSION_ALIASES)) {
+      for (const a of aliases) {
+        expect(resolver.resolve(a), `${slug}: ${a}`).toBe(label(slug));
+      }
+    }
+  });
+
+  test.each([
+    ["administrator", "admin-clerk"],
+    ["Admin Clerk", "admin-clerk"],
+    ["ADMIN CLERK.", "admin-clerk"],
+    ["hr", "hr-practitioner"],
+    ["Human Resources", "hr-practitioner"],
+    ["it support", "help-desk"],
+    ["waitress", "waitstaff"],
+    ["security guard", "security-officer"],
+    ["cooking", "cook"],
+    ["cleaning", "cleaner"],
+    ["cashier", "cashier"],
+  ])("%s lands on %s", (typed, slug) => {
+    expect(resolver.resolve(typed)).toBe(label(slug));
+  });
+
+  test("a different job is never folded in", () => {
+    expect(resolver.resolve("Diesel Mechanic")).toBeNull();
+    expect(resolver.resolve("Petrol Attendant")).toBeNull();
+    expect(resolver.resolve("Legal Secretary")).toBe("Legal Secretary");
+  });
+
+  test("match keys cover the label and every wording of it", () => {
+    const keys = resolver.matchKeys("Administrative Clerk");
+    expect(keys).toContain("administrativeclerk");
+    expect(keys).toContain("adminclerk");
+    expect(keys).toContain("administrator");
+    // Asking by an alias gives the same set.
+    expect(resolver.matchKeys("ADMIN clerk").sort()).toEqual([...keys].sort());
+    // Unknown text only matches itself.
+    expect(resolver.matchKeys("Petrol Attendant")).toEqual(["petrolattendant"]);
   });
 });
