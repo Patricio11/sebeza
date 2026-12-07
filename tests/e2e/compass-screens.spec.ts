@@ -101,9 +101,21 @@ test("admin: draft-with-AI panel with a pending draft card", async ({ page }) =>
 
   await page.goto("/en/admin/learning-paths");
   await expect(page.getByText("Draft catalogue entries with AI")).toBeVisible();
-  // Draft fields render as editable inputs, not text nodes.
-  await expect(page.getByLabel("Title").first()).toHaveValue(
-    "Python for Data Careers (free)",
-  );
+  // The draft waits in the review list and opens in the review dialog,
+  // where its fields are editable inputs, not text nodes.
+  await page.waitForLoadState("networkidle");
+  await page
+    .getByRole("button", { name: /accept all/i })
+    .click({ timeout: 5_000 })
+    .catch(() => {});
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Python for Data Careers (free)" })
+    .getByRole("button", { name: "Review" })
+    .first()
+    .click();
+  await expect(
+    page.locator('[role="dialog"][aria-labelledby]').getByLabel("Course title"),
+  ).toHaveValue("Python for Data Careers (free)");
   await page.screenshot({ path: `${OUT}/03-admin-draft-panel.png` });
 });

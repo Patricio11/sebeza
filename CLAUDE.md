@@ -174,3 +174,12 @@ npm run test:e2e     # Playwright (Docker test Postgres + .env.test.local)
 ## When in doubt
 Rule wins over instinct. If a "wow" instinct conflicts with No-Flash, POPIA-First, or
 Verification-Honesty, the rule wins. Read `docs/TO_START_EVERY_SESSION.md` again.
+
+## AI drafts and review dialogs (2026-12-07)
+
+- Every admin "draft with AI" screen follows one flow: say what is happening while the model works, then put the result in a **"Drafts waiting for your review"** list on the same page (new rows tagged New), and open each draft in the wide review dialog. Never leave a bare one-line notice or an unlabelled card under the button.
+- `BrandDialog maxWidth="wide"` is the review workspace (about 80% of the screen on md+, nearly full height on phones, pinned header and footer, close button). Use it for anything the admin must read, edit and then decide on.
+- `components/feature/admin/LearningPathFields.tsx` is the one labelled course form (live paths and AI course drafts). Skills come from the taxonomy picker, never a comma-separated text box.
+- Blueprint batches run client-side, one `requestBlueprintDraft` per profession, with live per-profession status and the failure reason; `fatal` stops the batch. The page lists every profession's pending draft, not only the selected one.
+- `updateLearningPath(id, input, { verify: true })` saves and stamps verification in one write. A plain save never touches `lastVerifiedAt`.
+- E2E: the page can hold other dialogs (cookie banner, mobile nav sheet); target the review dialog with `[role="dialog"][aria-labelledby]`.

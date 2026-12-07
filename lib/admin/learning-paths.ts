@@ -49,6 +49,29 @@ const pathInput = z.object({
 
 export type PathInput = z.input<typeof pathInput>;
 
+const FIELD_NAMES: Record<string, string> = {
+  title: "Course title",
+  provider: "Provider",
+  providerKind: "Provider type",
+  cost: "Cost",
+  costNote: "Cost note",
+  outcome: "What the seeker walks away with",
+  durationWeeks: "Duration",
+  unlocksSkills: "Skills",
+  url: "Course link",
+};
+
+/** Name the field that failed, so the admin is not left guessing. */
+function describeIssue(error: z.ZodError): string {
+  const issue = error.issues[0];
+  const key = String(issue?.path[0] ?? "");
+  if (key === "url") return "Course link: use a full link starting with https://, or leave it empty.";
+  const name = FIELD_NAMES[key];
+  return name
+    ? `${name}: check this field and try again.`
+    : "Check the details and try again.";
+}
+
 function slugifyId(title: string): string {
   const base = title
     .toLowerCase()
@@ -68,7 +91,7 @@ export async function createLearningPath(
 ): Promise<AdminPathResult> {
   const admin = await verifyAdmin();
   const parsed = pathInput.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Invalid path details." };
+  if (!parsed.success) return { ok: false, error: describeIssue(parsed.error) };
   const v = parsed.data;
 
   const db = getDb();
@@ -102,14 +125,20 @@ export async function createLearningPath(
   return { ok: true, id };
 }
 
+/**
+ * Save edits. With `verify`, the same write also stamps the path as
+ * re-verified (the admin reviewed and confirmed it in one step).
+ */
 export async function updateLearningPath(
   id: string,
   input: PathInput,
+  opts?: { verify?: boolean },
 ): Promise<AdminPathResult> {
   const admin = await verifyAdmin();
   const parsed = pathInput.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Invalid path details." };
+  if (!parsed.success) return { ok: false, error: describeIssue(parsed.error) };
   const v = parsed.data;
+  const verify = opts?.verify === true;
 
   const db = getDb();
   await db
@@ -125,7 +154,8 @@ export async function updateLearningPath(
       unlocksSkills: await linkSkillNames(v.unlocksSkills),
       national: v.national,
       url: v.url ? v.url : null,
-      sebenzaReviewed: v.sebenzaReviewed,
+      sebenzaReviewed: verify ? true : v.sebenzaReviewed,
+      ...(verify ? { lastVerifiedAt: new Date() } : {}),
     })
     .where(eq(schema.learningPaths.id, id));
 
@@ -133,7 +163,7 @@ export async function updateLearningPath(
     kind: "admin.learning_path.edit",
     actor: admin.id,
     subject: id,
-    meta: { action: "update", title: v.title },
+    meta: { action: verify ? "update+verify" : "update", title: v.title },
   });
   revalidate();
   return { ok: true, id };

@@ -67,6 +67,13 @@ export function CurriculumQueueManager({
   killSwitchOn,
   hasActiveProvider,
 }: Props) {
+  // Queue ids from before the latest import: rows not in here afterwards
+  // are the ones that import landed, and get a "New" tag.
+  const [baseline, setBaseline] = useState<string[] | null>(null);
+  const fresh = baseline
+    ? queue.filter((r) => !baseline.includes(r.id)).map((r) => r.id)
+    : [];
+
   return (
     <div className="space-y-10">
       <BulkImportPanel
@@ -74,9 +81,16 @@ export function CurriculumQueueManager({
         killSwitchOn={killSwitchOn}
         hasActiveProvider={hasActiveProvider}
         institutions={institutions}
+        queueIds={queue.map((r) => r.id)}
+        onLanded={setBaseline}
       />
 
-      <QueuePanel queue={queue} institutions={institutions} skills={skills} />
+      <QueuePanel
+        queue={queue}
+        institutions={institutions}
+        skills={skills}
+        freshIds={fresh}
+      />
 
       <ProvenancePanel rows={recentApproved} />
     </div>
@@ -90,11 +104,15 @@ function BulkImportPanel({
   killSwitchOn,
   hasActiveProvider,
   institutions,
+  queueIds,
+  onLanded,
 }: {
   available: boolean;
   killSwitchOn: boolean;
   hasActiveProvider: boolean;
   institutions: { slug: string; label: string }[];
+  queueIds: string[];
+  onLanded: (idsBefore: string[]) => void;
 }) {
   const [moduleLabel, setModuleLabel] = useState("");
   const [institutionSlug, setInstitutionSlug] = useState("");
@@ -102,10 +120,14 @@ function BulkImportPanel({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
+  const [landed, setLanded] = useState(0);
+  const [cost, setCost] = useState<string | null>(null);
 
   function submit() {
     setError(null);
     setSummary(null);
+    const before = queueIds;
+    const label = moduleLabel;
     startTransition(async () => {
       const res = await bulkImportSyllabus({
         moduleLabel,
@@ -116,8 +138,15 @@ function BulkImportPanel({
         setError(res.message);
         return;
       }
+      onLanded(before);
+      setLanded(res.inserted);
       setSummary(
-        `Landed ${res.inserted} suggestions · dropped ${res.droppedHallucinations} hallucination(s) · ${res.tokenCount} tokens · est R ${res.estZarCost.toFixed(2)}.`,
+        res.inserted > 0
+          ? `${res.inserted} skill suggestion${res.inserted === 1 ? "" : "s"} for "${label}" ${res.inserted === 1 ? "is" : "are"} in the pending queue below, marked New. Nothing counts for seekers until you approve each one.`
+          : `The model found no skills for "${label}" that are in the skills list, so nothing was added. Try a fuller syllabus, or add the rows by hand in the queue below.`,
+      );
+      setCost(
+        `${res.droppedHallucinations} invented skill${res.droppedHallucinations === 1 ? "" : "s"} dropped · ${res.tokenCount} tokens · est R ${res.estZarCost.toFixed(2)}`,
       );
       setSyllabusText("");
       setModuleLabel("");
@@ -191,14 +220,45 @@ function BulkImportPanel({
             className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--color-ink)] bg-[color:var(--color-ink)] px-3 py-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[color:var(--color-surface)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {pending && <Loader2 className="size-3 animate-spin" aria-hidden />}
-            Dispatch to LLM
+            {pending ? "Reading the syllabus…" : "Dispatch to LLM"}
           </button>
         </div>
       </fieldset>
-      {summary && (
-        <p className="mt-3 text-xs text-[color:var(--color-positive)]">
-          {summary}
+      {pending && (
+        <p role="status" className="mt-3 text-sm text-[color:var(--color-ink-soft)]">
+          The model is reading the syllabus. This usually takes under a
+          minute; the suggestions land in the pending queue below.
         </p>
+      )}
+      {summary && !pending && (
+        <div
+          role="status"
+          className={`mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border px-4 py-3 text-sm text-[color:var(--color-ink)] ${
+            landed > 0
+              ? "border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)]"
+              : "border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)]"
+          }`}
+        >
+          <div className="min-w-0">
+            <p>{summary}</p>
+            {cost && (
+              <p className="mt-1 text-xs text-[color:var(--color-ink-soft)]">
+                {cost}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById("curriculum-pending-queue")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+            className="inline-flex min-h-9 items-center rounded-[var(--radius-pill)] bg-[color:var(--color-brand)] px-4 text-sm font-medium text-white"
+          >
+            {landed > 0 ? "Go to the queue" : "Open the queue"}
+          </button>
+        </div>
       )}
       {error && (
         <p className="mt-3 text-xs text-[color:var(--color-warning)]">
@@ -215,17 +275,24 @@ function QueuePanel({
   queue,
   institutions,
   skills,
+  freshIds,
 }: {
   queue: QueueRow[];
   institutions: { slug: string; label: string }[];
   skills: { slug: string; label: string }[];
+  freshIds: string[];
 }) {
   const [addOpen, setAddOpen] = useState(false);
 
   return (
-    <section>
+    <section id="curriculum-pending-queue" className="scroll-mt-24">
       <div className="mb-3 flex items-center justify-between border-b-2 border-[color:var(--color-ink)] pb-2">
-        <h2 className="font-display text-xl">Pending queue</h2>
+        <h2 className="font-display text-xl">
+          Pending queue{" "}
+          <span className="tabular text-sm text-[color:var(--color-ink-soft)]">
+            {queue.length}
+          </span>
+        </h2>
         <button
           type="button"
           onClick={() => setAddOpen((o) => !o)}
@@ -252,7 +319,12 @@ function QueuePanel({
       ) : (
         <ul className="grid gap-3">
           {queue.map((row) => (
-            <QueueRowCard key={row.id} row={row} institutions={institutions} />
+            <QueueRowCard
+              key={row.id}
+              row={row}
+              institutions={institutions}
+              isNew={freshIds.includes(row.id)}
+            />
           ))}
         </ul>
       )}
@@ -263,9 +335,11 @@ function QueuePanel({
 function QueueRowCard({
   row,
   institutions,
+  isNew = false,
 }: {
   row: QueueRow;
   institutions: { slug: string; label: string }[];
+  isNew?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -310,10 +384,21 @@ function QueueRowCard({
   }
 
   return (
-    <li className="rounded-[var(--radius-md)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-4">
+    <li
+      className={`rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] p-4 ${
+        isNew
+          ? "border-[color:var(--color-brand)]"
+          : "border-[color:var(--color-hairline)]"
+      }`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm">
+            {isNew && (
+              <span className="mr-2 rounded-[var(--radius-pill)] bg-[color:var(--color-brand)] px-2 py-0.5 align-middle text-[0.6rem] uppercase tracking-[0.16em] text-white">
+                New
+              </span>
+            )}
             <span className="font-medium">{row.moduleLabel}</span>
             <span className="text-[color:var(--color-ink-soft)]"> → </span>
             <span>{row.skillLabel ?? row.skillSlug}</span>

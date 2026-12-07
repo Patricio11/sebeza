@@ -15,10 +15,7 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { verifyAdmin } from "@/lib/auth/dal";
 import { logAccess } from "@/lib/audit";
-import {
-  STARTER_BLUEPRINTS,
-  starterBlueprintFor,
-} from "@/lib/blueprints/catalogue";
+import { STARTER_BLUEPRINTS } from "@/lib/blueprints/catalogue";
 import {
   draftBlueprint,
   blueprintDraftSchema,
@@ -215,7 +212,10 @@ export async function removeBlueprintRow(input: {
 
 export async function requestBlueprintDraft(input: {
   professionSlug: string;
-}): Promise<ActionResult<{ draftId: string }>> {
+}): Promise<
+  | { ok: true; draftId: string }
+  | { ok: false; message: string; fatal?: boolean }
+> {
   const admin = await verifyAdmin();
   const slug = input?.professionSlug?.trim();
   if (!slug) return fail("Pick a profession.");
@@ -232,75 +232,18 @@ export async function requestBlueprintDraft(input: {
     callerUserId: admin.id,
     callerRole: admin.role,
   });
-  if (!res.ok) return fail(res.reason);
-  revalidatePath("/admin/blueprints");
-  return { ok: true, draftId: res.draftId };
-}
-
-/**
- * Draft the next N professions that have neither live rows nor a starter
- * entry. Sequential, capped, admin-triggered: N model calls at most.
- */
-export async function draftMissingBlueprints(input: {
-  limit: number;
-}): Promise<
-  ActionResult<{ drafted: number; failed: number; remaining: number }>
-> {
-  const admin = await verifyAdmin();
-  const limit = Math.max(
-    1,
-    Math.min(10, Math.floor(Number(input?.limit ?? 5))),
-  );
-  const db = getDb();
-  const professions = await db
-    .select({ slug: schema.professions.slug, label: schema.professions.label })
-    .from(schema.professions);
-  const live = new Set(
-    (
-      await db
-        .selectDistinct({ p: schema.professionSkillBlueprints.professionSlug })
-        .from(schema.professionSkillBlueprints)
-    ).map((r) => r.p),
-  );
-  const pendingDrafts = new Set(
-    (
-      await db
-        .select({ p: schema.blueprintDrafts.professionSlug })
-        .from(schema.blueprintDrafts)
-        .where(eq(schema.blueprintDrafts.state, "pending"))
-    ).map((r) => r.p),
-  );
-  const missing = professions.filter(
-    (p) =>
-      !live.has(p.slug) &&
-      !pendingDrafts.has(p.slug) &&
-      starterBlueprintFor(p.slug).length === 0,
-  );
-  let drafted = 0;
-  let failed = 0;
-  for (const p of missing.slice(0, limit)) {
-    const res = await draftBlueprint({
-      professionSlug: p.slug,
-      professionLabel: p.label,
-      callerUserId: admin.id,
-      callerRole: admin.role,
-    });
-    if (res.ok) drafted++;
-    else {
-      failed++;
-      // A switched-off provider or an exhausted budget fails every call
-      // the same way; stop after the first such failure instead of burning
-      // the batch.
-      if (/switch is OFF|budget|No active|credentials/i.test(res.reason)) break;
-    }
+  if (!res.ok) {
+    // A switched-off provider or an exhausted budget fails every call the
+    // same way. `fatal` tells a batch to stop instead of burning through
+    // the rest of its list.
+    return {
+      ok: false,
+      message: res.reason,
+      fatal: /switch is OFF|budget|No active|credentials/i.test(res.reason),
+    };
   }
   revalidatePath("/admin/blueprints");
-  return {
-    ok: true,
-    drafted,
-    failed,
-    remaining: Math.max(0, missing.length - drafted),
-  };
+  return { ok: true, draftId: res.draftId };
 }
 
 export async function approveBlueprintDraft(input: {
@@ -408,6 +351,21 @@ export async function approveBlueprintDraft(input: {
         resolvedAt: new Date(),
       })
       .where(eq(schema.blueprintDrafts.id, draft.id));
+    // An older draft for the same profession (from before a redraft) must
+    // not resurface in the review list once this one is resolved.
+    await tx
+      .update(schema.blueprintDrafts)
+      .set({
+        state: "rejected",
+        resolvedByUserId: admin.id,
+        resolvedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(schema.blueprintDrafts.professionSlug, draft.professionSlug),
+          eq(schema.blueprintDrafts.state, "pending"),
+        ),
+      );
   });
   await logAccess({
     kind: "blueprint.draft.approve",
@@ -446,6 +404,19 @@ export async function rejectBlueprintDraft(input: {
     )
     .returning({ p: schema.blueprintDrafts.professionSlug });
   if (updated.length === 0) return fail("Draft not found or already resolved.");
+  await db
+    .update(schema.blueprintDrafts)
+    .set({
+      state: "rejected",
+      resolvedByUserId: admin.id,
+      resolvedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(schema.blueprintDrafts.professionSlug, updated[0]!.p),
+        eq(schema.blueprintDrafts.state, "pending"),
+      ),
+    );
   await logAccess({
     kind: "blueprint.draft.reject",
     actor: admin.id,
@@ -456,19 +427,23 @@ export async function rejectBlueprintDraft(input: {
   return { ok: true };
 }
 
-/** Latest pending draft for a profession (server-side read for the page). */
-export async function latestPendingDraft(professionSlug: string) {
+/**
+ * Every profession's latest pending draft (server-side read for the page),
+ * oldest first so the review list reads in the order drafts were made.
+ */
+export async function listPendingBlueprintDrafts() {
   await verifyAdmin();
-  const [row] = await getDb()
+  const rows = await getDb()
     .select()
     .from(schema.blueprintDrafts)
-    .where(
-      and(
-        eq(schema.blueprintDrafts.professionSlug, professionSlug),
-        eq(schema.blueprintDrafts.state, "pending"),
-      ),
-    )
+    .where(eq(schema.blueprintDrafts.state, "pending"))
     .orderBy(desc(schema.blueprintDrafts.createdAt))
-    .limit(1);
-  return row ?? null;
+    .limit(300);
+  const seen = new Set<string>();
+  const latest = rows.filter((r) => {
+    if (seen.has(r.professionSlug)) return false;
+    seen.add(r.professionSlug);
+    return true;
+  });
+  return latest.reverse();
 }

@@ -72,7 +72,7 @@ export default async function AdminLearningPathsPage({
         drafts={await listCatalogDrafts()}
         coverage={coverage}
       />
-      <LearningPathsManager paths={paths} />
+      <LearningPathsManager paths={paths} skills={skills} />
     </DashboardMasthead>
   );
 }

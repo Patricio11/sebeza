@@ -14,7 +14,7 @@ import {
   BlueprintDraftPanel,
   type BlueprintDraftDto,
 } from "@/components/feature/admin/BlueprintDraftPanel";
-import { latestPendingDraft } from "@/lib/admin/blueprints";
+import { listPendingBlueprintDrafts } from "@/lib/admin/blueprints";
 import { blueprintDraftSchema } from "@/lib/blueprints/draft-parser";
 
 /**
@@ -80,29 +80,37 @@ export default async function AdminBlueprintsPage({
           live: false,
         }));
   const liveCount = coverage.filter((c) => c.dbRows > 0).length;
+  const labelByProfession = new Map(coverage.map((c) => [c.slug, c.label]));
+  const liveRowsByProfession = new Map(coverage.map((c) => [c.slug, c.dbRows]));
+  const drafts: BlueprintDraftDto[] = (await listPendingBlueprintDrafts())
+    .map((row): BlueprintDraftDto | null => {
+      const parsed = blueprintDraftSchema.safeParse(row.payload);
+      if (!parsed.success) return null;
+      return {
+        id: row.id,
+        professionSlug: row.professionSlug,
+        professionLabel:
+          labelByProfession.get(row.professionSlug) ?? row.professionSlug,
+        liveRows: liveRowsByProfession.get(row.professionSlug) ?? 0,
+        rawModel: row.rawModel,
+        createdAt: row.createdAt.toISOString(),
+        payload: {
+          core: parsed.data.core,
+          expected: parsed.data.expected,
+          tracks: parsed.data.tracks,
+          proveIt: parsed.data.proveIt ?? {},
+          newSkills: parsed.data.newSkills,
+        },
+      };
+    })
+    .filter((d): d is BlueprintDraftDto => d !== null);
+  const drafted = new Set(drafts.map((d) => d.professionSlug));
+  // No live rows, no starter entry and no draft waiting: still to do.
   const missing = coverage
-    .filter((c) => c.dbRows === 0 && c.starterRows === 0)
+    .filter(
+      (c) => c.dbRows === 0 && c.starterRows === 0 && !drafted.has(c.slug),
+    )
     .map((c) => ({ slug: c.slug, label: c.label }));
-  const pendingRow = selected ? await latestPendingDraft(selected) : null;
-  const draftParsed = pendingRow
-    ? blueprintDraftSchema.safeParse(pendingRow.payload)
-    : null;
-  const draft: BlueprintDraftDto | null =
-    pendingRow && draftParsed?.success
-      ? {
-          id: pendingRow.id,
-          professionSlug: pendingRow.professionSlug,
-          rawModel: pendingRow.rawModel,
-          createdAt: pendingRow.createdAt.toISOString(),
-          payload: {
-            core: draftParsed.data.core,
-            expected: draftParsed.data.expected,
-            tracks: draftParsed.data.tracks,
-            proveIt: draftParsed.data.proveIt ?? {},
-            newSkills: draftParsed.data.newSkills,
-          },
-        }
-      : null;
   const selectedLabel =
     coverage.find((c) => c.slug === selected)?.label ?? selected;
 
@@ -118,7 +126,7 @@ export default async function AdminBlueprintsPage({
           selected={selected}
           selectedLabel={selectedLabel}
           hasRows={dbRows.length > 0}
-          draft={draft}
+          drafts={drafts}
           labels={Object.fromEntries(labelBySlug)}
           missing={missing}
         />
@@ -129,6 +137,7 @@ export default async function AdminBlueprintsPage({
         selected={selected}
         rows={rows}
         skills={skills}
+        draftWaiting={[...drafted]}
       />
     </DashboardMasthead>
   );

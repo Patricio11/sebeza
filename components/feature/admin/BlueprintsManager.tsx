@@ -41,6 +41,8 @@ interface Props {
   selected: string;
   rows: BlueprintRowDto[];
   skills: Array<{ slug: string; label: string }>;
+  /** Profession slugs with an AI draft waiting for review. */
+  draftWaiting?: string[];
 }
 
 const TIERS = [
@@ -158,6 +160,7 @@ export function BlueprintsManager({
   selected,
   rows,
   skills,
+  draftWaiting = [],
 }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -240,10 +243,13 @@ export function BlueprintsManager({
             options={coverage.map((c) => ({
               value: c.slug,
               label: c.label,
-              hint:
-                c.dbRows > 0
+              hint: draftWaiting.includes(c.slug)
+                ? "AI draft waiting"
+                : c.dbRows > 0
                   ? `${c.dbRows} live`
-                  : `${c.starterRows} in starter`,
+                  : c.starterRows > 0
+                    ? `${c.starterRows} in starter`
+                    : "no blueprint yet",
             }))}
           />
         </div>

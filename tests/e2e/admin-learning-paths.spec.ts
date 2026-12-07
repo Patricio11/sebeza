@@ -36,9 +36,17 @@ test.afterAll(async () => {
   if (!sql) return;
   // Restore: every path fresh + active.
   await sql`UPDATE learning_paths SET last_verified_at = now(), deleted_at = NULL`;
+  await sql`UPDATE learning_paths SET cost_note = NULL WHERE cost_note = 'Checked by e2e'`;
   await sql.end();
   sql = null;
 });
+
+async function dismissCookies(page: Page): Promise<void> {
+  await page
+    .getByRole("button", { name: /accept all/i })
+    .click({ timeout: 5_000 })
+    .catch(() => {});
+}
 
 async function signInAdmin(page: Page): Promise<void> {
   await page.goto("/en/sign-in");
@@ -48,7 +56,7 @@ async function signInAdmin(page: Page): Promise<void> {
   await page.waitForURL(/\/admin/, { timeout: 30_000 });
 }
 
-test("admin re-verifies a stale path and it clears the rail", async ({
+test("admin opens a stale path, reviews it and marks it verified", async ({
   page,
 }) => {
   await signInAdmin(page);
@@ -57,15 +65,53 @@ test("admin re-verifies a stale path and it clears the rail", async ({
   await expect(
     page.getByRole("heading", { name: "Needs re-verification" }),
   ).toBeVisible();
-  const verifyNow = page.getByRole("button", { name: /verify now/i });
-  await expect(verifyNow.first()).toBeVisible();
-  const staleBefore = await verifyNow.count();
+  const review = page.getByRole("button", { name: /review and verify/i });
+  await expect(review.first()).toBeVisible();
+  const staleBefore = Number(
+    (
+      await sql!<{ n: number }[]>`
+        SELECT count(*)::int AS n FROM learning_paths
+        WHERE deleted_at IS NULL
+          AND (last_verified_at IS NULL OR last_verified_at < now() - interval '90 days')`
+    )[0]!.n,
+  );
+  expect(staleBefore).toBeGreaterThan(0);
 
-  await verifyNow.first().click();
+  await page.waitForLoadState("networkidle");
+  await dismissCookies(page);
+  await review.first().click();
 
-  // After re-verification the rail loses that path. Count-based + a generous
-  // timeout (the first server action on a cold worker can be slow).
-  await expect(verifyNow).toHaveCount(staleBefore - 1, { timeout: 30_000 });
+  // The review workspace: every field labelled, the course check beside it.
+  const dialog = page.locator('[role="dialog"][aria-labelledby]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("Course title")).toBeVisible();
+  await expect(dialog.getByLabel("Provider", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Check the course itself")).toBeVisible();
+  await expect(dialog.getByText("Last verified")).toBeVisible();
+
+  // Edit a detail and verify in the same step.
+  await dialog.getByLabel(/Cost note/).fill("Checked by e2e");
+  await dialog.getByRole("button", { name: /save and mark verified/i }).click();
+
+  await expect
+    .poll(
+      async () =>
+        Number(
+          (
+            await sql!<{ n: number }[]>`
+              SELECT count(*)::int AS n FROM learning_paths
+              WHERE deleted_at IS NULL
+                AND (last_verified_at IS NULL OR last_verified_at < now() - interval '90 days')`
+          )[0]!.n,
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe(staleBefore - 1);
+  const saved = await sql!<{ n: number }[]>`
+    SELECT count(*)::int AS n FROM learning_paths
+    WHERE cost_note = 'Checked by e2e' AND sebenza_reviewed`;
+  expect(Number(saved[0]!.n)).toBeGreaterThan(0);
+  await expect(page.getByText(/^Verified "/)).toBeVisible({ timeout: 15_000 });
 });
 
 test("admin can remove and restore a path", async ({ page }) => {

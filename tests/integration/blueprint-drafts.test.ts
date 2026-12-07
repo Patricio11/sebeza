@@ -28,6 +28,7 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import {
   approveBlueprintDraft,
+  listPendingBlueprintDrafts,
   rejectBlueprintDraft,
 } from "@/lib/admin/blueprints";
 import { getBlueprintRows } from "@/db/queries/blueprints";
@@ -144,5 +145,44 @@ describe("blueprint drafts", () => {
         ),
       );
     expect(rows.length).toBe(0);
+  });
+
+  test("the review list holds one draft per profession, and resolving it clears the older ones", async () => {
+    const payload = {
+      core: ["git", "sql", "excel"],
+      expected: [],
+      tracks: [],
+      proveIt: {},
+      newSkills: [],
+    };
+    // A draft, then a redraft of the same profession.
+    await db.insert(schema.blueprintDrafts).values([
+      {
+        id: "bd_test_old",
+        professionSlug: PROFESSION,
+        state: "pending",
+        createdByUserId: ADMIN.id,
+        payload,
+        createdAt: new Date(Date.now() - 60_000),
+      },
+      {
+        id: "bd_test_new",
+        professionSlug: PROFESSION,
+        state: "pending",
+        createdByUserId: ADMIN.id,
+        payload,
+      },
+    ]);
+    const listed = (await listPendingBlueprintDrafts()).filter(
+      (d) => d.professionSlug === PROFESSION,
+    );
+    expect(listed.map((d) => d.id)).toEqual(["bd_test_new"]);
+
+    const rej = await rejectBlueprintDraft({ id: "bd_test_new" });
+    expect(rej.ok).toBe(true);
+    const after = (await listPendingBlueprintDrafts()).filter(
+      (d) => d.professionSlug === PROFESSION,
+    );
+    expect(after).toEqual([]);
   });
 });
