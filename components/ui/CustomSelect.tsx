@@ -383,7 +383,7 @@ export function CustomSelect({
                     : undefined
                 }
                 onKeyDown={onListKey}
-                className="max-h-[calc(80vh-4rem)] overflow-y-auto py-1 outline-none md:max-h-[calc(var(--cs-max-h)-0.75rem)]"
+                className="dropdown-scroll max-h-[calc(80vh-4rem)] overflow-y-auto py-1 outline-none md:max-h-[calc(var(--cs-max-h)-0.75rem)]"
               >
                 {options.map((opt, i) => {
                   const isSelected = opt.value === value;

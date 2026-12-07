@@ -439,7 +439,7 @@ export function ComboboxField({
               "z-[46] flex flex-col " +
               "fixed inset-x-0 bottom-0 max-h-[80vh] rounded-t-[var(--radius-md)] " +
               "md:absolute md:inset-x-auto md:bottom-auto md:mt-2 md:w-full md:max-w-[420px] md:max-h-[360px] md:rounded-[var(--radius-md)] " +
-              "border-2 border-[color:var(--color-ink)] bg-[color:var(--color-paper)] shadow-2xl"
+              "overflow-hidden border-2 border-[color:var(--color-ink)] bg-[color:var(--color-paper)] shadow-2xl"
             }
           >
             {/* Search input */}
@@ -486,7 +486,7 @@ export function ComboboxField({
             <ul
               role="listbox"
               aria-label={label}
-              className="flex-1 overflow-y-auto py-1"
+              className="dropdown-scroll flex-1 overflow-y-auto py-1"
             >
               {filtered.length === 0 ? (
                 <li className="px-3 py-6 text-center text-xs text-[color:var(--color-ink-soft)]">

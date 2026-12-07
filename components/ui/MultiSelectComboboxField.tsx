@@ -501,7 +501,7 @@ export function MultiSelectComboboxField({
           id={listboxId}
           role="listbox"
           aria-multiselectable="true"
-          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] shadow-press"
+          className="dropdown-scroll absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-[var(--radius-sm)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] shadow-press"
         >
           {flat.length === 0 && !showOther && (
             <p className="px-3 py-3 text-xs text-[color:var(--color-ink-soft)]">

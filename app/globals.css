@@ -357,3 +357,34 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Dropdown lists (CustomSelect, ComboboxField, MultiSelectComboboxField).
+   The native scrollbar is square with arrow buttons, and it sat in the
+   rounded corners of the panel looking chopped off. A thin, button-less
+   thumb inset from the edge keeps the corners clean. */
+/* Firefox has no ::-webkit-scrollbar; Chromium would let these standard
+   properties override the rules below, so they are Firefox-only. */
+@supports not selector(::-webkit-scrollbar) {
+  .dropdown-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-soft) transparent;
+  }
+}
+.dropdown-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.dropdown-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.dropdown-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 8px;
+}
+.dropdown-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--color-ink-soft);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
