@@ -59,7 +59,7 @@ export default async function TalentDirectoryPage({
       <SiteHeader />
       <main id="main" className="bg-[color:var(--color-paper)]">
         <section className="border-b-2 border-[color:var(--color-ink)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[1100px] px-5 py-12 md:py-16">
+          <div className="mx-auto max-w-[1320px] px-5 py-12 md:px-10 md:py-16">
             <DirectoryEyebrow>{t("indexEyebrow")}</DirectoryEyebrow>
             <h1 className="mt-4 max-w-3xl font-display text-4xl leading-[1.04] tracking-[-0.02em] md:text-5xl">
               {t("indexH1")}
@@ -76,7 +76,7 @@ export default async function TalentDirectoryPage({
         </section>
 
         {!empty && (
-          <div className="mx-auto max-w-[1100px] space-y-14 px-5 py-12 md:py-16">
+          <div className="mx-auto max-w-[1320px] space-y-14 px-5 py-12 md:px-10 md:py-16">
             {directory.towns.length > 0 && (
               <section aria-labelledby="directory-towns">
                 <div id="directory-towns">
@@ -117,7 +117,7 @@ export default async function TalentDirectoryPage({
           </div>
         )}
 
-        <div className="mx-auto max-w-[1100px] px-5 pb-16">
+        <div className="mx-auto max-w-[1320px] px-5 pb-16 md:px-10">
           <AudienceDoors
             employer={{
               title: t("employerTitle"),

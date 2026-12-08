@@ -41,7 +41,7 @@ export async function LandingHeader() {
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-9 text-[0.78rem] uppercase tracking-[0.22em] text-[color:var(--color-sa-charcoal)] md:flex"
+          className="hidden items-center gap-9 text-[0.78rem] uppercase tracking-[0.22em] text-[color:var(--color-sa-charcoal)] lg:flex"
         >
           <Link
             href="/search"
@@ -70,13 +70,13 @@ export async function LandingHeader() {
         </nav>
 
         <div className="flex items-center gap-2 md:gap-3">
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <LocaleSwitcher />
           </div>
           {viewer && homeHref ? (
             <Link
               href={homeHref}
-              className="hidden md:inline-flex items-center gap-2 rounded-full bg-[color:var(--color-sa-charcoal)] px-5 py-2.5 text-sm font-medium text-[color:var(--color-sa-cream)] shadow-press transition-transform hover:-translate-y-0.5"
+              className="hidden lg:inline-flex items-center gap-2 rounded-full bg-[color:var(--color-sa-charcoal)] px-5 py-2.5 text-sm font-medium text-[color:var(--color-sa-cream)] shadow-press transition-transform hover:-translate-y-0.5"
             >
               {dashboardLabel}
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -85,13 +85,13 @@ export async function LandingHeader() {
             <>
               <Link
                 href="/sign-in"
-                className="hidden md:inline-flex items-center rounded-full px-4 py-2 text-sm font-medium text-[color:var(--color-sa-charcoal)] transition-colors hover:bg-[color:var(--color-sa-green-tint)]"
+                className="hidden lg:inline-flex items-center rounded-full px-4 py-2 text-sm font-medium text-[color:var(--color-sa-charcoal)] transition-colors hover:bg-[color:var(--color-sa-green-tint)]"
               >
                 {t("signIn")}
               </Link>
               <Link
                 href="/sign-up"
-                className="hidden md:inline-flex items-center gap-2 rounded-full bg-[color:var(--color-sa-charcoal)] px-5 py-2.5 text-sm font-medium text-[color:var(--color-sa-cream)] shadow-press transition-transform hover:translate-y-[-1px]"
+                className="hidden lg:inline-flex items-center gap-2 rounded-full bg-[color:var(--color-sa-charcoal)] px-5 py-2.5 text-sm font-medium text-[color:var(--color-sa-cream)] shadow-press transition-transform hover:translate-y-[-1px]"
               >
                 {t("signUp")}
                 <span aria-hidden="true">↗</span>

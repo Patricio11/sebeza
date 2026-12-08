@@ -74,7 +74,7 @@ export async function AudienceLanding({
       <main id="main" className="bg-[color:var(--color-paper)]">
         {/* Hero */}
         <section className="border-b-2 border-[color:var(--color-ink)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
             <Eyebrow>{tk("eyebrow")}</Eyebrow>
             <h1 className="mt-4 font-display text-4xl leading-[1.02] tracking-[-0.02em] md:text-6xl">
               {tk("h1a")}
@@ -99,7 +99,7 @@ export async function AudienceLanding({
         </section>
 
         {/* Live counts */}
-        <section className="mx-auto max-w-[1100px] px-5 py-14 md:py-20">
+        <section className="mx-auto max-w-[1320px] px-5 py-14 md:px-10 md:py-20">
           <Eyebrow>{t("shared.whereEyebrow")}</Eyebrow>
           <SectionHeading>{t("shared.whereHeading")}</SectionHeading>
           {hasDirectory ? (
@@ -150,7 +150,7 @@ export async function AudienceLanding({
 
         {/* How it works */}
         <section className="border-y border-[color:var(--color-hairline)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[1100px] px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-[1320px] px-5 py-14 md:px-10 md:py-20">
             <Eyebrow>{t("shared.howEyebrow")}</Eyebrow>
             <SectionHeading>{t("shared.howHeading")}</SectionHeading>
             <ol className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-hairline)] md:grid-cols-2">
@@ -172,7 +172,7 @@ export async function AudienceLanding({
         </section>
 
         {/* Why different */}
-        <section className="mx-auto max-w-[1100px] px-5 py-14 md:py-20">
+        <section className="mx-auto max-w-[1320px] px-5 py-14 md:px-10 md:py-20">
           <Eyebrow>{t("shared.whyEyebrow")}</Eyebrow>
           <SectionHeading>{t("shared.whyHeading")}</SectionHeading>
           <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
@@ -190,7 +190,7 @@ export async function AudienceLanding({
 
         {/* FAQ */}
         <section className="border-t border-[color:var(--color-hairline)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
             <Eyebrow>{t("shared.faqEyebrow")}</Eyebrow>
             <SectionHeading>{t("shared.faqHeading")}</SectionHeading>
             <dl className="mt-8 divide-y divide-[color:var(--color-hairline)] border-y border-[color:var(--color-hairline)]">
@@ -210,7 +210,7 @@ export async function AudienceLanding({
 
         {/* Final CTA */}
         <section className="bg-[color:var(--color-ink)] text-[color:var(--color-paper)]">
-          <div className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
             <h2 className="max-w-2xl font-display text-3xl leading-[1.05] tracking-[-0.02em] md:text-5xl">
               {t("shared.finalHeading")}
             </h2>

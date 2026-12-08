@@ -81,8 +81,8 @@ export function MobileNav({
 
   const triggerClass =
     tone === "hero"
-      ? "inline-flex size-11 items-center justify-center rounded-full border border-[color:var(--color-sa-charcoal)]/15 bg-white/80 text-[color:var(--color-sa-charcoal)] backdrop-blur md:hidden"
-      : "inline-flex size-11 items-center justify-center rounded-full border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] text-[color:var(--color-ink)] md:hidden";
+      ? "inline-flex size-11 items-center justify-center rounded-full border border-[color:var(--color-sa-charcoal)]/15 bg-white/80 text-[color:var(--color-sa-charcoal)] backdrop-blur lg:hidden"
+      : "inline-flex size-11 items-center justify-center rounded-full border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] text-[color:var(--color-ink)] lg:hidden";
 
   return (
     <>
@@ -104,7 +104,7 @@ export function MobileNav({
             role="dialog"
             aria-modal="true"
             aria-label={t("menu")}
-            className="fixed inset-0 z-50 flex flex-col md:hidden"
+            className="fixed inset-0 z-50 flex flex-col lg:hidden"
           >
           {/* Scrim */}
           <button

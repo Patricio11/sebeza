@@ -96,7 +96,7 @@ export default async function TalentProfessionPage({ params }: Props) {
       <SiteHeader />
       <main id="main" className="bg-[color:var(--color-paper)]">
         <section className="border-b-2 border-[color:var(--color-ink)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[1100px] px-5 py-12 md:py-16">
+          <div className="mx-auto max-w-[1320px] px-5 py-12 md:px-10 md:py-16">
             <DirectoryEyebrow>{t("professionEyebrow")}</DirectoryEyebrow>
             <h1 className="mt-4 max-w-3xl font-display text-4xl leading-[1.04] tracking-[-0.02em] md:text-5xl">
               {t("professionH1", {
@@ -115,7 +115,7 @@ export default async function TalentProfessionPage({ params }: Props) {
           </div>
         </section>
 
-        <div className="mx-auto grid max-w-[1100px] gap-12 px-5 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mx-auto grid max-w-[1320px] gap-12 px-5 py-12 md:px-10 md:py-16 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section aria-labelledby="profession-people">
             <div id="profession-people">
               <DirectoryHeading>{t("somePeopleProfession")}</DirectoryHeading>
@@ -184,7 +184,7 @@ export default async function TalentProfessionPage({ params }: Props) {
           </aside>
         </div>
 
-        <div className="mx-auto max-w-[1100px] px-5 pb-16">
+        <div className="mx-auto max-w-[1320px] px-5 pb-16 md:px-10">
           <AudienceDoors
             employer={{
               title: t("employerTitle"),

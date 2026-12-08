@@ -77,7 +77,7 @@ export default async function MarketingPage({
       <main id="main" className="bg-[color:var(--color-paper)]">
         {/* ── 1 · Hero ─────────────────────────────────────────────────── */}
         <section className="border-b-2 border-[color:var(--color-ink)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
             <Eyebrow>{t("hero.eyebrow")}</Eyebrow>
             <h1 className="mt-4 font-display text-4xl leading-[1.02] tracking-[-0.02em] md:text-6xl">
               {t("hero.h1a")}
@@ -109,7 +109,7 @@ export default async function MarketingPage({
         </section>
 
         {/* ── 2 · The problem ──────────────────────────────────────────── */}
-        <section className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+        <section className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
           <Eyebrow>{t("problem.eyebrow")}</Eyebrow>
           <SectionHeading>{t("problem.heading")}</SectionHeading>
           <ul className="mt-6 max-w-2xl space-y-3">
@@ -138,7 +138,7 @@ export default async function MarketingPage({
 
         {/* ── 3 · Who it's for ─────────────────────────────────────────── */}
         <section className="border-y border-[color:var(--color-hairline)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[1100px] px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-[1320px] px-5 py-14 md:px-10 md:py-20">
             <Eyebrow>{t("who.eyebrow")}</Eyebrow>
             <SectionHeading>{t("who.heading")}</SectionHeading>
             <div className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-hairline)] md:grid-cols-3">
@@ -179,7 +179,7 @@ export default async function MarketingPage({
         </section>
 
         {/* ── 4 · What changes ─────────────────────────────────────────── */}
-        <section className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+        <section className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
           <Eyebrow>{t("difference.eyebrow")}</Eyebrow>
           <SectionHeading>{t("difference.heading")}</SectionHeading>
           <dl className="mt-8 space-y-6">
@@ -229,7 +229,7 @@ export default async function MarketingPage({
 
         {/* ── 5 · How it works ─────────────────────────────────────────── */}
         <section className="border-y border-[color:var(--color-hairline)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
             <Eyebrow>{t("how.eyebrow")}</Eyebrow>
             <SectionHeading>{t("how.heading")}</SectionHeading>
             <p className="mt-3 max-w-2xl text-[color:var(--color-ink-soft)]">
@@ -287,7 +287,7 @@ export default async function MarketingPage({
             side story: Compass → learning path → skill on profile → rank
             rises → found by an employer. ─────────────────────────────── */}
         <section className="bg-[color:var(--color-paper)]">
-          <div className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
             <Eyebrow>{t("growth.eyebrow")}</Eyebrow>
             <SectionHeading>{t("growth.heading")}</SectionHeading>
             <p className="mt-3 max-w-2xl text-[color:var(--color-ink-soft)]">
@@ -323,7 +323,7 @@ export default async function MarketingPage({
         </section>
 
         {/* ── 6 · Proof: live numbers, no invented quotes ─────────────── */}
-        <section className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+        <section className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
           <Eyebrow>{t("proof.eyebrow")}</Eyebrow>
           <SectionHeading>{t("proof.heading")}</SectionHeading>
           <p className="mt-3 max-w-2xl text-[color:var(--color-ink-soft)]">
@@ -372,7 +372,7 @@ export default async function MarketingPage({
 
         {/* ── 7 · Why Sebenza ──────────────────────────────────────────── */}
         <section className="border-y border-[color:var(--color-hairline)] bg-[color:var(--color-surface)]">
-          <div className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
             <Eyebrow>{t("why.eyebrow")}</Eyebrow>
             <SectionHeading>{t("why.heading")}</SectionHeading>
             <dl className="mt-8 space-y-6">
@@ -415,7 +415,7 @@ export default async function MarketingPage({
         </section>
 
         {/* ── 8 · Pricing ──────────────────────────────────────────────── */}
-        <section className="mx-auto max-w-[880px] px-5 py-14 md:py-20">
+        <section className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,880px)] px-5 py-14 md:px-10 md:py-20">
           <Eyebrow>{t("pricing.eyebrow")}</Eyebrow>
           <SectionHeading>{t("pricing.heading")}</SectionHeading>
           <p className="mt-3 max-w-2xl leading-relaxed text-[color:var(--color-ink-soft)]">
@@ -423,7 +423,7 @@ export default async function MarketingPage({
           </p>
           <a
             href="mailto:info@sebenzasa.com"
-            className="mt-6 inline-flex items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[color:var(--color-ink)] px-6 py-3 text-sm font-medium text-[color:var(--color-ink)] transition-colors hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-surface)]"
+            className="mt-6 inline-flex items-center gap-2 justify-self-start rounded-[var(--radius-pill)] border-2 border-[color:var(--color-ink)] px-6 py-3 text-sm font-medium text-[color:var(--color-ink)] transition-colors hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-surface)]"
           >
             {t("pricing.cta")}
             <ArrowUpRight className="size-4" aria-hidden="true" />
