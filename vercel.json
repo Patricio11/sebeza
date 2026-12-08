@@ -99,6 +99,10 @@
     {
       "path": "/api/cron/verify-email-reminder",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/profile-followup",
+      "schedule": "30 7 * * *"
     }
   ]
 }

@@ -443,7 +443,20 @@
       "noContacts": "Geen werkgewers het jou nog gekontak nie.",
       "rankInSearch": "Waar jy in soektogte verskyn",
       "rankExplain": "Jou posisie in die sjefs · Wes-Kaap-poel, volgens varsheid × volledigheid.",
-      "nextSteps": "Aanbevole volgende stappe"
+      "nextSteps": "Aanbevole volgende stappe",
+      "firstRead": {
+        "title": "Die drie dinge wat werkgewers eerste lees",
+        "lead": "’n Profiel met al drie is die een wat oopgemaak word. Elkeen neem ’n minuut of twee.",
+        "progress": "{done} van 3 klaar",
+        "photo": "’n Profielfoto",
+        "photoWhy": "’n Gesig wys daar is ’n regte mens agter die profiel.",
+        "summary": "’n Kort opsomming oor jou",
+        "summaryWhy": "Twee of drie sinne. Dit is die eerste ding wat ’n werkgewer lees.",
+        "skills": "Ten minste drie vaardighede",
+        "skillsWhy": "Werkgewers soek volgens vaardighede. Jy het {count}.",
+        "add": "Voeg by",
+        "done": "Klaar"
+      }
     },
     "profileEditor": {
       "title": "Profielredigeerder",

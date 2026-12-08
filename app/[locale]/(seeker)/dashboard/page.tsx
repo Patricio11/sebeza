@@ -45,6 +45,8 @@ import { GetWorkReadyCard } from "@/components/feature/seeker/GetWorkReadyCard";
 import { WorkNearYouCard } from "@/components/feature/seeker/WorkNearYouCard";
 import { DemandPulseCard } from "@/components/feature/seeker/DemandPulseCard";
 import { TestimonialPromptCard } from "@/components/feature/TestimonialPromptCard";
+import { FirstReadChecklist } from "@/components/feature/seeker/FirstReadChecklist";
+import { summaryIsMissing } from "@/lib/seeker/profile-gaps";
 import { shouldPromptForTestimonial } from "@/lib/testimonials";
 import { getSessionUser } from "@/lib/auth/guard";
 import { getDemandPulse } from "@/lib/seeker/demand-pulse";
@@ -256,6 +258,14 @@ export default async function SeekerOverviewPage({
       )}
 
       <StatusNudgeBanner band={freshness.band} days={freshness.days} />
+
+      {/* 2026-12-09: the three things an employer reads first. Shown
+          until all three are in place, then it disappears. */}
+      <FirstReadChecklist
+        hasPhoto={!!me.profilePhotoUrl}
+        hasSummary={!summaryIsMissing(me.bio)}
+        skillCount={skillCount}
+      />
 
       {/* Phase 11.2.9  student-lane discoverability. Renders only when
           the seeker hasn't yet recorded an academic programme; vanishes

@@ -617,6 +617,13 @@
       "when": 1787702400000,
       "tag": "0087_verification_reminders",
       "breakpoints": false
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1787788800000,
+      "tag": "0088_profile_followup",
+      "breakpoints": false
     }
   ]
 }

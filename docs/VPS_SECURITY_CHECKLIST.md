@@ -128,7 +128,7 @@ server {                                # https on the bare domain goes to www
 
 ## 6. Scheduled jobs
 
-On Vercel, `vercel.json` ran the scheduled jobs (25 of them). On the VPS nothing runs them unless a
+On Vercel, `vercel.json` ran the scheduled jobs (26 of them). On the VPS nothing runs them unless a
 crontab does. One of them hard-deletes erased accounts, which is a POPIA duty.
 
 - [ ] `/etc/sebenza/cron.env` exists, mode 600, containing `CRON_SECRET=...`.

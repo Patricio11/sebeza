@@ -441,7 +441,20 @@
       "noContacts": "Akukho baqashi abakuthintile okwamanje.",
       "rankInSearch": "Lapho uvela khona ekusesheni",
       "rankExplain": "Indawo yakho ohlwini lwabapheki · Western Cape, ngokusha kwedatha × ukuphelela.",
-      "nextSteps": "Izinyathelo ezilandelayo ezinconyiwe"
+      "nextSteps": "Izinyathelo ezilandelayo ezinconyiwe",
+      "firstRead": {
+        "title": "Izinto ezintathu abaqashi abazifunda kuqala",
+        "lead": "Iphrofayela enazo zontathu yiyo evulwayo. Ngayinye ithatha umzuzu noma emibili.",
+        "progress": "{done} kwezi-3 kuqediwe",
+        "photo": "Isithombe sephrofayela",
+        "photoWhy": "Ubuso bukhombisa ukuthi kunomuntu wangempela ngemuva kwephrofayela.",
+        "summary": "Isifinyezo esifushane ngawe",
+        "summaryWhy": "Imisho emibili noma emithathu. Yinto yokuqala umqashi ayifundayo.",
+        "skills": "Okungenani amakhono amathathu",
+        "skillsWhy": "Abaqashi basesha ngamakhono. Unawo angu-{count}.",
+        "add": "Engeza",
+        "done": "Kuqediwe"
+      }
     },
     "profileEditor": {
       "title": "Isihleli sephrofayela",

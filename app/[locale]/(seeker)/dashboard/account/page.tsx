@@ -84,6 +84,7 @@ export default async function AccountPage({
     "interview.cancelled",
     "interview.reminder",
     "profile.completeness.nudge",
+    "profile.completeness.followup",
     "employer.opened_vacancy.in_your_pool",
     "contact.revealed",
     "document.downloaded",

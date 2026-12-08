@@ -217,7 +217,7 @@ Built after the Rustenburg finding (47 of 80 seekers from one town via a share b
 - **Account erasure re-asks the password** (`auth.api.verifyPassword`, server-scoped).
 - **CSP uses a per-request nonce in production** (`proxy.ts`): no `'unsafe-inline'` for scripts. Never add an inline `<script>` or an inline event handler; a `next/script` needs `nonce` (read `x-nonce` from `headers()`). JSON-LD blocks are data and are fine. Styles still allow inline. Every page must stay request-rendered: a statically prerendered page would lose its bootstrap scripts.
 - **zod is v4**: `{ error: "..." }`, not `errorMap`. drizzle-zod was removed (unused).
-- **Security digest**: `/api/cron/security-digest` emails admins only when `summariseDigest` says `worthSending` (`lib/security/digest.ts`). 25 scheduled jobs now.
+- **Security digest**: `/api/cron/security-digest` emails admins only when `summariseDigest` says `worthSending` (`lib/security/digest.ts`). 26 scheduled jobs now.
 - **Viewer UI**: pass `canEdit` (from `getMyOrgRole` + `canEditVacancies`) to employer components so read-only members do not see controls the server would refuse.
 - Dates with a time: `formatDateTimeZA`; month and year: `formatMonthZA` (lib/utils). Same hydration rule as `formatDateZA`.
 
@@ -232,3 +232,16 @@ Built after the Rustenburg finding (47 of 80 seekers from one town via a share b
 - **Public page columns**: every public section starts on the header's left edge: `mx-auto max-w-[1320px] px-5 md:px-10`. For a reading-width section add `grid grid-cols-[minmax(0,880px)]` to that same element (inline-flex children then need `justify-self-start`). Do not centre a narrower `max-w` column under the 1320px header. Legal and contact pages keep their centred document column.
 - **Header breakpoint**: the desktop menu appears at `lg` (1024px), not `md`. At 768px it did not fit and the page scrolled sideways. `MobileNav` uses `lg:hidden` to match.
 - **Local test server**: `. ./.env.test.local` FAILS in bash (BOM plus parentheses in a comment) and `next start` then silently reads `.env.local`, which is production. Parse the file line by line and refuse to start unless `DATABASE_URL` contains `localhost:54329/sebenza_test`. Playwright's own webServer is safe (it sets the env explicitly).
+
+## Town outreach + profile follow-up (2026-12-09)
+
+Built for the founder's in-person visits to local businesses. The finding behind it: 52 Rustenburg seekers, 6 with a profile fit to show, and no employer had ever searched.
+
+- **"Ready" has ONE definition**: `lib/seeker/profile-gaps.ts` (pure). Photo, a summary of 20+ characters, three skills (taxonomy + custom) and a town. Used by the dashboard checklist, the follow-up and `/admin/outreach`. It is NOT the completeness score and must never feed ranking or search (equity: a photo must not decide who is found).
+- **`/admin/outreach`** (`lib/admin/outreach.ts`): towns with people / ready / thin, a plain verdict, who still needs help, the town update, and the leaflet link. `loadProfileGapRows` (`db/queries/profile-gaps.ts`) is one pass over profiles in JS; push the town filter into SQL if the register outgrows a few thousand rows. It returns names of people who may not be searchable: admin and cron callers only.
+- **One follow-up per profile, ever**: `profiles.profile_followup_sent_at` (migration 0088), shared by the daily job (`/api/cron/profile-followup`) and the admin town update (`sendTownProfileUpdate`), so nobody gets both. Send only through `sendProfileFollowup` (`lib/seeker/profile-followup.ts`).
+- **A promise is being kept**: until 2026-12-09 the first nudge said "This is the only reminder we will send". The job follows up only on nudges sent after `NUDGE_PROMISE_ENDED_AT`. The town update can reach earlier people, but it is worded as news about their town, needs the admin to tick "this is true", and says so in its dialog. Do not widen the job to older nudges.
+- **The town update states a fact** ("we are introducing Sebenza to businesses in <town>"). It must be true when sent. Never automate it.
+- **Leaflet**: `/admin/outreach/leaflet?town=<slug>` lives in the `(adminprint)` route group so the admin sidebar does not print; the URL stays under `/admin` and the page calls `verifyAdmin()` itself. Counts come from `getTalentDirectory` (the same numbers as the public town page). Every line on it must describe something switched on today. QR target = `leafletTargetUrl` (`utm_source=visit`), which `channelOf` shows as "In-person visit (leaflet)".
+- **Seeker dashboard**: `FirstReadChecklist` (server component, no client JS) sits at the top until photo, summary and three skills are in place. Strings: `seekerDash.overview.firstRead.*` in all four catalogs (zu/xh/af are drafts).
+- No claim that a photo or a full profile "gets contacted more": there is no data for it yet. Say what employers read first, never what it earns.

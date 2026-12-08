@@ -72,7 +72,20 @@ export const NOTIFICATION_CATALOG = {
     audience: "seeker",
     label: "Finish-your-profile reminder",
     description:
-      "One reminder the day after you join if your profile is under half complete, with exactly what is missing. Sent once, never repeated.",
+      "A reminder the day after you join if your profile is under half complete, with exactly what is missing.",
+    dedupeWindowSeconds: 0,
+  },
+  // 2026-12-09  the ONE follow-up, for a profile still missing what an
+  // employer reads first. Sent by the daily job or as a town update when
+  // employers in that town are being introduced to Sebenza. Once ever
+  // (profiles.profile_followup_sent_at). Push OFF: not a clock.
+  "profile.completeness.followup": {
+    defaultInApp: true,
+    defaultEmail: true,
+    audience: "seeker",
+    label: "Profile follow-up",
+    description:
+      "One follow-up if your profile is still missing a photo, a summary or skills, or when employers in your town are being invited. Sent once, never repeated.",
     dedupeWindowSeconds: 0,
   },
   "contact.revealed": {

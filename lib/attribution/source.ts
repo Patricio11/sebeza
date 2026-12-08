@@ -124,6 +124,8 @@ export function channelOf(source: Partial<SignupSource> | null): string {
     if (s === "whatsapp") return "WhatsApp share";
     if (s === "facebook" || s === "fb") return "Facebook";
     if (s === "instagram" || s === "ig") return "Instagram";
+    // 2026-12-09: the QR code on the printed town leaflet (/admin/outreach).
+    if (s === "visit") return "In-person visit (leaflet)";
     return `Tagged link: ${s}`;
   }
   const host = source.referrerHost ?? "";

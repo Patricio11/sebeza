@@ -611,7 +611,20 @@
       "noContacts": "No employers have contacted you yet.",
       "rankInSearch": "Where you appear in search",
       "rankExplain": "Your ranking in the chefs · Western Cape pool, by freshness × completeness.",
-      "nextSteps": "Recommended next steps"
+      "nextSteps": "Recommended next steps",
+      "firstRead": {
+        "title": "The three things employers read first",
+        "lead": "A profile with all three is the one that gets opened. Each takes a minute or two.",
+        "progress": "{done} of 3 done",
+        "photo": "A profile photo",
+        "photoWhy": "A face shows there is a real person behind the profile.",
+        "summary": "A short summary about you",
+        "summaryWhy": "Two or three sentences. It is the first thing an employer reads.",
+        "skills": "At least three skills",
+        "skillsWhy": "Skills are how employers search. You have {count}.",
+        "add": "Add",
+        "done": "Done"
+      }
     },
     "profileEditor": {
       "title": "Profile editor",

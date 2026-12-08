@@ -441,7 +441,20 @@
       "noContacts": "Akukho baqeshi bakuqhagamshelene nawe okwangoku.",
       "rankInSearch": "Apho uvela khona kukhangelo",
       "rankExplain": "Indawo yakho kuluhlu lwabapheki · Western Cape, ngokutsha kwedatha × ukuphelela.",
-      "nextSteps": "Amanyathelo alandelayo acetyisiweyo"
+      "nextSteps": "Amanyathelo alandelayo acetyisiweyo",
+      "firstRead": {
+        "title": "Izinto ezintathu abaqeshi abazifunda kuqala",
+        "lead": "Iprofayile enazo zontathu yiyo evulwayo. Nganye ithatha umzuzu okanye emibini.",
+        "progress": "{done} kwezi-3 zigqityiwe",
+        "photo": "Ifoto yeprofayile",
+        "photoWhy": "Ubuso bubonisa ukuba kukho umntu wokwenene emva kweprofayile.",
+        "summary": "Isishwankathelo esifutshane ngawe",
+        "summaryWhy": "Izivakalisi ezibini okanye ezithathu. Yinto yokuqala umqeshi ayifundayo.",
+        "skills": "Ubuncinane izakhono ezithathu",
+        "skillsWhy": "Abaqeshi bakhangela ngezakhono. Unazo ezi-{count}.",
+        "add": "Yongeza",
+        "done": "Kugqityiwe"
+      }
     },
     "profileEditor": {
       "title": "Umhleli weprofayile",

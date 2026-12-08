@@ -18,6 +18,7 @@ import {
   Plug,
   Route,
   Activity,
+  MapPinned,
 } from "lucide-react";
 import { SebenzaStar } from "@/components/ui/SebenzaStar";
 import type { DashboardNavItem } from "./dashboardChrome";
@@ -139,6 +140,14 @@ export const ADMIN_NAV: DashboardNavItem[] = [
     label: "System & security",
     href: "/admin/security",
     icon: Activity,
+  },
+  // 2026-12-09: per-town pool quality, the profile follow-up and the
+  // leaflet for visiting local businesses.
+  {
+    key: "outreach",
+    label: "Town outreach",
+    href: "/admin/outreach",
+    icon: MapPinned,
   },
   {
     key: "users",

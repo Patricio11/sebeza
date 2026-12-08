@@ -261,6 +261,9 @@ export type AuditKind =
   | "interview.reminder"
   /** 2026-08-26  the once-ever 50% profile nudge cron. */
   | "profile.completeness.nudge"
+  // 2026-12-09: the one follow-up (actor "system" = daily job; an admin
+  // id = a town update sent from /admin/outreach).
+  | "profile.completeness.followup"
   // G11  weekly stalled-pipeline sweep.
   | "vacancy.pipeline.stalled"
   // Phase 9.12  the learning loop. Seeker-private events that capture

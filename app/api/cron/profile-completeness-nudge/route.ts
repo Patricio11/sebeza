@@ -122,7 +122,7 @@ export async function GET(request: Request) {
           userId: row.userId,
           kind: "profile.completeness.nudge",
           title: "Finish your Sebenza profile",
-          body: `Your profile is ${row.completeness}% complete. ${missingLine} Employers read complete profiles first, and finishing takes about five minutes. This is the only reminder we will send.`,
+          body: `Your profile is ${row.completeness}% complete. ${missingLine} Employers read complete profiles first, and finishing takes about five minutes.`,
           link: `/dashboard/profile`,
           meta: { profileId: row.profileId, completeness: row.completeness, missing },
         });

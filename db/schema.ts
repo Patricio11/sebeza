@@ -541,6 +541,9 @@ export const profiles = pgTable("profiles", {
       The marker lives on the profile, not in `notifications`, so a
       cleared bell can never cause a second nudge. */
   profileCompleteNotifiedAt: timestamp("profile_complete_notified_at"),
+  /** 2026-12-09 (migration 0088): the ONE follow-up about an unfinished
+      profile, from the daily job or an admin town update. NULL = never. */
+  profileFollowupSentAt: timestamp("profile_followup_sent_at"),
   /**
    * Phase 11.5.1  voluntary secondary-intent tags. Independent of
    * `status`  a fully-employed seeker can be open to mentorship
