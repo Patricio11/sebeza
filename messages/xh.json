@@ -185,6 +185,8 @@
   },
   "auth": {
     "common": {
+      "emailTypoQuestion": "Ingaba ubuthetha ukuthi {suggestion}?",
+      "emailTypoUse": "Sebenzisa le dilesi",
       "email": "Idilesi ye-imeyile",
       "password": "Iphasiwedi",
       "confirmPassword": "Qinisekisa iphasiwedi",

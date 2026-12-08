@@ -7,7 +7,8 @@
  * short summary, at least three skills, a city), tell them ONCE what
  * is missing: in the bell and by email (they may not have come back
  * yet). Never repeated, never sent at the moment of signup, never to a
- * deleted or suspended account.
+ * deleted or suspended account, and never before the email address is
+ * confirmed (they could not sign in to act on it).
  *
  * Idempotency: `profiles.profile_complete_notified_at` (migration
  * 0077). The marker lives on the profile, so clearing the bell can
@@ -72,6 +73,11 @@ export async function GET(request: Request) {
           isNull(schema.profiles.deletedAt),
           isNull(schema.appUser.suspendedAt),
           isNull(schema.appUser.deletedAt),
+          // 2026-12-08: an unconfirmed account cannot sign in, so "finish
+          // your profile" is an instruction it cannot follow. It gets the
+          // confirm-your-email reminder instead (cron verify-email-reminder)
+          // and this nudge the day after it confirms.
+          eq(schema.appUser.emailVerified, true),
           isNull(schema.profiles.profileCompleteNotifiedAt),
           lt(schema.profiles.memberSince, cutoff),
           or(

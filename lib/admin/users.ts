@@ -19,6 +19,7 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { and, desc, eq, ilike, isNull, isNotNull, or, sql } from "drizzle-orm";
 import { verifyAdmin } from "@/lib/auth/dal";
+import { suggestEmailFix } from "@/lib/auth/email-typo";
 import { signedDocumentUrl } from "@/lib/storage/signed";
 import type { UserRole } from "@/lib/mock/types";
 
@@ -39,12 +40,17 @@ export interface AdminUserRow {
   /** Account state. */
   status: "active" | "suspended" | "deleted";
   suspendedReason: string | null;
+  /** 2026-12-08: confirm-your-email follow-ups (migration 0087). */
+  verificationRemindedAt: string | null;
+  verificationAdminSentAt: string | null;
+  /** Set when the domain is a known typing slip ("gmail.co"). */
+  emailSuggestion: string | null;
 }
 
 export interface AdminUsersListOpts {
   search?: string;
   role?: UserRole | null;
-  status?: "active" | "suspended" | "deleted" | null;
+  status?: "active" | "suspended" | "deleted" | "unconfirmed" | null;
   limit?: number;
 }
 
@@ -83,6 +89,9 @@ export async function listUsersQuery(
     conditions.push(isNull(schema.appUser.deletedAt));
   } else if (opts.status === "deleted") {
     conditions.push(isNotNull(schema.appUser.deletedAt));
+  } else if (opts.status === "unconfirmed") {
+    conditions.push(eq(schema.appUser.emailVerified, false));
+    conditions.push(isNull(schema.appUser.deletedAt));
   }
 
   const rows = await db
@@ -96,6 +105,8 @@ export async function listUsersQuery(
       suspendedAt: schema.appUser.suspendedAt,
       suspendedReason: schema.appUser.suspendedReason,
       deletedAt: schema.appUser.deletedAt,
+      verificationRemindedAt: schema.appUser.verificationRemindedAt,
+      verificationAdminSentAt: schema.appUser.verificationAdminSentAt,
       handle: schema.profiles.handle,
       profession: schema.profiles.profession,
       city: schema.profiles.city,
@@ -132,6 +143,9 @@ export async function listUsersQuery(
         ? "suspended"
         : "active",
     suspendedReason: r.suspendedReason,
+    verificationRemindedAt: r.verificationRemindedAt?.toISOString() ?? null,
+    verificationAdminSentAt: r.verificationAdminSentAt?.toISOString() ?? null,
+    emailSuggestion: r.emailVerified ? null : suggestEmailFix(r.email),
   }));
 }
 
@@ -181,6 +195,8 @@ export async function getAdminUserDetail(
       name: schema.appUser.name,
       role: schema.appUser.role,
       emailVerified: schema.appUser.emailVerified,
+      verificationRemindedAt: schema.appUser.verificationRemindedAt,
+      verificationAdminSentAt: schema.appUser.verificationAdminSentAt,
       twoFactorEnabled: schema.appUser.twoFactorEnabled,
       image: schema.appUser.image,
       kycVerifiedAt: schema.appUser.kycVerifiedAt,
@@ -246,6 +262,9 @@ export async function getAdminUserDetail(
     name: r.name,
     role: r.role as UserRole,
     emailVerified: r.emailVerified,
+    verificationRemindedAt: r.verificationRemindedAt?.toISOString() ?? null,
+    verificationAdminSentAt: r.verificationAdminSentAt?.toISOString() ?? null,
+    emailSuggestion: r.emailVerified ? null : suggestEmailFix(r.email),
     twoFactorEnabled: r.twoFactorEnabled,
     image: r.image,
     kycVerifiedAt: r.kycVerifiedAt ? r.kycVerifiedAt.toISOString() : null,
@@ -539,6 +558,8 @@ export async function directoryCounts(): Promise<{
   suspended: number;
   deleted: number;
   new7d: number;
+  /** Live accounts whose email address was never confirmed. */
+  unconfirmed: number;
 }> {
   await verifyAdmin();
   const db = getDb();
@@ -553,6 +574,7 @@ export async function directoryCounts(): Promise<{
       suspended: sql<number>`COUNT(*) FILTER (WHERE ${schema.appUser.suspendedAt} IS NOT NULL AND ${schema.appUser.deletedAt} IS NULL)::int`,
       deleted: sql<number>`COUNT(*) FILTER (WHERE ${schema.appUser.deletedAt} IS NOT NULL)::int`,
       new7d: sql<number>`COUNT(*) FILTER (WHERE ${schema.appUser.createdAt} >= ${since7d})::int`,
+      unconfirmed: sql<number>`COUNT(*) FILTER (WHERE ${schema.appUser.emailVerified} = false AND ${schema.appUser.deletedAt} IS NULL)::int`,
     })
     .from(schema.appUser);
   const r = rows[0];
@@ -565,5 +587,6 @@ export async function directoryCounts(): Promise<{
     suspended: r?.suspended ?? 0,
     deleted: r?.deleted ?? 0,
     new7d: r?.new7d ?? 0,
+    unconfirmed: r?.unconfirmed ?? 0,
   };
 }

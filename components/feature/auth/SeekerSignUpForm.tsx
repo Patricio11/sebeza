@@ -4,6 +4,7 @@ import { readFirstTouch } from "@/lib/attribution/client";
 import { useMemo, useState, useTransition } from "react";
 import { useSessionDraft } from "@/lib/hooks/useSessionDraft";
 import { useTranslations } from "next-intl";
+import { EmailTypoHint } from "@/components/feature/auth/EmailTypoHint";
 import { Link, useRouter } from "@/i18n/navigation";
 import { TextField, SelectField } from "@/components/ui/FormField";
 import { PasswordField } from "@/components/ui/PasswordField";
@@ -635,21 +636,29 @@ export function SeekerSignUpForm({
             disabled={pending}
           />
           <div className="grid gap-5 md:grid-cols-2">
-            <TextField
-              id="email"
-              label={tCommon("email")}
-              value={state.email}
-              onChange={(e) => setState({ ...state, email: e.target.value })}
-              type="email"
-              autoComplete="email"
-              required
-              disabled={pending || Boolean(invitationContext)}
-              hint={
-                invitationContext
-                  ? "Locked to the address your invitation was sent to."
-                  : undefined
-              }
-            />
+            <div>
+              <TextField
+                id="email"
+                label={tCommon("email")}
+                value={state.email}
+                onChange={(e) => setState({ ...state, email: e.target.value })}
+                type="email"
+                autoComplete="email"
+                required
+                disabled={pending || Boolean(invitationContext)}
+                hint={
+                  invitationContext
+                    ? "Locked to the address your invitation was sent to."
+                    : undefined
+                }
+              />
+              {!invitationContext && (
+                <EmailTypoHint
+                  email={state.email}
+                  onAccept={(fixed) => setState({ ...state, email: fixed })}
+                />
+              )}
+            </div>
             <TextField
               id="phone"
               label={tCommon("phone")}

@@ -3,6 +3,7 @@
 import { readFirstTouch } from "@/lib/attribution/client";
 import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { EmailTypoHint } from "@/components/feature/auth/EmailTypoHint";
 import { Link, useRouter } from "@/i18n/navigation";
 import { TextField, SelectField } from "@/components/ui/FormField";
 import { PasswordField } from "@/components/ui/PasswordField";
@@ -334,17 +335,23 @@ export function EmployerSignUpForm() {
           />
         </div>
         <div className="grid gap-5 md:grid-cols-2">
-          <TextField
-            id="email"
-            name="email"
-            label={tCommon("email")}
-            type="email"
-            required
-            autoComplete="email"
-            value={fields.email}
-            onChange={(e) => setField("email", e.target.value)}
-            disabled={pending}
-          />
+          <div>
+            <TextField
+              id="email"
+              name="email"
+              label={tCommon("email")}
+              type="email"
+              required
+              autoComplete="email"
+              value={fields.email}
+              onChange={(e) => setField("email", e.target.value)}
+              disabled={pending}
+            />
+            <EmailTypoHint
+              email={fields.email}
+              onAccept={(fixed) => setField("email", fixed)}
+            />
+          </div>
           <TextField
             id="phone"
             name="phone"

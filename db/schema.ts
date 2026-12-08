@@ -219,6 +219,12 @@ export const appUser = pgTable("app_user", {
   suspendedAt: timestamp("suspended_at"),
   suspendedReason: text("suspended_reason"),
   suspendedByUserId: text("suspended_by_user_id"),
+  /** 2026-12-08 (migration 0087): when the ONE automatic "confirm your
+      email" reminder went out (cron verify-email-reminder). NULL = never. */
+  verificationRemindedAt: timestamp("verification_reminded_at"),
+  /** 2026-12-08 (migration 0087): the last time an administrator sent a
+      fresh confirmation link from /admin/users. */
+  verificationAdminSentAt: timestamp("verification_admin_sent_at"),
   /** Phase 7 (Task 7.6)  per-kind notification preferences. JSONB shape:
       `{ "contact.revealed": { inApp: true, email: false }, … }`. Missing
       entries fall back to the catalog defaults in lib/notifications. */

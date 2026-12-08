@@ -3,7 +3,10 @@
 import { useState, useTransition } from "react";
 import { suspendUser, restoreUser, eraseUser } from "@/lib/admin/moderation";
 import { reset2faForUser } from "@/lib/auth/two-factor";
-import { adminEditUser } from "@/lib/admin/user-accounts";
+import {
+  adminEditUser,
+  adminSendVerificationLink,
+} from "@/lib/admin/user-accounts";
 
 interface Props {
   userId: string;
@@ -12,17 +15,30 @@ interface Props {
   /** Current values, prefilled into the Edit stage. */
   name: string;
   email: string;
+  /**
+   * False when the address was never confirmed: the account cannot sign
+   * in, and "Send confirmation link" is offered. Omitted = confirmed.
+   */
+  emailVerified?: boolean;
 }
 
 type Stage = "idle" | "edit" | "suspend" | "erase" | "reset2fa";
 
-export function UserRowActions({ userId, status, isAdmin, name, email }: Props) {
+export function UserRowActions({
+  userId,
+  status,
+  isAdmin,
+  name,
+  email,
+  emailVerified = true,
+}: Props) {
   const [pending, startTransition] = useTransition();
   const [stage, setStage] = useState<Stage>("idle");
   const [reason, setReason] = useState("");
   const [editName, setEditName] = useState(name);
   const [editEmail, setEditEmail] = useState(email);
   const [error, setError] = useState<string | null>(null);
+  const [linkSent, setLinkSent] = useState(false);
 
   if (status === "deleted") {
     return (
@@ -262,6 +278,29 @@ export function UserRowActions({ userId, status, isAdmin, name, email }: Props) 
 
   return (
     <div className="flex flex-wrap items-center gap-3">
+      {!emailVerified && status === "active" && (
+        linkSent ? (
+          <span role="status" className="text-xs text-[color:var(--color-employed)]">
+            Link sent. It works for 24 hours.
+          </span>
+        ) : (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => {
+              setError(null);
+              startTransition(async () => {
+                const res = await adminSendVerificationLink({ userId });
+                if (!res.ok) setError(res.message);
+                else setLinkSent(true);
+              });
+            }}
+            className="h-9 rounded-[var(--radius-pill)] border border-[color:var(--color-ink)] px-3 text-xs uppercase tracking-[0.18em] text-[color:var(--color-ink)] transition-colors hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-paper)] disabled:opacity-60"
+          >
+            {pending ? "Sending…" : "Send confirmation link"}
+          </button>
+        )
+      )}
       <button
         type="button"
         onClick={() => setStage("edit")}

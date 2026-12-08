@@ -154,6 +154,10 @@ export type AuditKind =
   // changes). Both carry before/after in meta.
   | "account.admin.create"
   | "account.edit"
+  // 2026-12-08: a fresh email-confirmation link, sent by the daily
+  // reminder job (actor "system") or by an administrator.
+  | "account.verification.reminder"
+  | "account.verification.admin_send"
   // 2026-08 org onboarding  admin edits to the configured KYC document
   // requirement list (create / edit / toggle / reorder; meta carries what).
   | "org.requirements.update"

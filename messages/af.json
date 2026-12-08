@@ -186,6 +186,8 @@
   },
   "auth": {
     "common": {
+      "emailTypoQuestion": "Het jy {suggestion} bedoel?",
+      "emailTypoUse": "Gebruik hierdie adres",
       "email": "E-posadres",
       "password": "Wagwoord",
       "confirmPassword": "Bevestig wagwoord",

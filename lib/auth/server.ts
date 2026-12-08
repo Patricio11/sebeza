@@ -30,6 +30,8 @@ import {
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { sendEmail } from "@/lib/email/send";
+import { verifyReminderEmail } from "@/lib/email/templates/verify-reminder";
+import { verificationMailContext } from "@/lib/auth/verification-mail";
 
 const db = getDb();
 
@@ -179,6 +181,20 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     expiresIn: 60 * 60 * 24, // 24 hours
     sendVerificationEmail: async ({ user, url }) => {
+      // 2026-12-08: a reminder (daily job or an administrator) reuses
+      // this callback for the fresh link and only swaps the wording.
+      const reminder = verificationMailContext.getStore();
+      if (reminder) {
+        const mail = verifyReminderEmail({
+          name: user.name || user.email,
+          url,
+          variant: reminder.variant,
+          promiseOnce: reminder.promiseOnce,
+        });
+        await sendEmail({ to: user.email, subject: mail.subject, html: mail.html });
+        reminder.sent = true;
+        return;
+      }
       await sendEmail({
         to: user.email,
         subject: "Verify your email, Sebenza",

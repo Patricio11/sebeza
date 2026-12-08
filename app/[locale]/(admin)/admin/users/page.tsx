@@ -12,7 +12,8 @@ import { UserRowActions } from "@/components/feature/admin/UserRowActions";
 import { CreateAdminDialog } from "@/components/feature/admin/CreateAdminDialog";
 import type { UserRole } from "@/lib/mock/types";
 import { HelpLink } from "@/components/feature/help/HelpLink";
-import { Users, Briefcase, ShieldCheck, PauseCircle } from "lucide-react";
+import { Users, Briefcase, ShieldCheck, PauseCircle, MailWarning } from "lucide-react";
+import { formatDateZA } from "@/lib/utils";
 import { SebenzaStar } from "@/components/ui/SebenzaStar";
 
 export default async function UsersPage({
@@ -33,8 +34,11 @@ export default async function UsersPage({
     sp.role === "seeker" || sp.role === "employer" || sp.role === "admin"
       ? sp.role
       : null;
-  const status: "active" | "suspended" | "deleted" | null =
-    sp.status === "suspended" || sp.status === "deleted" || sp.status === "active"
+  const status: "active" | "suspended" | "deleted" | "unconfirmed" | null =
+    sp.status === "suspended" ||
+    sp.status === "deleted" ||
+    sp.status === "active" ||
+    sp.status === "unconfirmed"
       ? sp.status
       : null;
 
@@ -61,7 +65,7 @@ export default async function UsersPage({
       </div>
 
       {/* Directory pulse  every tile is a filter. */}
-      <section className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <section className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <DirectoryStat
           icon={<Users className="size-4" aria-hidden="true" />}
           label="All accounts"
@@ -104,7 +108,42 @@ export default async function UsersPage({
           active={status === "suspended"}
           tone="danger"
         />
+        <DirectoryStat
+          icon={<MailWarning className="size-4" aria-hidden="true" />}
+          label="Email not confirmed"
+          value={counts.unconfirmed}
+          sub={counts.unconfirmed > 0 ? "Cannot sign in yet" : undefined}
+          href="/admin/users?status=unconfirmed"
+          active={status === "unconfirmed"}
+          tone="accent"
+        />
       </section>
+
+      {status === "unconfirmed" && (
+        <section
+          aria-label="About unconfirmed accounts"
+          className="mb-6 rounded-[var(--radius-md)] border-l-4 border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] p-5 text-sm leading-relaxed text-[color:var(--color-ink)]"
+        >
+          <h2 className="font-display text-lg leading-tight">
+            These people signed up but never confirmed their email
+          </h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>They cannot sign in until they confirm, and the first link lasts 24 hours.</li>
+            <li>
+              One reminder with a new link goes out by itself the day after sign-up. It is never
+              repeated.
+            </li>
+            <li>
+              <strong>Send confirmation link</strong> emails a new link now. Use it for older
+              accounts, or when someone tells you the email never arrived.
+            </li>
+            <li>
+              An address marked as mistyped gets no email. Use <strong>Edit</strong> to correct it;
+              saving sends the link to the corrected address.
+            </li>
+          </ul>
+        </section>
+      )}
 
       <form
         method="get"
@@ -140,6 +179,7 @@ export default async function UsersPage({
             { value: "active", label: "Active" },
             { value: "suspended", label: "Suspended" },
             { value: "deleted", label: "Erased" },
+            { value: "unconfirmed", label: "Email not confirmed" },
           ]}
         />
         <button
@@ -212,6 +252,7 @@ export default async function UsersPage({
                         {u.organisation}
                       </div>
                     )}
+                    <ConfirmationNote user={u} />
                   </div>
                   <RolePill role={u.role} />
                 </div>
@@ -237,6 +278,7 @@ export default async function UsersPage({
                     isAdmin={u.role === "admin"}
                     name={u.name}
                     email={u.email}
+                    emailVerified={u.emailVerified}
                   />
                 </div>
               </li>
@@ -270,7 +312,10 @@ function UserRow({
           {user.handle ? `@${user.handle}` : user.organisation ?? ""}
         </div>
       </td>
-      <td className="px-5 py-2.5 text-[color:var(--color-ink-soft)]">{user.email}</td>
+      <td className="px-5 py-2.5 text-[color:var(--color-ink-soft)]">
+        {user.email}
+        <ConfirmationNote user={user} />
+      </td>
       <td className="px-5 py-2.5">
         <RolePill role={user.role} />
       </td>
@@ -295,9 +340,35 @@ function UserRow({
           isAdmin={user.role === "admin"}
           name={user.name}
           email={user.email}
+          emailVerified={user.emailVerified}
         />
       </td>
     </tr>
+  );
+}
+
+/**
+ * 2026-12-08: under the address of an account that never confirmed it.
+ * Says what has already been sent, so nobody is emailed twice by
+ * accident, and flags an address that looks mistyped.
+ */
+function ConfirmationNote({ user }: { user: AdminUserRow }) {
+  if (user.emailVerified || user.status === "deleted") return null;
+  const lastSent = user.verificationAdminSentAt
+    ? `You sent a link on ${formatDateZA(user.verificationAdminSentAt)}`
+    : user.verificationRemindedAt
+      ? `Reminder sent on ${formatDateZA(user.verificationRemindedAt)}`
+      : "No reminder sent yet";
+  return (
+    <div className="mt-1 text-[0.72rem] leading-snug">
+      <span className="font-medium text-[color:var(--color-ink)]">Email not confirmed</span>
+      <span className="text-[color:var(--color-ink-soft)]"> · {lastSent}</span>
+      {user.emailSuggestion && (
+        <div className="text-[color:var(--color-danger)]">
+          Looks mistyped. Probably {user.emailSuggestion}
+        </div>
+      )}
+    </div>
   );
 }
 

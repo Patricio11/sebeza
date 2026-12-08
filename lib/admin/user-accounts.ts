@@ -16,8 +16,13 @@
  *     An email change resets emailVerified and sends a fresh verification
  *     link to the NEW address; before/after values land in the audit log.
  *
- * Both actions are `"use server"` exports and therefore PUBLIC HTTP
- * endpoints (Phase 32 lesson): verifyAdmin() is the first await in each.
+ *   - adminSendVerificationLink (2026-12-08)  a fresh confirmation link
+ *     for an account that never confirmed its address, worded as a
+ *     reminder. The daily job covers the first week automatically; this
+ *     is the manual route for older accounts and for after a typo fix.
+ *
+ * Every action is a `"use server"` export and therefore a PUBLIC HTTP
+ * endpoint (Phase 32 lesson): verifyAdmin() is the first await in each.
  */
 
 import { randomBytes, randomUUID } from "node:crypto";
@@ -30,6 +35,11 @@ import * as schema from "@/db/schema";
 import { verifyAdmin } from "@/lib/auth/dal";
 import { auth } from "@/lib/auth/server";
 import { logAccess } from "@/lib/audit";
+import { suggestEmailFix } from "@/lib/auth/email-typo";
+import {
+  reminderVariantFor,
+  sendVerificationReminder,
+} from "@/lib/auth/verification-reminder";
 
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
@@ -172,8 +182,15 @@ export async function adminEditUser(
     .set({
       name: fullName,
       email,
-      // A changed address must prove itself again.
-      ...(emailChanged ? { emailVerified: false } : {}),
+      // A changed address must prove itself again, and it has had no
+      // reminders yet: the markers belonged to the old address.
+      ...(emailChanged
+        ? {
+            emailVerified: false,
+            verificationRemindedAt: null,
+            verificationAdminSentAt: null,
+          }
+        : {}),
     })
     .where(eq(schema.appUser.id, userId));
 
@@ -197,6 +214,94 @@ export async function adminEditUser(
       after: { name: fullName, email },
       emailChanged,
     },
+  });
+
+  revalidatePath("/admin/users");
+  return ok();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// adminSendVerificationLink
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Guards a double click and an impatient second send. */
+const RESEND_COOLDOWN_MINUTES = 10;
+
+const sendLinkSchema = z.object({ userId: z.string().min(1).max(100) });
+
+export async function adminSendVerificationLink(
+  input: z.infer<typeof sendLinkSchema>,
+): Promise<ActionResult> {
+  const session = await verifyAdmin();
+  const parsed = sendLinkSchema.safeParse(input);
+  if (!parsed.success) return fail("Invalid input.");
+  const { userId } = parsed.data;
+
+  const db = getDb();
+  const rows = await db
+    .select({
+      id: schema.appUser.id,
+      email: schema.appUser.email,
+      emailVerified: schema.appUser.emailVerified,
+      createdAt: schema.appUser.createdAt,
+      deletedAt: schema.appUser.deletedAt,
+      suspendedAt: schema.appUser.suspendedAt,
+      adminSentAt: schema.appUser.verificationAdminSentAt,
+    })
+    .from(schema.appUser)
+    .where(eq(schema.appUser.id, userId))
+    .limit(1);
+  const user = rows[0];
+  if (!user) return fail("User not found.");
+  if (user.deletedAt) return fail("This account has been erased.");
+  if (user.suspendedAt) {
+    return fail("This account is suspended. Restore it before sending a link.");
+  }
+  if (user.emailVerified) {
+    return fail("This address is already confirmed. Nothing to send.");
+  }
+
+  // A look-alike domain belongs to somebody else: the link would hand a
+  // stranger the account. Make the admin fix the address first.
+  const fix = suggestEmailFix(user.email);
+  if (fix) {
+    return fail(
+      `This address looks mistyped. Use Edit to change it to ${fix}; saving sends the link to the corrected address.`,
+    );
+  }
+
+  const now = new Date();
+  if (
+    user.adminSentAt &&
+    now.getTime() - user.adminSentAt.getTime() < RESEND_COOLDOWN_MINUTES * 60_000
+  ) {
+    return fail(
+      `A link was sent a few minutes ago. Wait ${RESEND_COOLDOWN_MINUTES} minutes before sending another.`,
+    );
+  }
+
+  const variant = reminderVariantFor(user.createdAt, now);
+  const sent = await sendVerificationReminder({
+    email: user.email,
+    variant,
+    promiseOnce: false,
+  });
+  if (!sent) {
+    return fail(
+      "The email could not be sent. Check the email integration on /admin/integrations and try again.",
+    );
+  }
+
+  await db
+    .update(schema.appUser)
+    .set({ verificationAdminSentAt: now })
+    .where(eq(schema.appUser.id, userId));
+
+  await logAccess({
+    kind: "account.verification.admin_send",
+    actor: session.id,
+    subject: userId,
+    meta: { variant },
   });
 
   revalidatePath("/admin/users");

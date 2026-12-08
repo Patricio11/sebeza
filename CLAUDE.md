@@ -217,6 +217,18 @@ Built after the Rustenburg finding (47 of 80 seekers from one town via a share b
 - **Account erasure re-asks the password** (`auth.api.verifyPassword`, server-scoped).
 - **CSP uses a per-request nonce in production** (`proxy.ts`): no `'unsafe-inline'` for scripts. Never add an inline `<script>` or an inline event handler; a `next/script` needs `nonce` (read `x-nonce` from `headers()`). JSON-LD blocks are data and are fine. Styles still allow inline. Every page must stay request-rendered: a statically prerendered page would lose its bootstrap scripts.
 - **zod is v4**: `{ error: "..." }`, not `errorMap`. drizzle-zod was removed (unused).
-- **Security digest**: `/api/cron/security-digest` emails admins only when `summariseDigest` says `worthSending` (`lib/security/digest.ts`). 24 scheduled jobs now.
+- **Security digest**: `/api/cron/security-digest` emails admins only when `summariseDigest` says `worthSending` (`lib/security/digest.ts`). 25 scheduled jobs now.
 - **Viewer UI**: pass `canEdit` (from `getMyOrgRole` + `canEditVacancies`) to employer components so read-only members do not see controls the server would refuse.
 - Dates with a time: `formatDateTimeZA`; month and year: `formatMonthZA` (lib/utils). Same hydration rule as `formatDateZA`.
+
+## Unconfirmed email follow-ups + public page alignment (2026-12-08)
+
+- **One automatic reminder**: `/api/cron/verify-email-reminder` (08:00 UTC, migration 0087) emails a FRESH confirmation link once, to accounts one to seven days old that never confirmed. Marker `app_user.verification_reminded_at`, set before the send and cleared if the transport refuses. Older accounts are an admin decision.
+- **Admin route**: `/admin/users?status=unconfirmed` lists them; "Send confirmation link" calls `adminSendVerificationLink` (10 minute cooldown, marker `verification_admin_sent_at`). Accounts older than seven days get the "your profile is waiting" wording (`reminderVariantFor`).
+- **Fresh links come only from `sendVerificationReminder`** (`lib/auth/verification-reminder.ts`). It runs `auth.api.sendVerificationEmail` inside `verificationMailContext` so the one callback in `lib/auth/server.ts` swaps the wording and reports whether the transport accepted the mail. Never build a verification token by hand, and never export that helper from a `"use server"` file.
+- **Mistyped domains** (`lib/auth/email-typo.ts`, explicit list, no fuzzy matching: ymail.com and mail.com are real): the sign-up forms offer a one-tap fix (`EmailTypoHint`, never blocks), the job skips them, and the admin action refuses and names the fix. A look-alike domain belongs to somebody else, so a link sent there hands a stranger the account. `adminEditUser` clears both markers when the address changes.
+- **"Finish your profile" waits for a confirmed address** (`profile-completeness-nudge` requires `email_verified`). Never send an instruction the person cannot sign in to follow.
+- Account email is still English only (no stored locale per user).
+- **Public page columns**: every public section starts on the header's left edge: `mx-auto max-w-[1320px] px-5 md:px-10`. For a reading-width section add `grid grid-cols-[minmax(0,880px)]` to that same element (inline-flex children then need `justify-self-start`). Do not centre a narrower `max-w` column under the 1320px header. Legal and contact pages keep their centred document column.
+- **Header breakpoint**: the desktop menu appears at `lg` (1024px), not `md`. At 768px it did not fit and the page scrolled sideways. `MobileNav` uses `lg:hidden` to match.
+- **Local test server**: `. ./.env.test.local` FAILS in bash (BOM plus parentheses in a comment) and `next start` then silently reads `.env.local`, which is production. Parse the file line by line and refuse to start unless `DATABASE_URL` contains `localhost:54329/sebenza_test`. Playwright's own webServer is safe (it sets the env explicitly).

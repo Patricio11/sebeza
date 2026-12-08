@@ -314,6 +314,8 @@
   },
   "auth": {
     "common": {
+      "emailTypoQuestion": "Did you mean {suggestion}?",
+      "emailTypoUse": "Use this address",
       "email": "Email address",
       "password": "Password",
       "confirmPassword": "Confirm password",
