@@ -894,6 +894,13 @@
       "legend4": "Ek hanteer moeilike take en kan ander help.",
       "legend5": "Ek het diep ondervinding en ander kom na my toe daarvoor.",
       "legendYears": "Jare: hoe lank jy die vaardigheid al gebruik, studies en projekte ingesluit. Los dit leeg as jy nie seker is nie. Wees eerlik: werkgewers kan jou uitvra oor enige vaardigheid wat jy lys."
+    },
+    "invitationClient": {
+      "recruitingFor": "Werf vir"
+    },
+    "invitationShared": {
+      "eyebrow": "Gedeel met hul aanstellingskontak",
+      "line": "{org} het jou op {date} op 'n kortlys vir hierdie rol geplaas."
     }
   },
   "employerDash": {
@@ -1122,7 +1129,8 @@
     "yes": "Ja",
     "no": "Nee",
     "required": "Vereis",
-    "optional": "Opsioneel"
+    "optional": "Opsioneel",
+    "skillsAnyOne": "Enige een van"
   },
   "marketing": {
     "meta": {
@@ -1436,14 +1444,14 @@
       "minYearsErr": "Minimum jare ondervinding moet leeg wees, of ’n heelgetal tussen 0 en 60.",
       "professionOther": "Stel ’n nuwe beroep voor",
       "skillsOther": "Vaardigheid nie gelys nie?",
-      "skillsHelp": "Kies die vaardighede wat hierdie vakature nodig het. Die passer gebruik dit om kandidate te rangskik. Kan jy nie een vind nie? Tik dit in elk geval en voeg dit by: ons span hersien nuwe vaardighede en dit word platformwyd beskikbaar.",
+      "skillsHelp": "Kies die vaardighede wat hierdie vakature nodig het. Die passer gebruik dit om kandidate te rangskik. Tik 'n komma tussen vaardighede. As enige een van 'n paar genoeg is, tik or tussen hulle: React or Angular or Vue. Kan jy nie 'n vaardigheid kry nie? Tik dit in elk geval en voeg dit by: ons span hersien nuwe vaardighede en dit word oor die hele platform beskikbaar.",
       "saving": "Stoor tans",
       "create": "Skep vakature",
       "saveChanges": "Stoor veranderinge",
       "sectionRole": "Die rol",
       "client": {
         "heading": "Vir wie is hierdie aanstelling?",
-        "sub": "As werwingsagentskap noem jy die aanstellende maatskappy. Werksoekers sien die maatskappynaam; kontakbesonderhede bly privaat in jou werkruimte.",
+        "sub": "As werwingsagentskap noem jy die aanstellende maatskappy. Werksoekers sien die maatskappynaam, tensy jy dit hieronder privaat hou; kontakbesonderhede bly altyd privaat in jou werkruimte.",
         "pickLabel": "Aanstellende maatskappy",
         "pickPlaceholder": "Begin die maatskappynaam tik…",
         "onSebenza": "Op Sebenza",
@@ -1456,7 +1464,23 @@
         "contactPlaceholder": "Naam, e-pos of telefoon",
         "contactHint": "Privaat in jou werkruimte. Nooit aan werksoekers gewys nie.",
         "backToSearch": "Terug na soek op Sebenza",
-        "required": "Noem die aanstellende maatskappy: kies dit uit die lys of voer sy naam in."
+        "required": "Noem die aanstellende maatskappy: kies dit uit die lys of voer sy naam in.",
+        "privateLabel": "Hou die kliënt se naam vir eers privaat",
+        "privateSub": "Kandidate lees jou beskrywing in plaas van die naam. Die naam bly in jou werkruimte, en jy deel dit self wanneer die tyd reg is.",
+        "descriptionLabel": "Hoe kandidate die kliënt lees",
+        "descriptionPlaceholder": "bv. 'n Wêreldwye sporttegnologie-maatskappy",
+        "descriptionHint": "Word aan kandidate gewys as jou beskrywing. Hou dit waar: dit is al wat hulle weet oor wie aanstel.",
+        "descriptionRequired": "Beskryf die kliënt in 'n paar woorde. Kandidate lees dit in plaas van die naam."
+      },
+      "anyOf": {
+        "heading": "Is enige een hiervan genoeg?",
+        "sub": "Groepeer die vaardighede waar 'n kandidaat net een nodig het. 'n Groep tel as een vereiste, so iemand met React word nie afgemerk omdat Angular ontbreek nie.",
+        "groupLegend": "Enige een van (groep {number})",
+        "reads": "Lees as: {list}",
+        "or": "of",
+        "needTwo": "Tik op minstens twee vaardighede om 'n groep te maak.",
+        "remove": "Verwyder groep",
+        "add": "Voeg 'n of-groep by"
       }
     },
     "match": {
@@ -1715,6 +1739,61 @@
       "cancel": "Hou dit oop",
       "confirm": "Sluit vakature",
       "closing": "Sluit tans…"
+    },
+    "shortlistShare": {
+      "heading": "Kortlys-skakels",
+      "sub": "Stuur die mense wat ja gesê het aan jou kliënt of aanstellingsbestuurder. Hulle maak een private bladsy oop met elke persoon se openbare profiel en kan jou sê wie hulle interesseer. Geen rekening nodig nie.",
+      "cta": "Deel 'n kortlys",
+      "needOpen": "Maak die vakature oop om 'n kortlys te deel.",
+      "needAccepted": "Niemand het nog aanvaar nie. 'n Kortlys kan net mense bevat wat ja gesê het vir hierdie vakature.",
+      "linkAria": "Kortlys-skakel",
+      "copy": "Kopieer skakel",
+      "copied": "Gekopieer",
+      "whatsapp": "Deel op WhatsApp",
+      "whatsappText": "Kortlys vir {title}. Maak dit hier oop: {url}",
+      "dialog": {
+        "eyebrow": "Kortlys-skakel",
+        "title": "Wie kom op die kortlys?",
+        "doneTitle": "Jou skakel is gereed",
+        "done": "Klaar",
+        "cancel": "Kanselleer",
+        "creating": "Skakel word gemaak",
+        "create": "{count, plural, one {Skep skakel vir 1 persoon} other {Skep skakel vir # mense}}",
+        "pickOne": "Merk minstens een persoon.",
+        "whoLegend": "Mense wat aanvaar het",
+        "whoSub": "Tot {max}. Mense met 'n onderhoud wat bespreek is, is reeds gemerk.",
+        "interviewChip": "Onderhoud bespreek",
+        "personNotePlaceholder": "Een reël oor hierdie persoon (opsioneel)",
+        "personNoteAria": "Nota oor {name}",
+        "messageLabel": "Boodskap bo-aan die bladsy",
+        "messagePlaceholder": "bv. Hier is die vier sterkste mense vir die rol. Twee kan in Januarie begin.",
+        "recipientLabel": "Vir wie is hierdie skakel?",
+        "recipientPlaceholder": "bv. Thabo, bedryfsbestuurder",
+        "recipientHint": "Net jou span sien dit. Dit help jou om jou skakels uitmekaar te ken.",
+        "expiryLegend": "Die skakel werk vir",
+        "expiryDays": "{days} dae",
+        "doneBody": "Stuur hierdie skakel aan die persoon wat besluit. Enigiemand wat dit het, kan die bladsy oopmaak, so stuur dit net aan hulle."
+      },
+      "row": {
+        "untitled": "Kortlys-skakel",
+        "status": {
+          "live": "Aktief",
+          "off": "Afgeskakel",
+          "expired": "Verval",
+          "paused": "Onderbreek"
+        },
+        "dates": "Gemaak {made} · werk tot {until}",
+        "noLongerListed": "Nie meer op die bladsy nie",
+        "interested": "Stel belang",
+        "notNow": "Nie nou nie",
+        "noAnswer": "Nog geen antwoord nie",
+        "pausedNote": "Die vakature is nie oop nie, so hierdie skakel wys die nie-beskikbaar-bladsy. Dit werk weer wanneer die vakature heropen.",
+        "confirm": "Skakel hierdie skakel af? Dit hou dadelik op werk.",
+        "confirmYes": "Skakel dit af",
+        "confirmNo": "Hou dit",
+        "switchOff": "Skakel hierdie skakel af",
+        "switchingOff": "Word afgeskakel"
+      }
     }
   },
   "employerInterviews": {
@@ -1903,5 +1982,28 @@
     "copy": "Kopieer die skakel",
     "copied": "Skakel gekopieer",
     "message": "Ek het by Sebenza aangesluit, 'n gratis Suid-Afrikaanse webwerf waar werkgewers jou vind volgens jou vaardighede en waar jy woon. Dit is nie 'n werksbord nie: jy maak een profiel en hulle nooi jou. Maak joune hier: {url}"
+  },
+  "shortlist": {
+    "eyebrow": "Kortlys",
+    "sentBy": "Gestuur deur",
+    "skillsHeading": "Vaardighede gevra",
+    "noteHeading": "'n Nota van {org}",
+    "peopleHeading": "{count, plural, =0 {Die kortlys} one {1 persoon op hierdie kortlys} other {# mense op hierdie kortlys}}",
+    "empty": "Niemand op hierdie lys is meer beskikbaar nie. Vra {org} vir 'n bygewerkte kortlys.",
+    "senderNote": "{org} sê:",
+    "privacyHeading": "Waarna jy kyk",
+    "expires": "Hierdie skakel werk tot {date}.",
+    "unavailableEyebrow": "Kortlys",
+    "unavailableTitle": "Hierdie kortlys is nie meer beskikbaar nie",
+    "unavailableBody": "Die skakel het dalk verval of is deur die sender afgeskakel, of die rol is gevul of gesluit. Vra die persoon wat dit gestuur het vir 'n nuwe skakel.",
+    "unavailableCta": "Wat is Sebenza?",
+    "answer": {
+      "groupAria": "Jou antwoord vir {name}",
+      "interested": "Stel belang",
+      "notNow": "Nie nou nie",
+      "saved": "Gestuur aan {org}. Jy kan dit verander.",
+      "error": "Dit het nie deurgegaan nie. Verfris die bladsy en probeer weer.",
+      "slow": "Te veel antwoorde gelyk. Wag 'n paar minute en probeer weer."
+    }
   }
 }

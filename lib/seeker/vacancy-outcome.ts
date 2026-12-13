@@ -14,6 +14,7 @@
  * can see.
  */
 
+import { unmetRequirements } from "@/lib/vacancy/skill-requirements";
 import "server-only";
 
 import { SKILLS } from "@/lib/mock/taxonomy";
@@ -29,6 +30,9 @@ export interface OutcomeComposerInput {
   professionLabel: string;
   /** Required-skill SLUGS  the canonical key the form stored. */
   requiredSkillSlugs: string[];
+  /** "Any one of" groups over requiredSkillSlugs (2026-12-13). A group
+   *  the recipient meets with one skill is never reported as a gap. */
+  skillAnyOf?: string[][];
   /** Seniority free-text from the vacancy ("Junior" / "Senior" / null). */
   seniorityLabel: string | null;
   /** Recipient profile  the seeker's own data, never the hired person's. */
@@ -70,9 +74,20 @@ export function composeOutcomeNotification(
 ): OutcomeComposerResult {
   const requiredSet = new Set(input.requiredSkillSlugs);
   const recipientSet = new Set(input.recipientSkillSlugs);
-  const missing = Array.from(requiredSet)
-    .filter((s) => !recipientSet.has(s))
-    .slice(0, 5);
+  // One entry per requirement the recipient does not meet. An "any one
+  // of" group is a single requirement: holding one member meets it.
+  const unmet = unmetRequirements(
+    input.requiredSkillSlugs,
+    input.skillAnyOf ?? [],
+    recipientSet,
+  ).slice(0, 5);
+  // The first member stands for a group in the Compass link.
+  const missing = unmet
+    .map((requirement) => requirement[0])
+    .filter((slug): slug is string => Boolean(slug));
+  const missingLabels = unmet.map((requirement) =>
+    requirement.map(labelFor).join(" or "),
+  );
   const overlap = Array.from(requiredSet)
     .filter((s) => recipientSet.has(s))
     .slice(0, 3);
@@ -113,7 +128,7 @@ export function composeOutcomeNotification(
   // Gap analysis  vacancy-vs-recipient.
   if (missing.length > 0) {
     lines.push(
-      `Your profile shows ${overlap.length ? joinHumanList(overlap.map(labelFor)) : "some of these"}; the role also asked for ${joinHumanList(missing.map(labelFor))}.`,
+      `Your profile shows ${overlap.length ? joinHumanList(overlap.map(labelFor)) : "some of these"}; the role also asked for ${joinHumanList(missingLabels)}.`,
     );
   } else if (input.requiredSkillSlugs.length > 0) {
     // Recipient matched every required skill  decision was about other factors.

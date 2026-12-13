@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SAChevron } from "@/components/ui/SAChevron";
@@ -106,6 +106,7 @@ export default async function ApplyPage({ params }: Props) {
   }
 
   const vacancy = result.vacancy;
+  const tc = await getTranslations("common");
   const viewer = await getSessionUser();
 
   // D2 - salary only for signed-in seekers, only while the employer
@@ -201,12 +202,17 @@ export default async function ApplyPage({ params }: Props) {
                 Skills this employer is looking for
               </SectionHeading>
               <ul className="flex max-w-2xl flex-wrap gap-2">
-                {vacancy.skills.map((s) => (
+                {vacancy.skillRequirements.map((requirement) => (
                   <li
-                    key={s.slug}
+                    key={requirement.join("|")}
                     className="rounded-[var(--radius-pill)] border-2 border-[color:var(--color-ink)] px-4 py-1.5 text-sm text-[color:var(--color-ink)]"
                   >
-                    {s.label}
+                    {requirement.length > 1 && (
+                      <span className="mr-2 text-[0.62rem] uppercase tracking-[0.16em] text-[color:var(--color-brand-strong)]">
+                        {tc("skillsAnyOne")}
+                      </span>
+                    )}
+                    {requirement.join(" / ")}
                   </li>
                 ))}
               </ul>

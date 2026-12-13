@@ -16,6 +16,14 @@
  * thumb-reachable on phones.
  */
 
+import { ShortlistSharePanel } from "@/components/feature/employer/vacancies/ShortlistSharePanel";
+import {
+  createShortlistShare,
+  listShortlistShares,
+  revokeShortlistShare,
+} from "@/lib/employer/shortlist-share";
+import { SkillRequirementChips } from "@/components/ui/SkillRequirementChips";
+import { skillRequirements } from "@/lib/vacancy/skill-requirements";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -134,6 +142,22 @@ export default async function VacancyDetailPage({
   const selfApplyFeatureOn = await getSetting<boolean>(
     "feature_flag_vacancy_self_apply",
   );
+
+  // 2026-12-13  shortlist links (ship-dark flag). Only people who
+  // accepted this vacancy can be put on one.
+  const shortlistShareOn = await getSetting<boolean>(
+    "feature_flag_shortlist_share",
+  );
+  const shortlistShares = shortlistShareOn
+    ? await listShortlistShares(vacancy.id)
+    : [];
+  const shareableCandidates = invitations
+    .filter((i) => i.state === "accepted" || i.state === "accepted_with_notice")
+    .map((i) => ({
+      invitationId: i.id,
+      displayName: i.displayName,
+      hasInterview: Boolean(interviews[i.id]),
+    }));
 
   // 2026-08-22  agencies pick their client from the same
   // registered-or-verified org list the 9.22 employer picker uses.
@@ -312,6 +336,34 @@ export default async function VacancyDetailPage({
               vacancyId: vacancy.id,
               ...details,
             });
+            return res.ok ? { ok: true } : { ok: false, message: res.message };
+          }}
+        />
+      )}
+
+      {/* 2026-12-13  shortlist links: hand the people who said yes to
+          the client or hiring manager. Hidden while the flag is off. */}
+      {shortlistShareOn && (
+        <ShortlistSharePanel
+          vacancyTitle={vacancy.title}
+          vacancyOpen={vacancy.status === "open"}
+          canEdit={canEdit}
+          siteUrl={SITE_URL}
+          candidates={shareableCandidates}
+          shares={shortlistShares}
+          createAction={async (input) => {
+            "use server";
+            const res = await createShortlistShare({
+              vacancyId: vacancy.id,
+              ...input,
+            });
+            return res.ok
+              ? { ok: true, token: res.token }
+              : { ok: false, message: res.message };
+          }}
+          revokeAction={async (shareId: string) => {
+            "use server";
+            const res = await revokeShortlistShare({ shareId });
             return res.ok ? { ok: true } : { ok: false, message: res.message };
           }}
         />
@@ -714,8 +766,13 @@ function ReadOnlyDetail({
   skillLabels: Array<{ slug: string; label: string }>;
 }) {
   const t = useTranslations("employerVacancies.detail");
-  const skills = vacancy.skillSlugs
-    .map((s) => skillLabels.find((sk) => sk.slug === s)?.label ?? s);
+  const tc = useTranslations("common");
+  const skills = skillRequirements(vacancy.skillSlugs, vacancy.skillAnyOf).map(
+    (requirement) =>
+      requirement.map(
+        (s) => skillLabels.find((sk) => sk.slug === s)?.label ?? s,
+      ),
+  );
   return (
     <div className="rounded-[var(--radius-md)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] p-5 md:p-8">
       <h2 className="mb-4 border-b border-[color:var(--color-hairline)] pb-3 font-display text-xl">
@@ -737,15 +794,11 @@ function ReadOnlyDetail({
             <dt className="text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]">
               {t("requiredSkills")}
             </dt>
-            <dd className="mt-1.5 flex flex-wrap gap-2">
-              {skills.map((s) => (
-                <span
-                  key={s}
-                  className="rounded-[var(--radius-pill)] border border-[color:var(--color-hairline)] bg-[color:var(--color-paper)] px-2.5 py-0.5 text-xs text-[color:var(--color-ink)]"
-                >
-                  {s}
-                </span>
-              ))}
+            <dd className="mt-1.5">
+              <SkillRequirementChips
+                requirements={skills}
+                anyOneLabel={tc("skillsAnyOne")}
+              />
             </dd>
           </div>
         )}

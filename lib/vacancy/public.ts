@@ -31,6 +31,7 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { getSetting } from "@/lib/admin/settings";
 import { formatVacancyLocation } from "@/lib/employer/vacancies-display";
+import { skillRequirements } from "@/lib/vacancy/skill-requirements";
 import type { WorkAvailabilityKind } from "@/lib/mock/types";
 
 /** Unguessable public-link token: 24 random bytes → ~32 base64url chars. */
@@ -66,6 +67,9 @@ export interface PublicVacancy {
   locationLabel: string;
   /** Display-ready skills - labels from the live skills table. */
   skills: { slug: string; label: string }[];
+  /** The same skills as requirements: one entry per skill, or one
+   *  entry holding the labels of an "any one of" group. */
+  skillRequirements: string[][];
   seniority: string | null;
   description: string | null;
   workAvailability: WorkAvailabilityKind[];
@@ -100,6 +104,7 @@ export async function getPublicVacancyByToken(
       provinceSlug: schema.vacancies.provinceSlug,
       citySlug: schema.vacancies.citySlug,
       skillSlugs: schema.vacancies.skillSlugs,
+      skillAnyOf: schema.vacancies.skillAnyOf,
       seniority: schema.vacancies.seniority,
       description: schema.vacancies.description,
       workAvailability: schema.vacancies.workAvailability,
@@ -163,6 +168,10 @@ export async function getPublicVacancyByToken(
         slug,
         label: skillLabelMap.get(slug) ?? slug,
       })),
+      skillRequirements: skillRequirements(skillSlugs, v.skillAnyOf).map(
+        (requirement) =>
+          requirement.map((slug) => skillLabelMap.get(slug) ?? slug),
+      ),
       seniority: v.seniority,
       description: v.description,
       workAvailability,

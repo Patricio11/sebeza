@@ -90,6 +90,9 @@ export interface SeekerInvitationRow {
    *  reads "recruiting for {clientName}" framed as the agency's claim. */
   orgKind: string;
   clientName: string | null;
+  /** 2026-12-13  set only when the agency keeps the client's name
+   *  private; clientName is then always null. The agency's own words. */
+  clientDescription: string | null;
   /**
    * Phase 9.21  vacancy-side season window. Surfaced on the seeker
    * detail page when present so the seeker can read the months before
@@ -127,6 +130,10 @@ export interface VacancySnapshot {
   citySlug: string | null;
   seniority: string | null;
   skillSlugs: string[];
+  /** "Any one of" groups over skillSlugs. Absent on snapshots taken
+   *  before 2026-12-13; read it through skillRequirements(), which
+   *  treats a missing or odd value as "no groups". */
+  skillAnyOf?: string[][];
   workAvailability: string[];
   minYearsExperience: number | null;
   minNqfLevel: number | null;
