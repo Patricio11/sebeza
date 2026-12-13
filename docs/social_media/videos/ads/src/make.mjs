@@ -239,10 +239,13 @@ for (const s of scenes.filter((x) => x.type === "phone")) {
   s.clips.forEach((cl, j) => {
     const a = j === 0 ? a0 : L[cl.line].start - 0.2 + (cl.off ?? 0), nx = s.clips[j + 1];
     const b = nx ? L[nx.line].start - 0.2 + (nx.off ?? 0) : b0, sp = cl.sp ?? 1;
-    // Each clip starts two frames early so a cut never shows the empty screen.
+    // Each clip starts two frames early and stays on a little past its cut (the next clip is
+    // drawn over it). ffmpeg can switch an overlay a frame early or late, and without the
+    // overlap that frame shows the empty screen. fps=30 puts the clip on the same frame times
+    // as the picture under it, so both agree on which frame the cut falls on.
     inputs.push("-i", `${SRC}/clips/${cl.f}`);
-    fc += `[${idx}:v]trim=start=${cl.s0 ?? 0.2}:duration=${((b - a) * sp + 0.3).toFixed(3)},setpts=(PTS-STARTPTS)/${sp}+${(a - 0.06).toFixed(3)}/TB,scale=${PHONE.sw}:${PHONE.sh}:flags=lanczos[a${idx}];`;
-    fc += `[${last}][a${idx}]overlay=${ax}:${ay}:enable='between(t,${a.toFixed(3)},${b.toFixed(3)})':eof_action=pass[o${idx}];`; last = `o${idx}`; idx++;
+    fc += `[${idx}:v]trim=start=${cl.s0 ?? 0.2}:duration=${((b - a + 0.35) * sp).toFixed(3)},setpts=(PTS-STARTPTS)/${sp}+${(a - 0.06).toFixed(3)}/TB,fps=30,scale=${PHONE.sw}:${PHONE.sh}:flags=lanczos[a${idx}];`;
+    fc += `[${last}][a${idx}]overlay=${ax}:${ay}:enable='between(t,${a.toFixed(3)},${(nx ? b + 0.15 : b).toFixed(3)})':eof_action=pass[o${idx}];`; last = `o${idx}`; idx++;
   });
   fc += `[${last}][1:v]overlay=0:0:enable='between(t,${a0.toFixed(3)},${b0.toFixed(3)})'[p${s.i}];`; last = `p${s.i}`;
 }
