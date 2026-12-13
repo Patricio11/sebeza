@@ -239,8 +239,9 @@ for (const s of scenes.filter((x) => x.type === "phone")) {
   s.clips.forEach((cl, j) => {
     const a = j === 0 ? a0 : L[cl.line].start - 0.2 + (cl.off ?? 0), nx = s.clips[j + 1];
     const b = nx ? L[nx.line].start - 0.2 + (nx.off ?? 0) : b0, sp = cl.sp ?? 1;
+    // Each clip starts two frames early so a cut never shows the empty screen.
     inputs.push("-i", `${SRC}/clips/${cl.f}`);
-    fc += `[${idx}:v]trim=start=${cl.s0 ?? 0.2}:duration=${((b - a) * sp + 0.2).toFixed(3)},setpts=(PTS-STARTPTS)/${sp}+${a.toFixed(3)}/TB,scale=${PHONE.sw}:${PHONE.sh}:flags=lanczos[a${idx}];`;
+    fc += `[${idx}:v]trim=start=${cl.s0 ?? 0.2}:duration=${((b - a) * sp + 0.3).toFixed(3)},setpts=(PTS-STARTPTS)/${sp}+${(a - 0.06).toFixed(3)}/TB,scale=${PHONE.sw}:${PHONE.sh}:flags=lanczos[a${idx}];`;
     fc += `[${last}][a${idx}]overlay=${ax}:${ay}:enable='between(t,${a.toFixed(3)},${b.toFixed(3)})':eof_action=pass[o${idx}];`; last = `o${idx}`; idx++;
   });
   fc += `[${last}][1:v]overlay=0:0:enable='between(t,${a0.toFixed(3)},${b0.toFixed(3)})'[p${s.i}];`; last = `p${s.i}`;

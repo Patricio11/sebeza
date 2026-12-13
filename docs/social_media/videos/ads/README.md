@@ -14,8 +14,9 @@ One folder per ad. Each holds the finished video, a copy without music, and `SCR
 | `ad-07-your-cv-from-your-phone/` | Job seekers | The profile becomes a CV you can save as a PDF, plus the share link. |
 | `ad-08-know-what-to-learn-next/` | Job seekers and students | Career Compass: one clear next step and the quick check. |
 | `ad-09-pass-it-on/` | Existing members | The WhatsApp share card. |
+| `ad-10-one-link-shortlist/` | Recruiters and employers | Shortlist links: the people who said yes, sent to the client in one private link. **Do not post until `feature_flag_shortlist_share` is switched on.** |
 
-Ads 02 to 09 are drafts. Nothing here is posted anywhere.
+Ads 02 to 10 are drafts. Nothing here is posted anywhere.
 
 ## How they are made
 

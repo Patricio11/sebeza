@@ -1,0 +1,66 @@
+{
+ "title": "Ad 10: One link for the shortlist",
+ "voice": "en-ZA-LeahNeural",
+ "rate": "-3%",
+ "music": {
+  "transpose": 2
+ },
+ "audience": "recruitment agencies and employers with a hiring manager to convince",
+ "purpose": "Shortlist links: send the people who said yes to the client in one private link, and get an answer back.",
+ "lines": [
+  { "t": "Your client wants the shortlist.", "gap": 0.45 },
+  { "t": "So you take screenshots.", "gap": 0.5 },
+  { "t": "And attach CVs to an email.", "gap": 0.45 },
+  { "t": "There is a simpler way.", "gap": 0.7 },
+  { "t": "On Sebenza, pick the people who said yes.", "gap": 0.9 },
+  { "t": "Add a line about each one.", "gap": 0.5 },
+  { "t": "And send one private link.", "gap": 0.6 },
+  { "t": "Your client opens it. No account needed.", "gap": 0.7 },
+  { "t": "They read each profile, and tell you who interests them.", "gap": 0.6 },
+  { "t": "Phone numbers stay private.", "gap": 0.7 },
+  { "t": "And every person is told they were shared.", "gap": 0.5 },
+  { "t": "Sebenza.", "gap": 1 },
+  { "t": "Your shortlist, in one link.", "gap": 0.45 },
+  { "t": "Register your organisation at sebenzasa.com.", "say": "Register your organisation at Sebenza S A dot com.", "gap": 0.4 }
+ ],
+ "scenes": [
+  {
+   "type": "cards",
+   "at": 0,
+   "nudgeLine": 3,
+   "items": [
+    { "title": "The shortlist", "sub": "Your client is waiting", "line": 0 },
+    { "title": "Screenshots", "sub": "of every profile", "line": 1, "mark": "strike", "markLine": 3 },
+    { "title": "CV attachments", "sub": "personal details in an inbox", "line": 2, "mark": "strike", "markLine": 3 }
+   ]
+  },
+  {
+   "type": "phone",
+   "at": 4,
+   "clips": [
+    { "line": 4, "f": "sl-pick.mp4", "s0": 0.9 },
+    { "line": 5, "f": "sl-pick.mp4", "s0": 4.6 },
+    { "line": 6, "f": "sl-link.mp4", "s0": 0.3 },
+    { "line": 7, "f": "sl-client.mp4", "s0": 0.3 },
+    { "line": 8, "f": "sl-answer.mp4", "s0": 0.6 },
+    { "line": 9, "f": "sl-privacy.mp4", "s0": 0.3 },
+    { "line": 10, "f": "sl-told.mp4", "s0": 0.3 }
+   ]
+  },
+  {
+   "type": "end",
+   "at": 11,
+   "urlLine": 13,
+   "url": "sebenzasa.com",
+   "tagline": "For recruiters and employers"
+  }
+ ],
+ "notes": [
+  "Three cards: The shortlist, then Screenshots and CV attachments, both struck out.",
+  "Real app on a phone: the recruiter ticks the people who accepted and types a line about one of them, the link is ready and copied.",
+  "The client's page with no sign-in: the role, the note, two profiles, tapping Interested.",
+  "The privacy panel on that page, then the seeker's own notice that their profile was shared.",
+  "Logo end card with For recruiters and employers.",
+  "Recorded on the test database with a made-up agency (Khanya Recruitment) and showcase profiles."
+ ]
+}
