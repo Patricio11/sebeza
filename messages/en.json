@@ -1084,6 +1084,15 @@
       "legend4": "I handle difficult tasks and can help others.",
       "legend5": "I have deep experience and others come to me for it.",
       "legendYears": "Years: how long you have used the skill, including studies and projects. Leave it empty if you are not sure. Be honest: employers may ask you about any skill you list."
+    },
+    "invitationClient": {
+      "recruitingFor": "Recruiting for",
+      "privateNote": "{org} is keeping the company's name private for now. This is their description. Ask them for the name before you commit to anything."
+    },
+    "invitationShared": {
+      "eyebrow": "Shared with their hiring contact",
+      "line": "{org} put you on a shortlist for this role on {date}.",
+      "privacy": "The people deciding see your public profile only. Your phone number, email and documents stay private until you agree to share them."
     }
   },
   "employerDash": {
@@ -1312,7 +1321,8 @@
     "yes": "Yes",
     "no": "No",
     "required": "Required",
-    "optional": "Optional"
+    "optional": "Optional",
+    "skillsAnyOne": "Any one of"
   },
   "pushOptIn": {
     "title": "Get told on your phone",
@@ -1497,14 +1507,14 @@
       "minYearsErr": "Minimum years of experience must be empty, or a whole number between 0 and 60.",
       "professionOther": "Suggest a new profession",
       "skillsOther": "Skill not listed?",
-      "skillsHelp": "Pick the skills this vacancy needs. The matcher uses them to rank candidates. Can’t find one? Type it anyway and add it: our team reviews new skills and it becomes available platform-wide.",
+      "skillsHelp": "Pick the skills this vacancy needs. The matcher uses them to rank candidates. Type a comma between skills. If any one of a few will do, type or between them: React or Angular or Vue. Can’t find a skill? Type it anyway and add it: our team reviews new skills and it becomes available platform-wide.",
       "saving": "Saving",
       "create": "Create vacancy",
       "saveChanges": "Save changes",
       "sectionRole": "The role",
       "client": {
         "heading": "Who is this hire for?",
-        "sub": "As a recruitment agency you name the hiring company. Seekers see the company name; contact details stay private to your workspace.",
+        "sub": "As a recruitment agency you name the hiring company. Seekers see the company name unless you keep it private below; contact details always stay private to your workspace.",
         "pickLabel": "Hiring company",
         "pickPlaceholder": "Start typing the company name…",
         "onSebenza": "On Sebenza",
@@ -1517,7 +1527,23 @@
         "contactPlaceholder": "Name, email or phone",
         "contactHint": "Private to your workspace. Never shown to seekers.",
         "backToSearch": "Back to searching Sebenza",
-        "required": "Name the hiring company: pick it from the list or enter its name."
+        "required": "Name the hiring company: pick it from the list or enter its name.",
+        "privateLabel": "Keep the client's name private for now",
+        "privateSub": "Candidates read your description instead of the name. The name stays in your workspace, and you share it yourself when the time is right.",
+        "descriptionLabel": "How candidates read the client",
+        "descriptionPlaceholder": "e.g. A global sports-technology company",
+        "descriptionHint": "Shown to candidates as your description. Keep it true: it is the only thing they know about who is hiring.",
+        "descriptionRequired": "Describe the client in a few words. Candidates read this in place of the name."
+      },
+      "anyOf": {
+        "heading": "Is any one of these enough?",
+        "sub": "Group the skills where a candidate needs only one. A group counts as a single requirement, so someone with React is not marked down for lacking Angular.",
+        "groupLegend": "Any one of (group {number})",
+        "reads": "Reads as: {list}",
+        "or": "or",
+        "needTwo": "Tap at least two skills to make a group.",
+        "remove": "Remove group",
+        "add": "Add an either/or group"
       }
     },
     "match": {
@@ -1776,6 +1802,66 @@
       "cancel": "Keep it open",
       "confirm": "Close vacancy",
       "closing": "Closing…"
+    },
+    "shortlistShare": {
+      "heading": "Shortlist links",
+      "sub": "Send the people who said yes to your client or hiring manager. They open one private page with each person's public profile and can tell you who interests them. No account needed.",
+      "cta": "Share a shortlist",
+      "needOpen": "Open the vacancy to share a shortlist.",
+      "needAccepted": "Nobody has accepted yet. A shortlist can only hold people who said yes to this vacancy.",
+      "linkAria": "Shortlist link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "whatsapp": "Share on WhatsApp",
+      "whatsappText": "Shortlist for {title}. Open it here: {url}",
+      "dialog": {
+        "eyebrow": "Shortlist link",
+        "title": "Who goes on the shortlist?",
+        "doneTitle": "Your link is ready",
+        "done": "Done",
+        "cancel": "Cancel",
+        "creating": "Making the link",
+        "create": "{count, plural, one {Create link for 1 person} other {Create link for # people}}",
+        "pickOne": "Tick at least one person.",
+        "whoLegend": "People who accepted",
+        "whoSub": "Up to {max}. People with an interview booked are ticked for you.",
+        "interviewChip": "Interview booked",
+        "personNotePlaceholder": "One line about this person (optional)",
+        "personNoteAria": "Note about {name}",
+        "messageLabel": "Message at the top of the page",
+        "messagePlaceholder": "e.g. Here are the four strongest people for the role. Two can start in January.",
+        "recipientLabel": "Who is this link for?",
+        "recipientPlaceholder": "e.g. Thabo, operations manager",
+        "recipientHint": "Only your team sees this. It helps you tell your links apart.",
+        "expiryLegend": "The link works for",
+        "expiryDays": "{days} days",
+        "rulesHeading": "Before you send",
+        "rule1": "The page shows public profiles only. No phone numbers, emails, documents or salary.",
+        "rule2": "Each person is told that you shared their profile for this role.",
+        "rule3": "Anyone who changes their mind disappears from the page, and you can switch the link off at any time.",
+        "doneBody": "Send this link to the person deciding. Anyone who has it can open the page, so send it only to them.",
+        "doneTold": "Everyone on the list has been told their profile was shared for this role."
+      },
+      "row": {
+        "untitled": "Shortlist link",
+        "status": {
+          "live": "Live",
+          "off": "Switched off",
+          "expired": "Expired",
+          "paused": "Paused"
+        },
+        "dates": "Made {made} · works until {until}",
+        "noLongerListed": "No longer on the page",
+        "interested": "Interested",
+        "notNow": "Not now",
+        "noAnswer": "No answer yet",
+        "pausedNote": "The vacancy is not open, so this link shows the not-available page. It works again when the vacancy reopens.",
+        "confirm": "Switch this link off? It stops working straight away.",
+        "confirmYes": "Switch it off",
+        "confirmNo": "Keep it",
+        "switchOff": "Switch this link off",
+        "switchingOff": "Switching off"
+      }
     }
   },
   "employerInterviews": {
@@ -1970,5 +2056,31 @@
     "copy": "Copy the link",
     "copied": "Link copied",
     "message": "I joined Sebenza, a free South African site where employers find you by your skills and where you live. It is not a job board: you make one profile and they invite you. Make yours here: {url}"
+  },
+  "shortlist": {
+    "eyebrow": "Shortlist",
+    "sentBy": "Sent by",
+    "skillsHeading": "Skills asked for",
+    "noteHeading": "A note from {org}",
+    "peopleHeading": "{count, plural, =0 {The shortlist} one {1 person on this shortlist} other {# people on this shortlist}}",
+    "empty": "Nobody on this list is available any more. Ask {org} for an updated shortlist.",
+    "senderNote": "{org} says:",
+    "privacyHeading": "What you are looking at",
+    "privacy1": "Each person here said yes to being considered for this role.",
+    "privacy2": "You see the same public profile anyone can open on Sebenza. Phone numbers, email addresses and documents are not on this page.",
+    "privacy3": "To speak to someone, ask {org}. Contact details are shared only with the person's consent.",
+    "expires": "This link works until {date}.",
+    "unavailableEyebrow": "Shortlist",
+    "unavailableTitle": "This shortlist is no longer available",
+    "unavailableBody": "The link may have expired or been switched off by the sender, or the role may have been filled or closed. Ask the person who sent it for a new link.",
+    "unavailableCta": "What is Sebenza?",
+    "answer": {
+      "groupAria": "Your answer for {name}",
+      "interested": "Interested",
+      "notNow": "Not now",
+      "saved": "Sent to {org}. You can change it.",
+      "error": "That did not go through. Refresh the page and try again.",
+      "slow": "Too many answers at once. Wait a few minutes and try again."
+    }
   }
 }

@@ -19,6 +19,8 @@ import { Link } from "@/i18n/navigation";
 import { DashboardMasthead } from "@/components/layout/DashboardMasthead";
 import { verifyRole } from "@/lib/auth/dal";
 import { getMyInvitation } from "@/lib/seeker/invitations";
+import { shareDatesForInvitation } from "@/lib/vacancy/shares";
+import { formatDateZA } from "@/lib/utils";
 import { InvitationResponseIsland } from "@/components/feature/seeker/invitations/InvitationResponseIsland";
 import { InterviewPanel } from "@/components/feature/seeker/invitations/InterviewPanel";
 import { interviewForInvitationOwnedBy } from "@/lib/interviews/query";
@@ -55,12 +57,16 @@ export default async function SeekerInvitationDetailPage({
 
   const inv = await getMyInvitation(id);
   if (!inv) notFound();
+  // Shown regardless of the flag: a share that happened stays visible.
+  const shareDates = await shareDatesForInvitation(inv.id);
 
   // Phase 15.3.1  readiness surfaces only while the invitation is live
   // or accepted; never on a decline / expiry / withdrawal (D4: right
   // moment, no nag).
   const tReady = await getTranslations("seekerDash.workReady");
   const tOffer = await getTranslations("seekerDash.invitationOffer");
+  const tClient = await getTranslations("seekerDash.invitationClient");
+  const tShared = await getTranslations("seekerDash.invitationShared");
   const showPrepare = (
     [
       "invited",
@@ -142,6 +148,20 @@ export default async function SeekerInvitationDetailPage({
             </span>
           </p>
         )}
+        {/* 2026-12-13  a private client. The seeker reads the agency's
+            description, never the name, and is told plainly that the
+            name comes later and from the agency. */}
+        {inv.orgKind === "recruitment_agency" && inv.clientDescription && (
+          <p className="mt-1.5 text-sm text-[color:var(--color-ink)]">
+            <span className="text-[0.65rem] uppercase tracking-[0.18em] text-[color:var(--color-ink-soft)]">
+              {tClient("recruitingFor")}
+            </span>{" "}
+            <span className="font-display">{inv.clientDescription}</span>
+            <span className="mt-1 block text-xs text-[color:var(--color-ink-soft)]">
+              {tClient("privateNote", { org: inv.orgName })}
+            </span>
+          </p>
+        )}
 
         <dl className="mt-5 grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
           <div>
@@ -210,6 +230,28 @@ export default async function SeekerInvitationDetailPage({
           </div>
         )}
       </section>
+
+      {/* 2026-12-13  transparency: the seeker can always see that, and
+          when, this employer put them on a shortlist link. `inv` above
+          proved the invitation is theirs. */}
+      {shareDates.length > 0 && (
+        <section className="mt-6 rounded-[var(--radius-md)] border border-[color:var(--color-brand)]/40 bg-[color:var(--color-brand-tint)] p-5">
+          <p className="text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--color-brand-strong)]">
+            {tShared("eyebrow")}
+          </p>
+          <p className="mt-1.5 text-sm text-[color:var(--color-ink)]">
+            {tShared("line", {
+              org: inv.orgName,
+              date: formatDateZA(
+                shareDates[shareDates.length - 1]?.sharedAt ?? inv.invitedAt,
+              ),
+            })}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-[color:var(--color-ink-soft)]">
+            {tShared("privacy")}
+          </p>
+        </section>
+      )}
 
       {/* Phase 11.3.4  vacancy snapshot card. Frozen-at-send spec
           when one exists; falls back to the live description for

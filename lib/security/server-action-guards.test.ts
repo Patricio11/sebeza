@@ -101,6 +101,8 @@ const ALLOWLIST: Record<string, string> = {
     "verifyInviteToken() IS the authorization: HMAC signature + expiry checked before any read",
   "lib/seeker/report-invite.ts::reportInvitation":
     "same: signed token is the proof",
+  "lib/vacancy/share-respond.ts::answerShortlist":
+    "the reader of a shortlist link has no account; the unguessable link token is the proof, the write is one opinion field on that link's own row, rate-limited per link",
 
   // ── Deliberately anonymous, product decision. ──
   "lib/admin/moderation.ts::flagProfile":

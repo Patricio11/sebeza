@@ -152,6 +152,13 @@ export type SettingKey =
   // apply actions refuse. Ships dark; the per-vacancy `selfApplyEnabled`
   // toggle is the second gate (both must be open).
   | "feature_flag_vacancy_self_apply"
+  // 2026-12-13  shortlist links: an employer or recruiter shares a
+  // short list of ACCEPTED candidates on one vacancy with somebody
+  // outside Sebenza (the client, a hiring manager). The page shows
+  // public profiles only. While OFF the panel is hidden, every
+  // /shortlist/<token> page shows the calm "not available" panel and
+  // the actions refuse. Ships dark.
+  | "feature_flag_shortlist_share"
   // 2026-08  live-selfie verification (docs/SELFIE_VERIFICATION_PLAN.md).
   // Browser-side MediaPipe liveness earns the Verified badge; ships dark.
   | "feature_flag_selfie_verification"
@@ -211,6 +218,7 @@ const DEFAULTS: Record<SettingKey, unknown> = {
   testimonial_campaign_active: false,
   // Phase 34  Self Apply ships dark.
   feature_flag_vacancy_self_apply: false,
+  feature_flag_shortlist_share: false,
   feature_flag_selfie_verification: false,
   feature_flag_seeker_projects: false,
   feature_flag_web_push: false,

@@ -353,6 +353,7 @@ export async function bulkInviteToVacancy(
     citySlug: vacancy.citySlug,
     seniority: vacancy.seniority,
     skillSlugs: vacancy.skillSlugs,
+    skillAnyOf: vacancy.skillAnyOf,
     workAvailability: vacancy.workAvailability,
     minYearsExperience: vacancy.minYearsExperience,
     minNqfLevel: vacancy.minNqfLevel,

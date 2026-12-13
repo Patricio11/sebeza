@@ -39,6 +39,9 @@ const PRIVATE_PATHS = [
   "/verify-email",
   "/forgot-password",
   "/reset-password",
+  // 2026-12-13: shortlist links are private addresses (the token is
+  // the key). The page is also noindex; this keeps crawlers off them.
+  "/shortlist/",
 ];
 
 export default function robots(): MetadataRoute.Robots {

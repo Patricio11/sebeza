@@ -160,6 +160,16 @@ const ROWS: SettingRow[] = [
       "each vacancy's own toggle must also be on.",
   },
   {
+    key: "feature_flag_shortlist_share",
+    group: "launch",
+    label: "Shortlist links (share accepted candidates with a client)",
+    type: "boolean",
+    hint:
+      "Employers and recruiters can send a private link listing people who " +
+      "accepted a vacancy. The page shows public profiles only, never contact " +
+      "details, and each person is told when they are shared.",
+  },
+  {
     key: "feature_flag_seeker_projects",
     group: "launch",
     label: "Work & projects on seeker profiles",

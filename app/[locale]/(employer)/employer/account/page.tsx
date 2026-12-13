@@ -64,6 +64,7 @@ export default async function EmployerAccountPage({
     "vacancy.invite.unanswered",
     "vacancy.pipeline.stalled",
     "interview.response",
+    "vacancy.share.response",
     "interview.reminder.employer",
     "saved_search.new_matches",
     "placement.status.check_due",

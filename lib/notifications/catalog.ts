@@ -292,6 +292,31 @@ export const NOTIFICATION_CATALOG = {
       "Fires when an invited candidate confirms the interview or says they can't make it.",
     dedupeWindowSeconds: 0,
   },
+  // 2026-12-13  shortlist links. The seeker is told every time their
+  // profile is put on a list for somebody outside Sebenza: that notice
+  // is the transparency half of the feature, so it defaults ON.
+  // Named "share", not "shortlist", on purpose: DPIA R3 keeps an
+  // employer's INTERNAL shortlisting silent (catalog.test.ts pins that
+  // no kind mentions it). This is a different act, a disclosure to
+  // somebody outside Sebenza, and that one the person must hear about.
+  "vacancy.share.sent": {
+    defaultInApp: true,
+    defaultEmail: true,
+    audience: "seeker",
+    label: "An employer shared your profile with their hiring contact",
+    description:
+      "Sent when an employer or recruiter puts you on a shortlist link for a role you accepted. The person who opens it sees your public profile only, never your contact details.",
+    dedupeWindowSeconds: 0,
+  },
+  "vacancy.share.response": {
+    defaultInApp: true,
+    defaultEmail: false,
+    audience: "org_members",
+    label: "Someone answered on a shortlist link",
+    description:
+      "Fires when the person you sent a shortlist link to marks a candidate as interested or not now.",
+    dedupeWindowSeconds: 0,
+  },
   "vacancy.offer": {
     defaultInApp: true,
     defaultEmail: true,

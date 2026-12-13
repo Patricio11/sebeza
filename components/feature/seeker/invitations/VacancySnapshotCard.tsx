@@ -12,7 +12,10 @@
  *     subtle "Live  may have changed" annotation.
  */
 
-import { Briefcase, ClockArrowUp, Tag } from "lucide-react";
+import { Briefcase, ClockArrowUp } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { SkillRequirementChips } from "@/components/ui/SkillRequirementChips";
+import { skillRequirements } from "@/lib/vacancy/skill-requirements";
 import type { VacancySnapshot } from "@/lib/seeker/invitations-types";
 import type { WorkAvailabilityKind } from "@/lib/mock/types";
 import { SKILLS, PROFESSIONS } from "@/lib/mock/taxonomy";
@@ -35,6 +38,7 @@ export function VacancySnapshotCard({
   liveProvince,
   locale,
 }: Props) {
+  const tc = useTranslations("common");
   const fmt = new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
@@ -78,9 +82,14 @@ export function VacancySnapshotCard({
     }) ||
     liveProvince ||
     "";
-  const skillLabels = snapshot.skillSlugs
-    .map((s) => SKILLS.find((sk) => sk.slug === s)?.label ?? s)
-    .filter(Boolean);
+  // Requirements, so an "any one of" group reads as one ask. Snapshots
+  // taken before 2026-12-13 carry no groups and render as before.
+  const skillLabels = skillRequirements(
+    snapshot.skillSlugs,
+    snapshot.skillAnyOf,
+  ).map((requirement) =>
+    requirement.map((s) => SKILLS.find((sk) => sk.slug === s)?.label ?? s),
+  );
 
   return (
     <details
@@ -119,17 +128,11 @@ export function VacancySnapshotCard({
           <div className="text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--color-ink-soft)]">
             Required skills
           </div>
-          <ul className="mt-1 flex flex-wrap gap-1.5">
-            {skillLabels.map((s) => (
-              <li
-                key={s}
-                className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-[color:var(--color-hairline)] bg-[color:var(--color-surface-sunk)] px-2 py-0.5 text-[0.62rem] text-[color:var(--color-ink)]"
-              >
-                <Tag className="size-3" aria-hidden="true" />
-                {s}
-              </li>
-            ))}
-          </ul>
+          <SkillRequirementChips
+            className="mt-1.5"
+            requirements={skillLabels}
+            anyOneLabel={tc("skillsAnyOne")}
+          />
         </div>
       )}
 

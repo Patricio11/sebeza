@@ -1769,6 +1769,29 @@ export const vacancies = pgTable(
     clientName: text("client_name"),
     clientCity: text("client_city"),
     clientContact: text("client_contact"),
+    /**
+     * 2026-12-13 (migration 0089)  an agency may keep its client's
+     * name private until a candidate is interested. While true, NO
+     * seeker-facing or public payload may carry clientName, clientCity
+     * or the linked client org: the seeker reads `clientDescription`
+     * instead ("a global sports-technology company"), framed as the
+     * agency's own words. The name stays on the row for the agency.
+     */
+    clientConfidential: boolean("client_confidential")
+      .notNull()
+      .default(false),
+    clientDescription: text("client_description"),
+    /**
+     * 2026-12-13 (migration 0089)  "any one of" skill groups. Each
+     * inner list names two or more slugs that already appear in
+     * `skillSlugs`; holding any one of them meets that requirement.
+     * Read it only through lib/vacancy/skill-requirements.ts, which
+     * cleans it against the skill list.
+     */
+    skillAnyOf: jsonb("skill_any_of")
+      .notNull()
+      .$type<string[][]>()
+      .default(sql`'[]'::jsonb`),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     closedAt: timestamp("closed_at"),
   },
@@ -2184,6 +2207,77 @@ export const interviews = pgTable(
   (t) => [
     index("interviews_org_starts_idx").on(t.organizationId, t.startsAt),
     index("interviews_profile_idx").on(t.profileId),
+  ],
+);
+
+/**
+ * 2026-12-13 (migration 0090)  shortlist links.
+ *
+ * A recruiter or employer hands a short list of candidates on ONE
+ * vacancy to somebody outside Sebenza (the client company, a hiring
+ * manager) through an unguessable link. The page behind it shows the
+ * same redacted public profile anyone can open at /p/<handle>, plus the
+ * role it is for. Never a contact detail, never a document, never the
+ * salary band.
+ *
+ * Only people who said yes to this vacancy can be on a list, each is
+ * told when it happens, and every read re-checks that the person is
+ * still a yes and still visible. `token` IS the address: unique, and
+ * useless once `revokedAt` is set or `expiresAt` has passed.
+ */
+export const vacancyShares = pgTable(
+  "vacancy_shares",
+  {
+    id: text("id").primaryKey(),
+    vacancyId: text("vacancy_id")
+      .notNull()
+      .references(() => vacancies.id, { onDelete: "cascade" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    createdByUserId: text("created_by_user_id")
+      .notNull()
+      .references(() => appUser.id),
+    token: text("token").notNull(),
+    /** Who the list is for, in the sender's words ("Thabo, operations
+     *  manager"). Shown to the sender only. */
+    recipientLabel: text("recipient_label"),
+    /** A short message shown at the top of the shared page. */
+    note: text("note"),
+    expiresAt: timestamp("expires_at").notNull(),
+    revokedAt: timestamp("revoked_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("vacancy_shares_token_uq").on(t.token),
+    index("vacancy_shares_vacancy_idx").on(t.vacancyId),
+  ],
+);
+
+/**
+ * One candidate on a shortlist link. `clientResponse` is the answer the
+ * person holding the link gave on the page ("interested" | "not_now"),
+ * NULL until they answer. It is an opinion for the sender, never a
+ * hiring record: Placement-Truth still needs a confirmed hire.
+ */
+export const vacancyShareCandidates = pgTable(
+  "vacancy_share_candidates",
+  {
+    shareId: text("share_id")
+      .notNull()
+      .references(() => vacancyShares.id, { onDelete: "cascade" }),
+    invitationId: text("invitation_id")
+      .notNull()
+      .references(() => vacancyInvitations.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    /** The sender's line about this person, shown on the page. */
+    senderNote: text("sender_note"),
+    clientResponse: text("client_response"),
+    clientRespondedAt: timestamp("client_responded_at"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.shareId, t.invitationId] }),
+    index("vacancy_share_candidates_invitation_idx").on(t.invitationId),
   ],
 );
 

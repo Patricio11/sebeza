@@ -25,6 +25,7 @@
  * surface; 9.8.2 is just the match view.
  */
 
+import { requirementCount } from "@/lib/vacancy/skill-requirements";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -159,7 +160,8 @@ export default async function VacancyMatchPage({
   const refineHref =
     `/search${refineQs.toString() ? `?${refineQs.toString()}` : ""}`;
 
-  const skillTotal = vacancy.skillSlugs.length;
+  // Requirements, not raw skills: an "any one of" group counts once.
+  const skillTotal = requirementCount(vacancy.skillSlugs, vacancy.skillAnyOf);
   const vacancyProfessionLower = professionLabel.toLowerCase();
 
   /** One roster row for the invite island. `tier` marks a close match. */
@@ -240,18 +242,18 @@ export default async function VacancyMatchPage({
                 candidate holds (alias-aware, capped at
                 the vacancy's own count). Never changes
                 the ordering; it explains it. */}
-            {vacancy.skillSlugs.length > 0 && (
+            {skillTotal > 0 && (
               <span
                 className={`inline-flex items-center rounded-[var(--radius-pill)] border px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] ${
-                  Math.min(p.matchedSkillCount, vacancy.skillSlugs.length) === vacancy.skillSlugs.length
+                  Math.min(p.matchedSkillCount, skillTotal) === skillTotal
                     ? "border-[color:var(--color-brand)] bg-[color:var(--color-brand-tint)] text-[color:var(--color-brand-strong)]"
                     : "border-[color:var(--color-hairline)] text-[color:var(--color-ink-soft)]"
                 }`}
                 title="How many of this vacancy's required skills the candidate lists (name variations counted)."
               >
                 {tm("skillCoverage", {
-                  matched: Math.min(p.matchedSkillCount, vacancy.skillSlugs.length),
-                  total: vacancy.skillSlugs.length,
+                  matched: Math.min(p.matchedSkillCount, skillTotal),
+                  total: skillTotal,
                 })}
               </span>
             )}

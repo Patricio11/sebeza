@@ -253,6 +253,12 @@ export type AuditKind =
   | "vacancy.outcome.closed"
   // The counter-offer to a declined invitation (one per invitation, ever).
   | "vacancy.offer"
+  // 2026-12-13  shortlist links (lib/employer/shortlist-share.ts).
+  // create/revoke are the sender's acts; respond is the link holder's
+  // answer on the public page (actor "anonymous", the token is the proof).
+  | "vacancy.share.create"
+  | "vacancy.share.revoke"
+  | "vacancy.share.respond"
   // Interview scheduling lifecycle (docs/INTERVIEWS_PLAN.md).
   | "interview.schedule"
   | "interview.cancel"

@@ -32,6 +32,12 @@ import type {
   WorkAvailabilityKind,
 } from "@/lib/mock/types";
 import { useSessionDraft } from "@/lib/hooks/useSessionDraft";
+import { SkillAnyOfEditor } from "./SkillAnyOfEditor";
+import {
+  MAX_ANY_OF_GROUPS,
+  sanitizeAnyOf,
+  splitOrPhrase,
+} from "@/lib/vacancy/skill-requirements";
 import { useTranslations } from "next-intl";
 
 export interface VacancyFormValue {
@@ -47,6 +53,8 @@ export interface VacancyFormValue {
   provinceSlug: string | null;
   citySlug?: string | null;
   skillSlugs: string[];
+  /** 2026-12-13  "any one of" groups over skillSlugs. */
+  skillAnyOf?: string[][];
   seniority?: string | null;
   salaryBand?: string | null;
   description?: string | null;
@@ -86,6 +94,10 @@ export interface VacancyFormValue {
   clientName?: string | null;
   clientCity?: string | null;
   clientContact?: string | null;
+  /** 2026-12-13  keep the client's name private; candidates read the
+   *  description instead. */
+  clientConfidential?: boolean;
+  clientDescription?: string | null;
 }
 
 /** One pickable client org for the agency's typeahead (the same
@@ -153,6 +165,8 @@ interface VacancyDraft {
   /** Phase 29.1  headcount as a form string; empty = unspecified. */
   positions: string;
   skillSlugs: string[];
+  /** Optional so a draft saved before 2026-12-13 still restores. */
+  skillAnyOf?: string[][];
   // Phase 9.19  serialised as strings so the draft round-trips through JSON
   // cleanly. Empty string for the two numeric inputs = "blank = no constraint."
   workAvailability: WorkAvailabilityKind[];
@@ -376,6 +390,11 @@ export function VacancyForm({
   const [skillSet, setSkillSet] = useState<Set<string>>(
     new Set(initial?.skillSlugs ?? []),
   );
+  // 2026-12-13  "any one of" groups. May hold a half-built group while
+  // the employer edits; cleaned against the skill list on submit.
+  const [anyOfGroups, setAnyOfGroups] = useState<string[][]>(
+    initial?.skillAnyOf ?? [],
+  );
   // Phase 9.19  match-requirement fields. Empty array / empty string =
   // "leave blank if this isn't a requirement" (D0: vacancy is source of truth).
   const [workAvailabilitySet, setWorkAvailabilitySet] = useState<
@@ -414,6 +433,14 @@ export function VacancyForm({
     initial?.clientContact ?? "",
   );
   const pickedClient = clientOptions.find((o) => o.id === clientOrgId) ?? null;
+  // 2026-12-13  a private client: candidates read the description,
+  // never the name.
+  const [clientConfidential, setClientConfidential] = useState<boolean>(
+    initial?.clientConfidential ?? false,
+  );
+  const [clientDescription, setClientDescription] = useState(
+    initial?.clientDescription ?? "",
+  );
   // Phase 9.21  season window state. Strings so the draft round-trips
   // through JSON; only persisted when 'seasonal' is in the chip set.
   // Reads from either the nested `seasonalWindow` (when initial is a
@@ -472,6 +499,7 @@ export function VacancyForm({
       inviteExpiryDays,
       positions,
       skillSlugs: Array.from(skillSet),
+      skillAnyOf: anyOfGroups,
       workAvailability: Array.from(workAvailabilitySet),
       minYearsExperience,
       minNqfLevel,
@@ -494,6 +522,7 @@ export function VacancyForm({
       inviteExpiryDays,
       positions,
       skillSet,
+      anyOfGroups,
       workAvailabilitySet,
       minYearsExperience,
       minNqfLevel,
@@ -523,6 +552,13 @@ export function VacancyForm({
         if (draft.positions !== undefined) setPositions(draft.positions);
         if (Array.isArray(draft.skillSlugs))
           setSkillSet(new Set(draft.skillSlugs));
+        if (Array.isArray(draft.skillAnyOf))
+          setAnyOfGroups(
+            draft.skillAnyOf.filter(
+              (g): g is string[] =>
+                Array.isArray(g) && g.every((x) => typeof x === "string"),
+            ),
+          );
         if (Array.isArray(draft.workAvailability))
           setWorkAvailabilitySet(new Set(draft.workAvailability));
         if (draft.minYearsExperience !== undefined)
@@ -549,6 +585,67 @@ export function VacancyForm({
       },
     },
   );
+
+  // Typed text → a listed skill: exact label, then ignoring case,
+  // spaces and symbols, then an alias. Mirrors the picker's own rule.
+  function resolveSkillText(text: string): string | null {
+    const lower = text.trim().toLowerCase();
+    if (!lower) return null;
+    const exact = skills.find((s) => s.label.toLowerCase() === lower);
+    if (exact) return exact.slug;
+    const norm = lower.replace(/[^a-z0-9]+/g, "");
+    if (norm.length < 2) return null;
+    const loose =
+      skills.find(
+        (s) => s.label.toLowerCase().replace(/[^a-z0-9]+/g, "") === norm,
+      ) ??
+      skills.find((s) =>
+        (s.aliases ?? []).some(
+          (a) => a.toLowerCase().replace(/[^a-z0-9]+/g, "") === norm,
+        ),
+      );
+    return loose ? loose.slug : null;
+  }
+
+  /**
+   * The picker's change handler. A comma separates skills (the picker
+   * does that itself). The word "or" between skills means any one is
+   * enough: "React or Angular or Vue" arrives here as one typed entry,
+   * and becomes three skills in one "any one of" group.
+   */
+  function handleSkillsChange(next: string[]) {
+    const known = new Set(skills.map((s) => s.slug));
+    const out: string[] = [];
+    const newGroups: string[][] = [];
+    for (const value of next) {
+      const parts =
+        !known.has(value) && !skillSet.has(value) ? splitOrPhrase(value) : null;
+      if (!parts) {
+        if (!out.includes(value)) out.push(value);
+        continue;
+      }
+      const members = parts.map((part) => resolveSkillText(part) ?? part);
+      for (const member of members) {
+        if (!out.includes(member)) out.push(member);
+      }
+      newGroups.push(members);
+    }
+    setSkillSet(new Set(out));
+    if (newGroups.length > 0) {
+      setAnyOfGroups((prev) => {
+        const taken = new Set(prev.flat());
+        const merged = [...prev];
+        for (const group of newGroups) {
+          if (merged.length >= MAX_ANY_OF_GROUPS) break;
+          const fresh = Array.from(new Set(group)).filter((m) => !taken.has(m));
+          if (fresh.length < 2) continue;
+          for (const member of fresh) taken.add(member);
+          merged.push(fresh);
+        }
+        return merged;
+      });
+    }
+  }
 
   function toggleWorkAvailability(value: WorkAvailabilityKind) {
     setWorkAvailabilitySet((prev) => {
@@ -642,7 +739,17 @@ export function VacancyForm({
       submitProvince = province;
     }
 
-    if (isAgency && !clientOrgId && clientName.trim().length < 2) {
+    const privateClient = isAgency && clientConfidential;
+    if (privateClient && clientDescription.trim().length < 3) {
+      setError(t("client.descriptionRequired"));
+      return;
+    }
+    if (
+      isAgency &&
+      !privateClient &&
+      !clientOrgId &&
+      clientName.trim().length < 2
+    ) {
       setError(t("client.required"));
       return;
     }
@@ -653,6 +760,7 @@ export function VacancyForm({
       provinceSlug: submitProvince,
       citySlug: null, // city refinement is Phase 9.8 vNext, province only for now
       skillSlugs: Array.from(skillSet),
+      skillAnyOf: sanitizeAnyOf(Array.from(skillSet), anyOfGroups),
       seniority: seniority || null,
       salaryBand: salaryBand.trim() || null,
       description: description.trim() || null,
@@ -686,6 +794,8 @@ export function VacancyForm({
       clientName: clientOrgId ? null : clientName.trim() || null,
       clientCity: clientOrgId ? null : clientCity.trim() || null,
       clientContact: clientContact.trim() || null,
+      clientConfidential: privateClient,
+      clientDescription: privateClient ? clientDescription.trim() : null,
     };
 
     startTransition(async () => {
@@ -762,7 +872,8 @@ export function VacancyForm({
               <TextField
                 id="client-name"
                 label={t("client.nameLabel")}
-                required
+                required={!clientConfidential}
+                optional={clientConfidential}
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 maxLength={160}
@@ -826,6 +937,43 @@ export function VacancyForm({
               </button>
             </div>
           )}
+
+          {/* 2026-12-13  agencies often keep the client's name back
+              until a candidate is interested. Ticking this swaps the
+              name a candidate reads for a short description; the name
+              stays in the workspace. */}
+          <div className="flex flex-col gap-3 border-t border-[color:var(--color-brand)]/30 pt-4">
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={clientConfidential}
+                onChange={(e) => setClientConfidential(e.target.checked)}
+                disabled={pending}
+                className="mt-0.5 size-4 cursor-pointer accent-[color:var(--color-brand-strong)]"
+              />
+              <span className="flex-1 text-sm">
+                <span className="font-display text-base text-[color:var(--color-ink)]">
+                  {t("client.privateLabel")}
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-[color:var(--color-ink-soft)]">
+                  {t("client.privateSub")}
+                </span>
+              </span>
+            </label>
+            {clientConfidential && (
+              <TextField
+                id="client-description"
+                label={t("client.descriptionLabel")}
+                required
+                value={clientDescription}
+                onChange={(e) => setClientDescription(e.target.value)}
+                maxLength={160}
+                placeholder={t("client.descriptionPlaceholder")}
+                hint={t("client.descriptionHint")}
+                disabled={pending}
+              />
+            )}
+          </div>
         </section>
       )}
 
@@ -922,7 +1070,7 @@ export function VacancyForm({
           label={t("skills.label")}
           helpText={t("skillsHelp")}
           values={Array.from(skillSet)}
-          onChange={(next) => setSkillSet(new Set(next))}
+          onChange={handleSkillsChange}
           options={skills.map((s) => ({
             value: s.slug,
             label: s.label,
@@ -937,6 +1085,16 @@ export function VacancyForm({
           otherLabel={t("skillsOther")}
           otherHint="Can't find a skill? Just keep typing it and add it - our team reviews new skills."
           splitOtherOnComma
+        />
+
+        <SkillAnyOfEditor
+          skills={Array.from(skillSet)}
+          labelFor={(slug) =>
+            skills.find((sk) => sk.slug === slug)?.label ?? slug
+          }
+          groups={anyOfGroups}
+          onChange={setAnyOfGroups}
+          disabled={pending}
         />
 
         <TextareaField

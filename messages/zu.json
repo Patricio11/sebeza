@@ -892,6 +892,13 @@
       "legend4": "Ngiyakwazi ukwenza imisebenzi enzima futhi ngingasiza abanye.",
       "legend5": "Nginesipiliyoni esijulile futhi abanye beza kimi ngalo.",
       "legendYears": "Iminyaka: isikhathi osulisebenzise ngaso ikhono, kuhlanganise izifundo namaphrojekthi. Kushiye kungenalutho uma ungaqinisekile. Thembeka: abaqashi bangakubuza nganoma yiliphi ikhono olibhalile."
+    },
+    "invitationClient": {
+      "recruitingFor": "Baqashela"
+    },
+    "invitationShared": {
+      "eyebrow": "Kwabelwane nomuntu wabo oqashayo",
+      "line": "U-{org} ukufake ohlwini olufushane lwalesi sikhundla ngomhla ka-{date}."
     }
   },
   "employerDash": {
@@ -1120,7 +1127,8 @@
     "yes": "Yebo",
     "no": "Cha",
     "required": "Kuyadingeka",
-    "optional": "Okuzikhethelayo"
+    "optional": "Okuzikhethelayo",
+    "skillsAnyOne": "Noma yiliphi kulawa"
   },
   "marketing": {
     "meta": {
@@ -1434,14 +1442,14 @@
       "minYearsErr": "Iminyaka encane yolwazi kufanele ingabi nalutho, noma ibe yinombolo ephelele phakathi kuka-0 no-60.",
       "professionOther": "Phakamisa umsebenzi omusha",
       "skillsOther": "Ikhono alikho ohlwini?",
-      "skillsHelp": "Khetha amakhono lesi sikhala esiwadingayo. Umfanisi uwasebenzisa ukuhlela abafakizicelo. Awulitholi? Lithayiphe noma kunjalo bese ulengeza: ithimba lethu libuyekeza amakhono amasha bese liyatholakala kuyo yonke inkundla.",
+      "skillsHelp": "Khetha amakhono adingwa yilesi sikhala. Uhlelo luwasebenzisa ukuhlela abantu. Faka ukhefana phakathi kwamakhono. Uma noma yiliphi kwambalwa lanele, bhala u-or phakathi kwawo: React or Angular or Vue. Awulitholi ikhono? Libhale noma kunjalo ulengeze: ithimba lethu libuyekeza amakhono amasha bese litholakala kuyo yonke inkundla.",
       "saving": "Iyalondoloza",
       "create": "Dala isikhala",
       "saveChanges": "Londoloza izinguquko",
       "sectionRole": "Isikhundla",
       "client": {
         "heading": "Lo msebenzi ungokabani?",
-        "sub": "Njenge-ejensi yokuqasha usho inkampani eqashayo. Abafuni-msebenzi babona igama lenkampani; imininingwane yokuxhumana ihlala iyimfihlo endaweni yakho yokusebenza.",
+        "sub": "Njenge-ejensi yokuqasha usho inkampani eqashayo. Abafuni-msebenzi babona igama lenkampani ngaphandle uma uligcina liyimfihlo ngezansi; imininingwane yokuxhumana ihlala iyimfihlo endaweni yakho yokusebenza.",
         "pickLabel": "Inkampani eqashayo",
         "pickPlaceholder": "Qala ukubhala igama lenkampani…",
         "onSebenza": "IkuSebenza",
@@ -1454,7 +1462,23 @@
         "contactPlaceholder": "Igama, i-imeyili noma ucingo",
         "contactHint": "Kuyimfihlo endaweni yakho yokusebenza. Akukhonjiswa kubafuni-msebenzi.",
         "backToSearch": "Buyela ekusesheni kuSebenza",
-        "required": "Sho inkampani eqashayo: yikhethe ohlwini noma ufake igama layo."
+        "required": "Sho inkampani eqashayo: yikhethe ohlwini noma ufake igama layo.",
+        "privateLabel": "Gcina igama leklayenti liyimfihlo okwamanje",
+        "privateSub": "Abantu bafunda incazelo yakho esikhundleni segama. Igama lihlala endaweni yakho yokusebenza, futhi ulabelana ngalo wena uma isikhathi sesifikile.",
+        "descriptionLabel": "Indlela abantu abafunda ngayo iklayenti",
+        "descriptionPlaceholder": "isb. Inkampani yomhlaba wonke yobuchwepheshe bezemidlalo",
+        "descriptionHint": "Kukhonjiswa kubantu njengencazelo yakho. Yigcine iyiqiniso: yikho kuphela abakwaziyo ngalowo oqashayo.",
+        "descriptionRequired": "Chaza iklayenti ngamagama ambalwa. Abantu bafunda lokhu esikhundleni segama."
+      },
+      "anyOf": {
+        "heading": "Ingabe noma yiliphi kulawa lanele?",
+        "sub": "Hlanganisa amakhono lapho umuntu edinga elilodwa kuphela. Iqembu libalwa njengesidingo esisodwa, ngakho umuntu onolwazi lwe-React akehliselwa ngokungabi ne-Angular.",
+        "groupLegend": "Noma yiliphi kulawa (iqembu {number})",
+        "reads": "Kufundeka kanje: {list}",
+        "or": "noma",
+        "needTwo": "Thepha okungenani amakhono amabili ukuze wenze iqembu.",
+        "remove": "Susa iqembu",
+        "add": "Engeza iqembu lokukhetha elilodwa"
       }
     },
     "match": {
@@ -1713,6 +1737,61 @@
       "cancel": "Sigcine sivuliwe",
       "confirm": "Vala isikhala",
       "closing": "Iyavala…"
+    },
+    "shortlistShare": {
+      "heading": "Amalinki ohlu olufushane",
+      "sub": "Thumela abantu abavumile kuklayenti lakho noma kumphathi oqashayo. Bavula ikhasi elilodwa eliyimfihlo elinephrofayela yomphakathi yomuntu ngamunye futhi bangakutshela ukuthi ngubani abamthandayo. Ayidingeki i-akhawunti.",
+      "cta": "Yabelana ngohlu olufushane",
+      "needOpen": "Vula isikhala ukuze wabelane ngohlu olufushane.",
+      "needAccepted": "Akekho osevumile. Uhlu olufushane lungaba nabantu abavumile kulesi sikhala kuphela.",
+      "linkAria": "Ilinki yohlu olufushane",
+      "copy": "Kopisha ilinki",
+      "copied": "Kukopishiwe",
+      "whatsapp": "Yabelana ku-WhatsApp",
+      "whatsappText": "Uhlu olufushane lwe-{title}. Luvule lapha: {url}",
+      "dialog": {
+        "eyebrow": "Ilinki yohlu olufushane",
+        "title": "Ngubani ongena ohlwini olufushane?",
+        "doneTitle": "Ilinki yakho isilungile",
+        "done": "Kuphelile",
+        "cancel": "Khansela",
+        "creating": "Kwenziwa ilinki",
+        "create": "{count, plural, one {Dala ilinki yomuntu o-1} other {Dala ilinki yabantu abangu-#}}",
+        "pickOne": "Khetha okungenani umuntu oyedwa.",
+        "whoLegend": "Abantu abavumile",
+        "whoSub": "Kuze kufike ku-{max}. Abantu abanenhlolokhono ehleliwe sebekhethiwe.",
+        "interviewChip": "Inhlolokhono ihleliwe",
+        "personNotePlaceholder": "Umugqa owodwa ngalo muntu (awuphoqelekile)",
+        "personNoteAria": "Inothi ngo-{name}",
+        "messageLabel": "Umlayezo phezulu ekhasini",
+        "messagePlaceholder": "isb. Nabu abantu abane abaqine kakhulu kulesi sikhundla. Ababili bangaqala ngoJanuwari.",
+        "recipientLabel": "Le linki ngekabani?",
+        "recipientPlaceholder": "isb. UThabo, umphathi wokusebenza",
+        "recipientHint": "Kubonwa yithimba lakho kuphela. Kukusiza ukuhlukanisa amalinki akho.",
+        "expiryLegend": "Ilinki isebenza isikhathi esingaka",
+        "expiryDays": "Izinsuku ezingu-{days}",
+        "doneBody": "Thumela le linki kumuntu othatha isinqumo. Noma ubani onayo angavula ikhasi, ngakho yithumele kuye kuphela."
+      },
+      "row": {
+        "untitled": "Ilinki yohlu olufushane",
+        "status": {
+          "live": "Iyasebenza",
+          "off": "Icishiwe",
+          "expired": "Iphelelwe yisikhathi",
+          "paused": "Imisiwe"
+        },
+        "dates": "Yenziwe {made} · isebenza kuze kube {until}",
+        "noLongerListed": "Akasekho ekhasini",
+        "interested": "Unentshisekelo",
+        "notNow": "Hhayi manje",
+        "noAnswer": "Ayikho impendulo okwamanje",
+        "pausedNote": "Isikhala asivuliwe, ngakho le linki ibonisa ikhasi elithi ayitholakali. Iphinde isebenze uma isikhala sivulwa kabusha.",
+        "confirm": "Ucisha le linki? Iyeka ukusebenza khona manje.",
+        "confirmYes": "Yicishe",
+        "confirmNo": "Yigcine",
+        "switchOff": "Cisha le linki",
+        "switchingOff": "Iyacishwa"
+      }
     }
   },
   "employerInterviews": {
@@ -1901,5 +1980,28 @@
     "copy": "Kopisha isixhumanisi",
     "copied": "Isixhumanisi sikopishiwe",
     "message": "Ngijoyine i-Sebenza, isayithi lamahhala laseNingizimu Afrika lapho abaqashi bekuthola khona ngamakhono akho nalapho uhlala khona. Akulona ibhodi lemisebenzi: wenza iphrofayela eyodwa bese bekumema. Yenza eyakho lapha: {url}"
+  },
+  "shortlist": {
+    "eyebrow": "Uhlu olufushane",
+    "sentBy": "Luthunyelwe ngu",
+    "skillsHeading": "Amakhono aceliwe",
+    "noteHeading": "Inothi elivela ku-{org}",
+    "peopleHeading": "{count, plural, =0 {Uhlu olufushane} one {Umuntu o-1 kulolu hlu olufushane} other {Abantu abangu-# kulolu hlu olufushane}}",
+    "empty": "Akekho kulolu hlu osatholakala. Cela u-{org} akunike uhlu olusha.",
+    "senderNote": "U-{org} uthi:",
+    "privacyHeading": "Lokho okubukayo",
+    "expires": "Le linki isebenza kuze kube {date}.",
+    "unavailableEyebrow": "Uhlu olufushane",
+    "unavailableTitle": "Lolu hlu olufushane alusatholakali",
+    "unavailableBody": "Kungenzeka ilinki iphelelwe yisikhathi noma icishwe ngumthumeli, noma isikhundla sigcwalisiwe noma sivaliwe. Cela umuntu oyithumele akunike ilinki entsha.",
+    "unavailableCta": "Yini iSebenza?",
+    "answer": {
+      "groupAria": "Impendulo yakho ngo-{name}",
+      "interested": "Nginentshisekelo",
+      "notNow": "Hhayi manje",
+      "saved": "Kuthunyelwe ku-{org}. Ungakushintsha.",
+      "error": "Akuphumelelanga. Vuselela ikhasi bese uzama futhi.",
+      "slow": "Izimpendulo eziningi kakhulu ngesikhathi esisodwa. Linda imizuzu embalwa bese uzama futhi."
+    }
   }
 }

@@ -93,6 +93,7 @@ const KEY_SCHEMAS = {
   testimonial_campaign_active: z.boolean(),
   // Phase 34  Self Apply master switch (per-vacancy toggle is gate #2).
   feature_flag_vacancy_self_apply: z.boolean(),
+  feature_flag_shortlist_share: z.boolean(),
   feature_flag_selfie_verification: z.boolean(),
   feature_flag_seeker_projects: z.boolean(),
   feature_flag_web_push: z.boolean(),
@@ -134,6 +135,7 @@ const updateSchema = z.object({
     "feature_flag_city_demand",
     "testimonial_campaign_active",
     "feature_flag_vacancy_self_apply",
+    "feature_flag_shortlist_share",
     "feature_flag_selfie_verification",
     "feature_flag_seeker_projects",
     "feature_flag_web_push",

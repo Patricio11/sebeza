@@ -62,6 +62,10 @@ import type {
 } from "./vacancies-types";
 import { canEditVacancies } from "./vacancies-types";
 import { mintSelfApplyToken } from "@/lib/vacancy/public";
+import {
+  sanitizeAnyOf,
+  skillRequirements,
+} from "@/lib/vacancy/skill-requirements";
 
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
@@ -148,6 +152,13 @@ export interface VacancyRow {
   clientName: string | null;
   clientCity: string | null;
   clientContact: string | null;
+  /** 2026-12-13  the agency keeps the client's name private; seekers
+   *  read clientDescription instead. See db/schema.ts. */
+  clientConfidential: boolean;
+  clientDescription: string | null;
+  /** 2026-12-13  "any one of" groups, already cleaned against
+   *  skillSlugs (lib/vacancy/skill-requirements.ts). */
+  skillAnyOf: string[][];
   createdAt: string; // ISO
   closedAt: string | null;
 }
@@ -181,6 +192,9 @@ function rowToVacancy(r: typeof schema.vacancies.$inferSelect): VacancyRow {
     clientName: r.clientName ?? null,
     clientCity: r.clientCity ?? null,
     clientContact: r.clientContact ?? null,
+    clientConfidential: r.clientConfidential ?? false,
+    clientDescription: r.clientDescription ?? null,
+    skillAnyOf: sanitizeAnyOf(r.skillSlugs ?? [], r.skillAnyOf),
     // Phase 9.21  fold "one month set, the other NULL" to NULL so
     // consumers never have to defend against half-windows. The action
     // layer never writes a partial window, but legacy / hand-edited
@@ -424,6 +438,10 @@ const vacancyInputSchema = z.object({
   provinceSlug: z.string().min(1).nullable(),
   citySlug: z.string().min(1).nullable().optional(),
   skillSlugs: z.array(z.string()).max(20).optional(),
+  /** 2026-12-13  "any one of" groups over skillSlugs. Cleaned by
+   *  sanitizeAnyOf on write, so a stray or unknown slug is dropped
+   *  rather than refused. Omitted = keep what the vacancy has. */
+  skillAnyOf: z.array(z.array(z.string()).max(20)).max(20).optional(),
   seniority: z.string().trim().max(40).nullable().optional(),
   salaryBand: z.string().trim().max(80).nullable().optional(),
   description: z.string().trim().max(4000).nullable().optional(),
@@ -537,6 +555,10 @@ const vacancyInputSchema = z.object({
   clientName: z.string().trim().min(2).max(160).nullable().optional(),
   clientCity: z.string().trim().max(80).nullable().optional(),
   clientContact: z.string().trim().max(200).nullable().optional(),
+  /** 2026-12-13  keep the client's name private and describe the
+   *  client instead. Agency-only; nulled for direct employers. */
+  clientConfidential: z.boolean().optional(),
+  clientDescription: z.string().trim().max(160).nullable().optional(),
 })
 .refine(
   (v) => {
@@ -615,7 +637,18 @@ interface ClientFields {
   clientName: string | null;
   clientCity: string | null;
   clientContact: string | null;
+  clientConfidential: boolean;
+  clientDescription: string | null;
 }
+
+const NO_CLIENT: ClientFields = {
+  clientOrgId: null,
+  clientName: null,
+  clientCity: null,
+  clientContact: null,
+  clientConfidential: false,
+  clientDescription: null,
+};
 
 /**
  * Resolve the agency client fields for a vacancy write
@@ -631,6 +664,8 @@ async function resolveClientFields(
     clientName?: string | null;
     clientCity?: string | null;
     clientContact?: string | null;
+    clientConfidential?: boolean;
+    clientDescription?: string | null;
   },
 ): Promise<{ ok: true; fields: ClientFields } | { ok: false; message: string }> {
   const db = getDb();
@@ -640,11 +675,25 @@ async function resolveClientFields(
     .where(eq(schema.organizations.id, orgId))
     .limit(1);
   if (orgRows[0]?.orgKind !== "recruitment_agency") {
+    return { ok: true, fields: NO_CLIENT };
+  }
+
+  // 2026-12-13  a private client. The description is what a seeker
+  // reads, so it is required and the name becomes optional (the agency
+  // may still record it for its own team).
+  const confidential = v.clientConfidential === true;
+  const description = v.clientDescription?.trim() || null;
+  if (confidential && (!description || description.length < 3)) {
     return {
-      ok: true,
-      fields: { clientOrgId: null, clientName: null, clientCity: null, clientContact: null },
+      ok: false,
+      message:
+        "Describe the client in a few words (for example: a national retail group). Candidates read this in place of the name.",
     };
   }
+  const privacy = {
+    clientConfidential: confidential,
+    clientDescription: confidential ? description : null,
+  };
 
   if (v.clientOrgId) {
     const clientRows = await db
@@ -680,11 +729,24 @@ async function resolveClientFields(
         clientName: client.name,
         clientCity: client.city ?? (v.clientCity?.trim() || null),
         clientContact: v.clientContact?.trim() || null,
+        ...privacy,
       },
     };
   }
 
   const name = v.clientName?.trim();
+  if (!name && confidential) {
+    return {
+      ok: true,
+      fields: {
+        clientOrgId: null,
+        clientName: null,
+        clientCity: null,
+        clientContact: v.clientContact?.trim() || null,
+        ...privacy,
+      },
+    };
+  }
   if (!name) {
     return {
       ok: false,
@@ -699,6 +761,7 @@ async function resolveClientFields(
       clientName: name,
       clientCity: v.clientCity?.trim() || null,
       clientContact: v.clientContact?.trim() || null,
+      ...privacy,
     },
   };
 }
@@ -740,7 +803,7 @@ export async function createVacancy(
   // visible) + pending (submitted to admin queue, not stored on the
   // vacancy). Mirrors the seeker-side filter in updateSkills.
   const { canonical: canonicalVacancySkills, pending: pendingVacancySkills } =
-    splitCanonicalSkills(v.skillSlugs ?? []);
+    await splitCanonicalSkills(v.skillSlugs ?? []);
 
   await db.insert(schema.vacancies).values({
     id,
@@ -751,6 +814,7 @@ export async function createVacancy(
     provinceSlug: v.provinceSlug,
     citySlug: v.citySlug ?? null,
     skillSlugs: canonicalVacancySkills,
+    skillAnyOf: sanitizeAnyOf(canonicalVacancySkills, v.skillAnyOf ?? []),
     seniority: v.seniority ?? null,
     salaryBand: v.salaryBand ?? null,
     description: v.description ?? null,
@@ -861,7 +925,7 @@ export async function updateVacancy(
   // skills out of the vacancy row + submit them to the admin queue
   // post-update.
   const { canonical: canonicalUpdateSkills, pending: pendingUpdateSkills } =
-    splitCanonicalSkills(v.skillSlugs ?? []);
+    await splitCanonicalSkills(v.skillSlugs ?? []);
 
   await db
     .update(schema.vacancies)
@@ -871,6 +935,13 @@ export async function updateVacancy(
       provinceSlug: v.provinceSlug,
       citySlug: v.citySlug ?? null,
       skillSlugs: canonicalUpdateSkills,
+      // Omitted groups (an older client) keep what the vacancy has,
+      // re-cleaned against the new skill list so a removed skill never
+      // lingers inside a group.
+      skillAnyOf: sanitizeAnyOf(
+        canonicalUpdateSkills,
+        v.skillAnyOf ?? existing.skillAnyOf,
+      ),
       seniority: v.seniority ?? null,
       salaryBand: v.salaryBand ?? null,
       description: v.description ?? null,
@@ -969,8 +1040,12 @@ async function maybeSubmitProfessionSuggestion(args: {
   via: "vacancy-create" | "vacancy-update";
 }): Promise<void> {
   const { professionSlug, actorUserId, via } = args;
-  const isCanonical = MOCK_PROFESSIONS.some(
-    (p) => p.slug === professionSlug || p.label.toLowerCase() === professionSlug.toLowerCase(),
+  const lower = professionSlug.toLowerCase();
+  // Live list first (2026-12-13): an approved profession is not a new
+  // suggestion. The seed list is the fallback.
+  const live = await getProfessions().catch(() => []);
+  const isCanonical = [...live, ...MOCK_PROFESSIONS].some(
+    (p) => p.slug === professionSlug || p.label.toLowerCase() === lower,
   );
   if (isCanonical) return;
   const db = getDb();
@@ -1009,11 +1084,21 @@ async function maybeSubmitProfessionSuggestion(args: {
  * from the persisted vacancy row + handed to the admin queue
  * separately.
  */
-function splitCanonicalSkills(skillSlugs: string[]): {
+async function splitCanonicalSkills(skillSlugs: string[]): Promise<{
   canonical: string[];
   pending: string[];
-} {
-  const validSet = new Set(MOCK_SKILLS.map((s) => s.slug));
+}> {
+  // 2026-12-13  the LIVE skills list is the authority. This used the
+  // frozen seed constant, so a skill an admin had approved was treated
+  // as unknown: it was stripped from the vacancy on save and sent back
+  // to the review queue. The seed list stays as a fallback only.
+  // A taxonomy read that fails must never fail the save: fall back to
+  // the seed list, which is the old behaviour.
+  const live = await getSkills().catch(() => []);
+  const validSet = new Set([
+    ...live.map((s) => s.slug),
+    ...MOCK_SKILLS.map((s) => s.slug),
+  ]);
   const canonical: string[] = [];
   const pending: string[] = [];
   for (const slug of skillSlugs) {
@@ -1129,9 +1214,12 @@ async function vacancyToSearchFilters(vacancy: VacancyRow): Promise<{
     .map((slug) => labelBySlug.get(slug) ?? MOCK_SKILLS.find((sk) => sk.slug === slug)?.label)
     .filter((label): label is string => Boolean(label));
   const demandTerms = [professionLabel, ...skillLabels].join(" ").trim();
-  const skillGroups = vacancy.skillSlugs.map((slug) =>
-    matcher.expandSlugs([slug]),
-  );
+  // One group per REQUIREMENT: a single skill, or an "any one of" set
+  // (2026-12-13). Aliases widen each group; holding any member meets it.
+  const skillGroups = skillRequirements(
+    vacancy.skillSlugs,
+    vacancy.skillAnyOf,
+  ).map((requirement) => matcher.expandSlugs(requirement));
 
   const seniorityNormalised =
     vacancy.seniority && VALID_SENIORITY.includes(
@@ -1630,6 +1718,7 @@ export async function markVacancyFilledAndLogHires(
         vacancyTitle: vacancy.title,
         professionLabel,
         requiredSkillSlugs: vacancy.skillSlugs,
+        skillAnyOf: vacancy.skillAnyOf,
         seniorityLabel: vacancy.seniority,
         recipientSkillSlugs: skillsByProfile.get(r.id) ?? [],
         recipientYearsExperience: r.yearsExperience,

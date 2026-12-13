@@ -22,6 +22,7 @@
  * the sign-up path.
  */
 
+import { unmetRequirements } from "@/lib/vacancy/skill-requirements";
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db/client";
@@ -167,7 +168,13 @@ export async function selfApplyToVacancy(
       .from(schema.profileSkills)
       .where(eq(schema.profileSkills.profileId, profile.id));
     const ownedSet = new Set(owned.map((s) => s.skillSlug));
-    const gapSlugs = vacancy.skillSlugs.filter((s) => !ownedSet.has(s));
+    // An "any one of" group the seeker already meets is not a gap; an
+    // unmet group offers all its members (any one will do).
+    const gapSlugs = unmetRequirements(
+      vacancy.skillSlugs,
+      vacancy.skillAnyOf,
+      ownedSet,
+    ).flat();
     if (gapSlugs.length > 0) {
       const labels = await db
         .select({ slug: schema.skills.slug, label: schema.skills.label })

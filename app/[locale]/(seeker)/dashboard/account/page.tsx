@@ -80,6 +80,7 @@ export default async function AccountPage({
     "vacancy.invite.expired",
     "vacancy.outcome.other-hired",
     "vacancy.outcome.closed",
+    "vacancy.share.sent",
     "interview.scheduled",
     "interview.cancelled",
     "interview.reminder",

@@ -79,6 +79,7 @@ export default async function NewVacancyPage({
         provinceSlug: source.provinceSlug,
         citySlug: source.citySlug,
         skillSlugs: source.skillSlugs,
+        skillAnyOf: source.skillAnyOf,
         seniority: source.seniority,
         salaryBand: source.salaryBand,
         description: source.description,

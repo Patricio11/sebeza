@@ -158,6 +158,12 @@ export const BUCKETS = {
   "public-export": { limit: 10, windowSeconds: 10 * 60 },
   "phone-send": { limit: 3, windowSeconds: 15 * 60 },
   "phone-verify": { limit: 5, windowSeconds: 15 * 60 },
+  /**
+   * 2026-12-13: answers on a shortlist link ("interested" / "not now").
+   * The link holder has no account, so the cap is per link: a person
+   * reading a list of twelve answers each once or twice; a loop does not.
+   */
+  "shortlist-respond": { limit: 60, windowSeconds: 10 * 60 },
 } as const;
 
 export type BucketName = keyof typeof BUCKETS;

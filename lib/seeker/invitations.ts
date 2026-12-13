@@ -120,6 +120,10 @@ export async function listMyInvitations(): Promise<SeekerInvitationRow[]> {
       // org-private). docs/RECRUITER_CLIENT_PLAN.md.
       orgKind: schema.organizations.orgKind,
       clientName: schema.vacancies.clientName,
+      // 2026-12-13  a private client: the mapper below drops the name
+      // and hands the seeker the agency's description instead.
+      clientConfidential: schema.vacancies.clientConfidential,
+      clientDescription: schema.vacancies.clientDescription,
       vacancySnapshot: schema.vacancyInvitations.vacancySnapshot,
       // Phase 9.21  season window for the detail page.
       seasonalWindowStartMonth: schema.vacancies.seasonalWindowStartMonth,
@@ -188,6 +192,10 @@ export async function getMyInvitation(
       // org-private). docs/RECRUITER_CLIENT_PLAN.md.
       orgKind: schema.organizations.orgKind,
       clientName: schema.vacancies.clientName,
+      // 2026-12-13  a private client: the mapper below drops the name
+      // and hands the seeker the agency's description instead.
+      clientConfidential: schema.vacancies.clientConfidential,
+      clientDescription: schema.vacancies.clientDescription,
       vacancySnapshot: schema.vacancyInvitations.vacancySnapshot,
       ownerUserId: schema.profiles.userId,
       // Phase 9.21  season window for the detail page.
@@ -248,6 +256,8 @@ function toSeekerRow(r: {
   orgVerification: string;
   orgKind: string;
   clientName: string | null;
+  clientConfidential: boolean;
+  clientDescription: string | null;
   vacancySnapshot: unknown;
   seasonalWindowStartMonth: number | null;
   seasonalWindowEndMonth: number | null;
@@ -280,7 +290,10 @@ function toSeekerRow(r: {
     orgVerification:
       r.orgVerification as SeekerInvitationRow["orgVerification"],
     orgKind: r.orgKind,
-    clientName: r.clientName,
+    // The ONE place the seeker-facing client line is decided. A
+    // private client's name never leaves this function.
+    clientName: r.clientConfidential ? null : r.clientName,
+    clientDescription: r.clientConfidential ? r.clientDescription : null,
     vacancySnapshot: isVacancySnapshot(r.vacancySnapshot)
       ? r.vacancySnapshot
       : null,

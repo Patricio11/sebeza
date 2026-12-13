@@ -12,6 +12,7 @@
  * `vacancy.self_apply` audit row carrying the D4 disclosure evidence.
  */
 
+import { sanitizeAnyOf } from "@/lib/vacancy/skill-requirements";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
@@ -33,6 +34,8 @@ export interface SelfApplyVacancyRow {
   citySlug: string | null;
   seniority: string | null;
   skillSlugs: string[];
+  /** "Any one of" groups, cleaned against skillSlugs. */
+  skillAnyOf: string[][];
   workAvailability: string[];
   minYearsExperience: number | null;
   minNqfLevel: number | null;
@@ -72,6 +75,7 @@ export async function recordSelfApplication(input: {
     citySlug: vacancy.citySlug,
     seniority: vacancy.seniority,
     skillSlugs: vacancy.skillSlugs,
+    skillAnyOf: vacancy.skillAnyOf,
     workAvailability: vacancy.workAvailability,
     minYearsExperience: vacancy.minYearsExperience,
     minNqfLevel: vacancy.minNqfLevel,
@@ -161,6 +165,7 @@ export async function loadSelfApplyVacancyByToken(
       citySlug: schema.vacancies.citySlug,
       seniority: schema.vacancies.seniority,
       skillSlugs: schema.vacancies.skillSlugs,
+      skillAnyOf: schema.vacancies.skillAnyOf,
       workAvailability: schema.vacancies.workAvailability,
       minYearsExperience: schema.vacancies.minYearsExperience,
       minNqfLevel: schema.vacancies.minNqfLevel,
@@ -190,6 +195,7 @@ export async function loadSelfApplyVacancyByToken(
       citySlug: r.citySlug,
       seniority: r.seniority,
       skillSlugs: r.skillSlugs ?? [],
+      skillAnyOf: sanitizeAnyOf(r.skillSlugs ?? [], r.skillAnyOf),
       workAvailability: (r.workAvailability ?? []) as string[],
       minYearsExperience: r.minYearsExperience,
       minNqfLevel: r.minNqfLevel,

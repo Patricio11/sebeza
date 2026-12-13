@@ -624,6 +624,20 @@
       "when": 1787788800000,
       "tag": "0088_profile_followup",
       "breakpoints": false
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1787875200000,
+      "tag": "0089_vacancy_any_of_and_client_privacy",
+      "breakpoints": false
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1787961600000,
+      "tag": "0090_vacancy_shares",
+      "breakpoints": false
     }
   ]
 }
