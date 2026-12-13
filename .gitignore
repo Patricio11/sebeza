@@ -46,6 +46,7 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 docs/social_media/videos/node_modules/
+docs/social_media/videos/ads/src/.work/
 
 
 
