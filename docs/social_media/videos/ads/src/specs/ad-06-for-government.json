@@ -1,0 +1,135 @@
+{
+ "title": "Ad 06: For government and policy teams",
+ "voice": "en-ZA-LukeNeural",
+ "rate": "-10%",
+ "music": {
+  "transpose": -5
+ },
+ "audience": "government, SETA and policy people",
+ "purpose": "A pitch, not a public ad: shows the government workspace (labour market index, unfilled-demand skills, province deep dives, printable policy brief) and the aggregate-only promise.",
+ "lines": [
+  {
+   "t": "Where are the skills?",
+   "gap": 0.45
+  },
+  {
+   "t": "Where are the gaps?",
+   "gap": 0.5
+  },
+  {
+   "t": "A yearly survey cannot keep up.",
+   "gap": 0.55
+  },
+  {
+   "t": "Sebenza gives government a live view.",
+   "gap": 0.9
+  },
+  {
+   "t": "One labour market index, updated nightly.",
+   "gap": 0.55
+  },
+  {
+   "t": "The skills employers search for and cannot find.",
+   "gap": 0.6
+  },
+  {
+   "t": "Province by province.",
+   "gap": 0.6
+  },
+  {
+   "t": "A policy brief, ready to print.",
+   "gap": 0.6
+  },
+  {
+   "t": "Aggregate and anonymised. Never a person.",
+   "gap": 0.7
+  },
+  {
+   "t": "Sebenza.",
+   "gap": 1
+  },
+  {
+   "t": "Evidence for decisions about work.",
+   "gap": 0.45
+  },
+  {
+   "t": "Talk to us at sebenzasa.com.",
+   "say": "Talk to us at Sebenza S A dot com.",
+   "gap": 0.4
+  }
+ ],
+ "scenes": [
+  {
+   "type": "cards",
+   "at": 0,
+   "items": [
+    {
+     "title": "Where are the skills?",
+     "size": 66,
+     "line": 0
+    },
+    {
+     "title": "Where are the gaps?",
+     "size": 66,
+     "line": 1
+    },
+    {
+     "title": "Last year's survey",
+     "sub": "cannot keep up",
+     "line": 2,
+     "mark": "strike",
+     "markLine": 2
+    }
+   ]
+  },
+  {
+   "type": "phone",
+   "at": 3,
+   "clips": [
+    {
+     "line": 3,
+     "f": "gov-overview.mp4",
+     "s0": 0.2,
+     "sp": 0.85
+    },
+    {
+     "line": 5,
+     "f": "gov-overview.mp4",
+     "s0": 5.4,
+     "sp": 0.5
+    },
+    {
+     "line": 6,
+     "f": "gov-provinces.mp4",
+     "s0": 0.2,
+     "sp": 1.5
+    },
+    {
+     "line": 7,
+     "f": "gov-brief.mp4",
+     "s0": 0.2
+    },
+    {
+     "line": 8,
+     "f": "insights-heat.mp4",
+     "s0": 0.2
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "at": 9,
+   "urlLine": 11,
+   "url": "sebenzasa.com",
+   "tagline": "For government and policy teams"
+  }
+ ],
+ "notes": [
+  "Two question cards, then Last year's survey struck through.",
+  "Real app on a phone: the government workspace overview (Sebenza Labour Market Index, top unfilled-demand skills), the province list and the Gauteng deep dive, the printable national briefing, then the public insights heatmap.",
+  "The index screen itself says it is not an official Stats SA statistic. Do not describe it as one.",
+  "The figures on screen come from the seeded test database, not the live register.",
+  "The government workspace needs a government account granted by an admin. Show this ad to officials you are ready to give access to.",
+  "Logo end card with For government and policy teams."
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "title": "Ad 01: Get found (the CV pile)",
+ "voice": "en-ZA-LukeNeural",
+ "rate": "-12%",
+ "total": 30,
+ "music": {
+  "transpose": 0
+ },
+ "audience": "job seekers who are tired of sending CVs",
+ "purpose": "The main seeker ad. Flips the CV pile: on Sebenza the work comes looking for you.",
+ "lines": [
+  {
+   "t": "Two hundred CVs.",
+   "gap": 0.45
+  },
+  {
+   "t": "Not one call back.",
+   "gap": 0.4
+  },
+  {
+   "t": "Sound familiar?",
+   "gap": 0.45
+  },
+  {
+   "t": "What if the work came looking for you?",
+   "gap": 0.85
+  },
+  {
+   "t": "On Sebenza, you create one free profile.",
+   "gap": 0.9
+  },
+  {
+   "t": "Your skills.",
+   "gap": 0.55
+  },
+  {
+   "t": "Your province.",
+   "gap": 0.55
+  },
+  {
+   "t": "Your availability.",
+   "gap": 0.55
+  },
+  {
+   "t": "Verified employers search, and they find you.",
+   "gap": 0.7
+  },
+  {
+   "t": "No fees.",
+   "gap": 0.9
+  },
+  {
+   "t": "Ever.",
+   "gap": 0.3
+  },
+  {
+   "t": "Sebenza.",
+   "gap": 1
+  },
+  {
+   "t": "Get found for the work you do.",
+   "gap": 0.45
+  },
+  {
+   "t": "Create your free profile at sebenzasa.com.",
+   "say": "Create your free profile at Sebenza S A dot com.",
+   "gap": 0.4
+  }
+ ],
+ "scenes": [
+  {
+   "type": "pile",
+   "at": 0,
+   "eyebrow": "CVs sent",
+   "countLine": 0,
+   "card": {
+    "label": "Calls back",
+    "value": "0",
+    "line": 1
+   },
+   "nudgeLine": 2
+  },
+  {
+   "type": "lens",
+   "at": 3
+  },
+  {
+   "type": "phone",
+   "at": 4,
+   "clips": [
+    {
+     "line": 4,
+     "f": "app-signup.mp4"
+    },
+    {
+     "line": 5,
+     "f": "app-skills.mp4"
+    },
+    {
+     "line": 6,
+     "f": "app-province.mp4"
+    },
+    {
+     "line": 7,
+     "f": "app-availability.mp4"
+    },
+    {
+     "line": 8,
+     "f": "app-search.mp4",
+     "s0": 0,
+     "sp": 1.7
+    }
+   ]
+  },
+  {
+   "type": "slam",
+   "at": 9,
+   "text": "R0",
+   "barLine": 10
+  },
+  {
+   "type": "end",
+   "at": 11,
+   "urlLine": 13,
+   "url": "sebenzasa.com",
+   "tagline": "Free for job seekers"
+  }
+ ],
+ "notes": [
+  "CV counter runs to 200 over a pile of paper CVs, then a Calls back: 0 card.",
+  "A search lens finds one dot.",
+  "Real app on a phone: Join page, profile Skills, Province, Work availability, then an employer search for developer.",
+  "R0 slam for No fees. Ever.",
+  "Logo on off-white, sebenzasa.com, Free for job seekers."
+ ]
+}

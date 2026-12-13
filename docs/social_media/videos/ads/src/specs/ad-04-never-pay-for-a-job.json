@@ -1,0 +1,113 @@
+{
+ "title": "Ad 04: Never pay for a job",
+ "voice": "en-ZA-LukeNeural",
+ "rate": "-12%",
+ "music": {
+  "transpose": 5
+ },
+ "audience": "job seekers who have met fee scams",
+ "purpose": "Scam awareness that lands on the free promise and on employer verification.",
+ "lines": [
+  {
+   "t": "A registration fee to get the job?",
+   "gap": 0.45
+  },
+  {
+   "t": "That is a scam.",
+   "gap": 0.4
+  },
+  {
+   "t": "Pay first, start work later?",
+   "gap": 0.6
+  },
+  {
+   "t": "Scam.",
+   "gap": 0.4
+  },
+  {
+   "t": "A real job never asks you for money.",
+   "gap": 0.7
+  },
+  {
+   "t": "On Sebenza, job seekers pay nothing.",
+   "gap": 0.9
+  },
+  {
+   "t": "No fees. Ever.",
+   "gap": 0.5
+  },
+  {
+   "t": "And an organisation must be verified before contact details unlock.",
+   "gap": 0.8
+  },
+  {
+   "t": "Sebenza.",
+   "gap": 1
+  },
+  {
+   "t": "Get found for the work you do.",
+   "gap": 0.45
+  },
+  {
+   "t": "Create your free profile at sebenzasa.com.",
+   "say": "Create your free profile at Sebenza S A dot com.",
+   "gap": 0.4
+  }
+ ],
+ "scenes": [
+  {
+   "type": "cards",
+   "at": 0,
+   "nudgeLine": 4,
+   "items": [
+    {
+     "title": "Registration fee",
+     "sub": "to get the job",
+     "line": 0,
+     "mark": "stamp",
+     "stamp": "SCAM",
+     "markLine": 1
+    },
+    {
+     "title": "Pay first",
+     "sub": "start work later",
+     "line": 2,
+     "mark": "stamp",
+     "stamp": "SCAM",
+     "markLine": 3
+    }
+   ]
+  },
+  {
+   "type": "slam",
+   "at": 5,
+   "text": "R0",
+   "barLine": 6
+  },
+  {
+   "type": "phone",
+   "at": 7,
+   "clips": [
+    {
+     "line": 7,
+     "f": "app-signup.mp4",
+     "s0": 0.2,
+     "sp": 0.62
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "at": 8,
+   "urlLine": 10,
+   "url": "sebenzasa.com",
+   "tagline": "Free for job seekers"
+  }
+ ],
+ "notes": [
+  "Two paper cards, each stamped SCAM in red: Registration fee, Pay first.",
+  "R0 slam for job seekers pay nothing.",
+  "Real app on a phone: the Join page, where the employer card states that the organisation must be verified before contact details unlock.",
+  "Logo end card."
+ ]
+}

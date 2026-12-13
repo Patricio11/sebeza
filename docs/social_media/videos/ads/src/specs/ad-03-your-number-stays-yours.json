@@ -1,0 +1,120 @@
+{
+ "title": "Ad 03: Your number stays yours",
+ "voice": "en-ZA-LeahNeural",
+ "rate": "-3%",
+ "music": {
+  "transpose": -3
+ },
+ "audience": "job seekers worried about where their details end up",
+ "purpose": "The privacy promise: employers see skills, province and availability; contact details only with consent.",
+ "lines": [
+  {
+   "t": "Your phone number.",
+   "gap": 0.45
+  },
+  {
+   "t": "Your ID.",
+   "gap": 0.5
+  },
+  {
+   "t": "Your CV, passed from hand to hand.",
+   "gap": 0.5
+  },
+  {
+   "t": "Who has them now?",
+   "gap": 0.7
+  },
+  {
+   "t": "On Sebenza, employers see your skills, your province and your availability.",
+   "gap": 0.9
+  },
+  {
+   "t": "Not your number.",
+   "gap": 0.6
+  },
+  {
+   "t": "Not your ID.",
+   "gap": 0.45
+  },
+  {
+   "t": "They get your contact details only when you say yes.",
+   "gap": 0.7
+  },
+  {
+   "t": "Sebenza.",
+   "gap": 1
+  },
+  {
+   "t": "You stay in control.",
+   "gap": 0.45
+  },
+  {
+   "t": "Create your free profile at sebenzasa.com.",
+   "say": "Create your free profile at Sebenza S A dot com.",
+   "gap": 0.4
+  }
+ ],
+ "scenes": [
+  {
+   "type": "cards",
+   "at": 0,
+   "items": [
+    {
+     "title": "Phone number",
+     "sub": "on every CV you hand out",
+     "line": 0
+    },
+    {
+     "title": "ID number",
+     "sub": "copied, scanned, filed",
+     "line": 1
+    },
+    {
+     "title": "Your CV",
+     "sub": "passed from hand to hand",
+     "line": 2
+    }
+   ]
+  },
+  {
+   "type": "slam",
+   "at": 3,
+   "text": "?"
+  },
+  {
+   "type": "phone",
+   "at": 4,
+   "clips": [
+    {
+     "line": 4,
+     "f": "pub-profile.mp4",
+     "s0": 0.2,
+     "sp": 1.2
+    },
+    {
+     "line": 5,
+     "f": "pub-profile.mp4",
+     "s0": 6.6,
+     "sp": 0.6
+    },
+    {
+     "line": 7,
+     "f": "seeker-privacy.mp4",
+     "s0": 0.4
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "at": 8,
+   "urlLine": 10,
+   "url": "sebenzasa.com",
+   "tagline": "Shared only with your consent"
+  }
+ ],
+ "notes": [
+  "Three paper cards: Phone number, ID number, Your CV. Then a large question mark.",
+  "Real app on a phone: a public profile as a signed-out visitor sees it, the locked part of the dossier, then the seeker's own Privacy and consent page.",
+  "Logo end card with Shared only with your consent."
+ ]
+}

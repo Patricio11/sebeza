@@ -1,0 +1,112 @@
+{
+ "title": "Ad 05: For employers",
+ "voice": "en-ZA-LeahNeural",
+ "rate": "-3%",
+ "music": {
+  "transpose": -1
+ },
+ "audience": "local employers and recruiters",
+ "purpose": "The employer side: search by profession, province and skills instead of sifting a pile of CVs.",
+ "lines": [
+  {
+   "t": "One vacancy.",
+   "gap": 0.45
+  },
+  {
+   "t": "Two hundred CVs.",
+   "gap": 0.45
+  },
+  {
+   "t": "Most of them do not fit.",
+   "gap": 0.45
+  },
+  {
+   "t": "There is another way.",
+   "gap": 0.8
+  },
+  {
+   "t": "On Sebenza, you search by profession, province and skills.",
+   "gap": 0.9
+  },
+  {
+   "t": "See who is open to work.",
+   "gap": 0.6
+  },
+  {
+   "t": "Invite the people who fit.",
+   "gap": 0.6
+  },
+  {
+   "t": "Contact details are shared only with their consent.",
+   "gap": 0.7
+  },
+  {
+   "t": "Sebenza.",
+   "gap": 1
+  },
+  {
+   "t": "Find the right person, near your business.",
+   "gap": 0.45
+  },
+  {
+   "t": "Register your organisation at sebenzasa.com.",
+   "say": "Register your organisation at Sebenza S A dot com.",
+   "gap": 0.4
+  }
+ ],
+ "scenes": [
+  {
+   "type": "pile",
+   "at": 0,
+   "eyebrow": "CVs received",
+   "countLine": 1,
+   "nudgeLine": 2
+  },
+  {
+   "type": "lens",
+   "at": 3
+  },
+  {
+   "type": "phone",
+   "at": 4,
+   "clips": [
+    {
+     "line": 4,
+     "f": "app-search.mp4",
+     "s0": 0,
+     "sp": 1.2
+    },
+    {
+     "line": 5,
+     "f": "app-search.mp4",
+     "s0": 5.2
+    },
+    {
+     "line": 6,
+     "f": "emp-invite.mp4",
+     "s0": 0.3,
+     "sp": 2.2
+    },
+    {
+     "line": 7,
+     "f": "pub-profile.mp4",
+     "s0": 6.2,
+     "sp": 0.55
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "at": 8,
+   "urlLine": 10,
+   "url": "sebenzasa.com",
+   "tagline": "For employers and recruiters"
+  }
+ ],
+ "notes": [
+  "CV counter runs to 200 over a pile of paper CVs.",
+  "A search lens finds one dot.",
+  "Real app on a phone: an employer search for developer, results with Open to work statuses, selecting people and sending invitations, then the locked part of a profile.",
+  "Logo end card with For employers and recruiters."
+ ]
+}

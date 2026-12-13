@@ -1,0 +1,115 @@
+{
+ "title": "Ad 08: Know what to learn next",
+ "voice": "en-ZA-LukeNeural",
+ "rate": "-12%",
+ "music": {
+  "transpose": 7
+ },
+ "audience": "job seekers and students who want to grow their skills",
+ "purpose": "The Career Compass: one clear next step, I already have this, and the quick check.",
+ "lines": [
+  {
+   "t": "Which skill should you learn next?",
+   "gap": 0.45
+  },
+  {
+   "t": "Nobody tells you.",
+   "gap": 0.5
+  },
+  {
+   "t": "So most people guess.",
+   "gap": 0.5
+  },
+  {
+   "t": "On Sebenza, your Career Compass compares your skills with what your work needs.",
+   "gap": 0.9
+  },
+  {
+   "t": "It gives you one clear next step.",
+   "gap": 0.55
+  },
+  {
+   "t": "Already have the skill? Say so, and move on.",
+   "gap": 0.6
+  },
+  {
+   "t": "Then test yourself with a quick check.",
+   "gap": 0.6
+  },
+  {
+   "t": "Sebenza.",
+   "gap": 1
+  },
+  {
+   "t": "Grow the skills employers search for.",
+   "gap": 0.45
+  },
+  {
+   "t": "Create your free profile at sebenzasa.com.",
+   "say": "Create your free profile at Sebenza S A dot com.",
+   "gap": 0.4
+  }
+ ],
+ "scenes": [
+  {
+   "type": "cards",
+   "at": 0,
+   "items": [
+    {
+     "title": "Which skill next?",
+     "line": 0
+    },
+    {
+     "title": "Nobody tells you",
+     "line": 1
+    },
+    {
+     "title": "So you guess",
+     "line": 2,
+     "mark": "strike",
+     "markLine": 2
+    }
+   ]
+  },
+  {
+   "type": "phone",
+   "at": 3,
+   "clips": [
+    {
+     "line": 3,
+     "f": "compass.mp4",
+     "s0": 0.2,
+     "sp": 0.9
+    },
+    {
+     "line": 4,
+     "f": "compass.mp4",
+     "s0": 4.6
+    },
+    {
+     "line": 5,
+     "f": "compass.mp4",
+     "s0": 6.6
+    },
+    {
+     "line": 6,
+     "f": "compass.mp4",
+     "s0": 9.9
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "at": 7,
+   "urlLine": 9,
+   "url": "sebenzasa.com",
+   "tagline": "Free for job seekers"
+  }
+ ],
+ "notes": [
+  "Three cards: Which skill next?, Nobody tells you, So you guess (struck through).",
+  "Real app on a phone: the Career Compass readiness header and next step, the I already have this button, then a Quick check question opening.",
+  "Check the Career Compass is switched on for seekers on the live site before posting.",
+  "Logo end card."
+ ]
+}

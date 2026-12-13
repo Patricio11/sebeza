@@ -1,0 +1,123 @@
+{
+ "title": "Ad 02: Not a job board",
+ "voice": "en-ZA-LukeNeural",
+ "rate": "-12%",
+ "music": {
+  "transpose": 2
+ },
+ "audience": "job seekers who think Sebenza is another listings site",
+ "purpose": "Explains the model in one breath: you do not apply, you are invited, and you choose.",
+ "lines": [
+  {
+   "t": "This is not a job board.",
+   "gap": 0.5
+  },
+  {
+   "t": "No endless listings.",
+   "gap": 0.55
+  },
+  {
+   "t": "No applying a hundred times.",
+   "gap": 0.5
+  },
+  {
+   "t": "You create one free profile.",
+   "gap": 0.9
+  },
+  {
+   "t": "Verified employers search.",
+   "gap": 0.6
+  },
+  {
+   "t": "When you fit, they invite you.",
+   "gap": 0.6
+  },
+  {
+   "t": "You choose. Accept, or decline.",
+   "gap": 0.7
+  },
+  {
+   "t": "Sebenza.",
+   "gap": 1
+  },
+  {
+   "t": "Get found for the work you do.",
+   "gap": 0.45
+  },
+  {
+   "t": "Create your free profile at sebenzasa.com.",
+   "say": "Create your free profile at Sebenza S A dot com.",
+   "gap": 0.4
+  }
+ ],
+ "scenes": [
+  {
+   "type": "cards",
+   "at": 0,
+   "nudgeLine": null,
+   "items": [
+    {
+     "title": "Job board",
+     "line": 0,
+     "mark": "strike",
+     "markLine": 0
+    },
+    {
+     "title": "Endless listings",
+     "line": 1,
+     "mark": "strike",
+     "markLine": 1
+    },
+    {
+     "title": "Apply. Apply. Apply.",
+     "line": 2,
+     "mark": "strike",
+     "markLine": 2
+    }
+   ]
+  },
+  {
+   "type": "phone",
+   "at": 3,
+   "clips": [
+    {
+     "line": 3,
+     "f": "app-signup.mp4"
+    },
+    {
+     "line": 3,
+     "off": 1.3,
+     "f": "app-skills.mp4"
+    },
+    {
+     "line": 4,
+     "f": "app-search.mp4",
+     "s0": 0,
+     "sp": 1.8
+    },
+    {
+     "line": 5,
+     "f": "seeker-invites.mp4",
+     "s0": 0.2
+    },
+    {
+     "line": 6,
+     "f": "seeker-invites.mp4",
+     "s0": 7.4
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "at": 7,
+   "urlLine": 9,
+   "url": "sebenzasa.com",
+   "tagline": "Free for job seekers"
+  }
+ ],
+ "notes": [
+  "Three paper cards, each struck through in red: Job board, Endless listings, Apply. Apply. Apply.",
+  "Real app on a phone: Join page, profile Skills, an employer search, the seeker's Vacancy invites inbox, then an invitation with Accept and Decline.",
+  "Logo end card."
+ ]
+}

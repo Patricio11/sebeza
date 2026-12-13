@@ -1,0 +1,118 @@
+{
+ "title": "Ad 07: Your CV, from your phone",
+ "voice": "en-ZA-LeahNeural",
+ "rate": "-3%",
+ "music": {
+  "transpose": 3
+ },
+ "audience": "job seekers without a laptop or a CV template",
+ "purpose": "The CV builder and the profile share link.",
+ "lines": [
+  {
+   "t": "No laptop.",
+   "gap": 0.45
+  },
+  {
+   "t": "No CV template.",
+   "gap": 0.5
+  },
+  {
+   "t": "No problem.",
+   "gap": 0.6
+  },
+  {
+   "t": "On Sebenza, your profile becomes your CV.",
+   "gap": 0.9
+  },
+  {
+   "t": "Skills, experience and qualifications, laid out for you.",
+   "gap": 0.55
+  },
+  {
+   "t": "Save it as a PDF, from your phone.",
+   "gap": 0.6
+  },
+  {
+   "t": "And share your profile with one link.",
+   "gap": 0.6
+  },
+  {
+   "t": "Sebenza.",
+   "gap": 1
+  },
+  {
+   "t": "Get found for the work you do.",
+   "gap": 0.45
+  },
+  {
+   "t": "Create your free profile at sebenzasa.com.",
+   "say": "Create your free profile at Sebenza S A dot com.",
+   "gap": 0.4
+  }
+ ],
+ "scenes": [
+  {
+   "type": "cards",
+   "at": 0,
+   "items": [
+    {
+     "title": "No laptop",
+     "line": 0,
+     "mark": "strike",
+     "markLine": 0
+    },
+    {
+     "title": "No CV template",
+     "line": 1,
+     "mark": "strike",
+     "markLine": 1
+    }
+   ]
+  },
+  {
+   "type": "slam",
+   "at": 2,
+   "text": "No problem.",
+   "size": 150
+  },
+  {
+   "type": "phone",
+   "at": 3,
+   "clips": [
+    {
+     "line": 3,
+     "f": "cv.mp4",
+     "s0": 0.2
+    },
+    {
+     "line": 4,
+     "f": "cv.mp4",
+     "s0": 1.8
+    },
+    {
+     "line": 5,
+     "f": "cv.mp4",
+     "s0": 7.2
+    },
+    {
+     "line": 6,
+     "f": "share-profile.mp4",
+     "s0": 0.2
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "at": 7,
+   "urlLine": 9,
+   "url": "sebenzasa.com",
+   "tagline": "Free for job seekers"
+  }
+ ],
+ "notes": [
+  "Two cards struck through: No laptop, No CV template. Then No problem.",
+  "Real app on a phone: the CV page built from the profile, the Print / save as PDF button, then the Share your profile card with its link.",
+  "On the test server the share link reads localhost, so the recording swaps in sebenzasa.com, which is what the live site shows.",
+  "Logo end card."
+ ]
+}
