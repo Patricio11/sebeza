@@ -6,24 +6,19 @@ and location, and gives government an honest picture of the labour market.
 
 > The trustworthy, real-time layer for South African work.
 
-Built through **Phase 34** (2026-07-29  Self Apply: a per-vacancy public
-link seekers can apply through, riding the existing invitation pipeline;
-ships dark behind `feature_flag_vacancy_self_apply`. Phase 33 shipped the
-full SEO + social-sharing pass 2026-07-28: `metadataBase`, generated OG
-cards, hreflang, first JSON-LD, consent-aware profile indexing, and the
-WhatsApp-preview fix. Phase 32 closed a four-sweep security audit
-2026-07-28: build-failing Server-Action guard, session revocation on
-suspension/erasure, auth rate limits, the POPIA §18 welcome email. Phase
-31 made ID collection dormant-by-default with derived citizenship
-2026-07-19 → 21; Phases 28–29 shipped PWA installability + the seamless
-search-invite funnel 2026-07-07 → 08; Phases 23–27 landed Truth & Data
-Integrity, testimonials, the Integrations Hub, and security hardening
-2026-07-02 → 06; Phases 17–22 shipped the Seeker Growth Suite and
-AI-coach safety 2026-06-30 → 07-01). The product is LIVE at
-sebenzasa.com against the current Neon (EU) database; the AWS Cape Town
-migration is a documented one-day cutover (see
-[docs/AWS_MIGRATION_RUNBOOK.md](docs/AWS_MIGRATION_RUNBOOK.md))
-deferred pending partnership confirmation.
+Built through **Phase 34** (2026-07-29) and four waves of work since, with
+no phase numbers: the 2026-08 operations wave (organisation onboarding gate,
+S3 storage, selfie verification, compass demand, Work & projects), then
+interviews, recruiter and client, skills matching, role blueprints, the
+compass rebuild, the public front doors and talent directory, the December
+2026 security audit, town outreach, and on 2026-12-13 the recruiter tools:
+"any one of" skill groups on a vacancy, a private client, and shortlist
+links a recruiter sends to the client. See **Since Phase 34** below.
+
+The product is LIVE at sebenzasa.com. The database is Neon in `us-east-1`
+(the privacy policy says so) and uploaded files rest in an S3 bucket in
+`af-south-1` (Cape Town). The founder plans to move everything to a South
+African VPS during 2027.
 
 The pre-launch gov analytics chapter is now complete end-to-end:
 **demand → curriculum → learner → barrier → hire → outcome**. Phase 13 added
@@ -55,6 +50,7 @@ with zero paid credentials. Each integration has one obvious activation path.
 | **LLM editorial curriculum pipeline** (Phase 13.3) | `feature_flag_llm_curriculum_enabled` (default OFF) + every `llm_providers` row dormant + zero `monthly_budget_zar` | `lib/llm/curriculum.ts` enforces a 6-gate dispatch (active row · valid creds · budget > 0 · admin role · kill-switch ON · payload safety). Without all six, every call short-circuits with `llm.curriculum.skipped`. Zero spend, no outbound HTTP. Admin-side only  the student never talks to the LLM. | Admin: configure a provider on `/admin/llm` (cross-border providers require explicit POPIA s.72 acknowledgement), set a monthly budget, click Test, then Activate. Flip `feature_flag_llm_curriculum_enabled` ON in `/admin/settings`. Bulk-import on `/admin/curriculum`. Self-hosted is the POPIA-clean recommended path. |
 | **ID / passport collection** (Phase 31) | `feature_flag_id_verification_enabled` (default OFF, ack-gated on `/admin/verifications`) | Profile editor shows a Date-of-birth-only section; every ID collection action hard-refuses server-side. Removal paths are NEVER gated (data-subject rights). | Admin flips the ack-gated switch once a real verification partnership confirms  the ON state carries a verify-and-discard commitment (DPIA R-26). |
 | **Self Apply public vacancy links** (Phase 34) | `feature_flag_vacancy_self_apply` (default OFF) + per-vacancy `selfApplyEnabled` toggle | Employer toggle hidden; every `/apply/[token]` page renders a calm "not accepting applications" panel; apply actions refuse. Zero regression while dark. | Admin flips the flag on `/admin/settings`; employers then enable Self Apply per vacancy  the link panel (copy + WhatsApp share) appears on the vacancy detail page. |
+| **Shortlist links** (2026-12-13) | `feature_flag_shortlist_share` (default OFF in code; ON in production since 2026-12-14) | No share panel on the vacancy page; every `/shortlist/[token]` shows the not-available page | Toggle on `/admin/settings` |
 | **AI Career Coach** (Phases 17 + 22) | `feature_flag_seeker_ai_coach` (default OFF, ack-gated on `/admin/llm`) | Coach surface hidden; distress screening + crisis resources + output moderation shipped in Phase 22 but the switch requires verified crisis lines first. | A human verifies the crisis-line numbers on `/admin/crisis-resources`, then the admin acknowledges + flips the flag. |
 | **Vercel Analytics + Speed Insights** (Phase 33) | `process.env.VERCEL !== "1"` | Components not mounted  no 404ing `/_vercel/*` scripts on localhost, E2E, or future self-hosting. Cookieless by design (consistent with the cookie banner's promise). | Automatic on Vercel; enable the two toggles in the Vercel dashboard. |
 
@@ -80,9 +76,8 @@ Background decisions in [docs/popia/DPIA.md](docs/popia/DPIA.md) (R8, R-27).
 - **TypeScript** strict + `noUncheckedIndexedAccess`.
 - **Tailwind v4** (design tokens in `app/globals.css` via `@theme`); Fraunces
   display + Hanken Grotesk body via `next/font`.
-- **Drizzle ORM 0.45** + **Neon serverless** Postgres (EU, Phase 9; AWS Cape
-  Town `af-south-1` migration of the DATABASE still deferred). 71 migrations
-  through 0070.
+- **Drizzle ORM 0.45** + **Neon serverless** Postgres (`us-east-1`; a move to a
+  South African VPS is planned for 2027). 91 migrations through 0090.
 - **Better Auth 1.6.25** with `nextCookies()` + `twoFactor` plugins
   (TOTP + backup codes).
 - **next-intl 4.12**  Tier-1 locales `en` / `zu` / `xh` / `af`; deep-merge
@@ -204,7 +199,7 @@ cp .env.example .env.local
 
 # 3. Database
 npm run db:generate     # generate Drizzle migration (only if you changed schema)
-npm run db:migrate      # apply all migrations (0000 → 0064) to your Neon DB
+npm run db:migrate      # apply all migrations (0000 → 0090) to your Neon DB
 npm run db:seed         # TRUNCATING seed  dev/test databases ONLY, never a live DB
                         # (taxonomy + fixture cohort + lifecycle fixtures + showcase accounts)
 # If migrate exits silently but the seed fails on a missing column, the
@@ -223,9 +218,9 @@ npm run dev             # http://localhost:3000
 npm run build           # production build (4 locales × every route)
 npm run typecheck       # tsc --noEmit
 npm run lint
-npm test                # vitest unit project (263 tests / 22 files)
-npm run test:all        # typecheck + lint + full vitest (unit/integration/compliance, ~434 tests)
-npm run test:e2e        # Playwright (126 tests / 26 files, desktop + mobile-360 projects;
+npm test                # vitest unit project
+npm run test:all        # typecheck + lint + full vitest (unit/integration/compliance, 931 tests / 105 files)
+npm run test:e2e        # Playwright (42 spec files, desktop + mobile-360 projects;
                         # needs the Docker test Postgres + .env.test.local)
 ```
 
@@ -265,6 +260,7 @@ link `/apply/sa-demo-it-support-2026-fixed01`  inert until
 - `/search`  talent search (FTS + freshness down-rank + years-of-experience surfacing) + the Phase 29 invite-funnel multi-select
 - `/p/[handle]`  public profile (redacted; never IDs / documents / raw contact; robots follow the seeker's own `searchability` consent  Phase 33) + `/p/[handle]/card` OG share image
 - `/apply/[token]`  Phase 34 Self Apply vacancy dossier (flag-gated, noindex, unguessable per-vacancy token) + `/apply/[token]/card` OG share image
+- `/shortlist/[token]`  a recruiter's shortlist for their client: the people who accepted, their public profiles, and an Interested / Not now answer per person. Flag-gated, noindex, no account needed, no contact details
 - `/insights`  analytics + skills-gap; **`/insights/print`** for the PDF export
 - `/privacy`  POPIA Privacy Policy (12 sections)
 - `/paia`  PAIA manual (Section 51 of Act 2 of 2000)
@@ -290,14 +286,16 @@ link `/apply/sa-demo-it-support-2026-fixed01`  inert until
 - `GET /api/gov/decline-reasons/export`  "why roles go unfilled" CSV (suppressed)
 - `GET /api/gov/stall-reasons/export`  "why learners stall" CSV (suppressed + `outcomes_research`-gated)
 - `GET /api/gov/curriculum/export`  curriculum-vs-demand CSV (suppressed)
-- `GET /api/cron/*`  20 Vercel Cron entry points (CRON_SECRET-gated; fail-closed; schedules in `vercel.json`, staggered 02:00–06:00 UTC = 04:00–08:00 SAST):
+- `GET /api/cron/*`  26 Vercel Cron entry points (CRON_SECRET-gated; fail-closed; schedules in `vercel.json`):
   `hard-delete-erased`, `status-stale-warning`, `saved-search-matches`,
   `skill-gap-snapshot`, `outcome-snapshots`, `lmi-snapshot`, `saqa-worker`,
-  `vacancy-invite-expiry`, `seeker-invite-expiry`, `seeker-weekly-digest` (Mondays only),
-  `learning-nudge`, `vacancy-follow-up-nudges`, `placement-status-check-due`,
-  `placement-retention-snapshot`, `employment-verification-expire`, `seeker-badge-sweep`,
-  `searchability-pause-sweep`, `followed-employer-vacancy-sweep`,
-  `seeker-demand-pulse`, `learning-path-freshness`
+  `vacancy-invite-expiry`, `vacancy-pipeline-sweep`, `seeker-invite-expiry`,
+  `seeker-weekly-digest`, `learning-nudge`, `vacancy-follow-up-nudges`,
+  `placement-status-check-due`, `placement-retention-snapshot`,
+  `employment-verification-expire`, `seeker-badge-sweep`, `searchability-pause-sweep`,
+  `followed-employer-vacancy-sweep`, `seeker-demand-pulse`, `learning-path-freshness`,
+  `interview-reminders`, `profile-completeness-nudge`, `security-digest`,
+  `verify-email-reminder`, `profile-followup`
 
 All authed routes localised at `/[locale]/...` for `en`, `zu`, `xh`, `af`.
 
@@ -426,34 +424,52 @@ Recent-phase plan docs:
 [docs/PHASE_32_SECURITY_HARDENING_PLAN.md](docs/PHASE_32_SECURITY_HARDENING_PLAN.md),
 [docs/PHASE_33_SEO_PLAN.md](docs/PHASE_33_SEO_PLAN.md),
 [docs/PHASE_34_SELF_APPLY_PLAN.md](docs/PHASE_34_SELF_APPLY_PLAN.md),
-and the full-system audit at
-[docs/FULL_SYSTEM_AUDIT_2026_07.md](docs/FULL_SYSTEM_AUDIT_2026_07.md).
+the full-system audit at
+[docs/FULL_SYSTEM_AUDIT_2026_07.md](docs/FULL_SYSTEM_AUDIT_2026_07.md),
+and the newest plan, [docs/RECRUITER_TOOLS_PLAN.md](docs/RECRUITER_TOOLS_PLAN.md).
+Work after Phase 34 has one plan doc per feature at the top of `docs/`.
+
+---
+
+## Since Phase 34
+
+Work after Phase 34 is tracked by feature, not by phase number. Each has a
+plan doc in `docs/`, and [CLAUDE.md](CLAUDE.md) holds the rules each one added.
+
+| When | What | Plan |
+|---|---|---|
+| 2026-08 | Organisation onboarding gate, S3-only storage with WebP photos, selfie verification, blended compass demand, Coach's read, Work & projects | `ORG_ONBOARDING_GATE_PLAN`, `SELFIE_VERIFICATION_PLAN`, `COMPASS_FUEL_PLAN`, `PROFILE_PROJECTS_PLAN` |
+| 2026-10 to 12 | Interviews, recruiter and client, skills categories and matching, geo labels, seeker onboarding polish, profession split, role blueprints | `INTERVIEWS_PLAN`, `RECRUITER_CLIENT_PLAN`, `SKILLS_CATEGORIES_MATCHING_PLAN`, `GEO_LABEL_CANONICAL_PLAN`, `SEEKER_ONBOARDING_POLISH_PLAN`, `PROFESSION_PIPE_SPLIT_PLAN`, `ROLE_BLUEPRINTS_PLAN` |
+| 2026-12-06 to 09 | Compass rebuild, front doors (`/employers`, `/recruiters`), `/talent` directory, sign-up source, security audit and `/admin/security`, unconfirmed-email follow-ups, town outreach and leaflet | `VPS_SECURITY_CHECKLIST` and CLAUDE.md |
+| 2026-12-13 | Recruiter tools: "any one of" skills, private client, shortlist links. Ten voiced video ads and their builder | `RECRUITER_TOOLS_PLAN`, `docs/social_media/videos/ads/README.md` |
+
+Switched on in production as read on 2026-12-14: Self Apply, shortlist
+links, selfie verification, Work & projects, the AI Coach, role blueprints,
+web push and the LLM curriculum pipeline.
 
 ---
 
 ## What's next
 
-Sebenza is engineering-complete through Phase 34. What remains is operator
-work + launch toggles, not code:
+What remains is mostly the founder's work, not code:
 
-1. **Phase 33 SEO manual steps**  set `GOOGLE_SITE_VERIFICATION` /
-   `BING_SITE_VERIFICATION` in Vercel + verify in Search Console, submit
-   `sitemap.xml`, enable Vercel Analytics + Speed Insights in the dashboard,
-   WhatsApp paste-test a landing + profile link.
-2. **Self Apply launch (Phase 34)**  flip `feature_flag_vacancy_self_apply`
-   on `/admin/settings`, enable the toggle on open vacancies, share links.
-   E2E is green on both viewports; nothing else blocks it.
-3. **Secret rotation**  rotate `SEBENZA_ENCRYPTION_KEY`, `BETTER_AUTH_SECRET`,
-   `CRON_SECRET`, and provider credentials before commercial launch.
-4. **Launch ops (Phase 10 Arc B)**  Information Regulator registration +
-   DPIA sign-off (the Information Officer is designated: the CEO), attorney
-   review of `/terms`, and the go-live checklist.
-5. **Crisis-resource verification**  a human must verify the crisis-line
-   numbers before `feature_flag_seeker_ai_coach` goes ON in prod (the switch
-   is ack-gated on `/admin/llm`; safety layer shipped in Phase 22).
-6. **Transactional-email locale**  known gap from Phase 32: no user locale
-   is persisted, so all email renders English; follow-up phase.
-7. **Phase 14 zero-rating**  dormant pending a mobile-operator partnership.
-8. **On government partnership confirmation**: flip the relevant platform
-   flags (KYC, SAQA, employer-mix lookup, 2FA enforcement), follow the AWS
-   Cape Town migration runbook, designate providers.
+1. **Shortlist links**  write the DPIA addendum (the flag went on
+   2026-12-14 before it), then sign in to production and confirm the share
+   panel on a vacancy with an accepted invitation.
+2. **Launch compliance**  Information Regulator registration + DPIA
+   sign-off (the Information Officer is the CEO), attorney review of
+   `/terms`.
+3. **Translations**  the zu / xh / af catalogs are AI drafts awaiting human
+   review (`docs/TRANSLATION_REVIEW_GUIDE.md`). Consent and legal copy stays
+   on English until then.
+4. **Before the 2027 VPS move**  the operator items in
+   `docs/VPS_SECURITY_CHECKLIST.md`.
+5. **Employer outreach**  in-person visits in Rustenburg first
+   (`/admin/outreach`); the goal is one confirmed hire.
+6. **Ads**  listen to each one before posting; nothing is posted yet.
+7. **Transactional-email locale**  no user locale is stored, so all email
+   is English.
+8. **Phase 14 zero-rating**  dormant pending a mobile-operator partnership.
+9. **On government partnership confirmation**: flip the relevant platform
+   flags (KYC, SAQA, employer-mix lookup, 2FA enforcement) and designate
+   providers.

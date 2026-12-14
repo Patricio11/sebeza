@@ -66,32 +66,54 @@ When I give you a Phase: pull design/screen detail from `UX_UI_SPEC.md` and task
 
 # CURRENT STATE (read this before doing anything)
 
-## AT A GLANCE (2026-08-19)
-**LIVE at sebenzasa.com with real users.** 71 migrations (0000→0070) · ~510 vitest
-(313 unit / 167 integration / 30 compliance) · 31 Playwright E2E specs (desktop + 360px) ·
-20 cron jobs. Storage runs on the founder's **S3 bucket in af-south-1** (POPIA in-country),
-configured from /admin/integrations.
+## AT A GLANCE (2026-12-14)
+**LIVE at sebenzasa.com with real users.** 91 migrations (0000→0090) · 931 vitest tests in
+105 files (unit, integration, compliance) · 42 Playwright E2E spec files (desktop + 360px) ·
+26 cron jobs. Uploaded files rest in the founder's **S3 bucket in af-south-1**. The DATABASE is
+Neon in `us-east-1` (the privacy policy says so); the founder plans to move everything to a
+South African VPS during 2027. `CLAUDE.md` at the repo root carries the detailed rules for each
+wave below and is the more current of the two files when they differ.
 
-**The 2026-08 operations wave** (detail in the phase list below): org onboarding gate ·
-admin-configurable storage + WebP photos + Word CVs · verification restructured so the profile
-badge means "this is a real person" (live selfie) and qualification evidence uploads are retired ·
-compass demand blended with vacancies + placements · AI-drafted / admin-approved learning
-catalogue · Coach's read · Work & projects · four production bugs found by real users.
+**Since the 2026-08 operations wave** (each has a plan doc in `docs/`):
+- **Interviews** (`INTERVIEWS_PLAN.md`): scheduling, calendar links, reminders both sides.
+- **Recruiter vs client** (`RECRUITER_CLIENT_PLAN.md`): agencies name the client on a vacancy.
+- **Skills categories + matching** (`SKILLS_CATEGORIES_MATCHING_PLAN.md`): the vacancy match
+  ranks by skill coverage and never excludes; aliases for skills and professions.
+- **Geo labels, seeker onboarding polish, profession split, role blueprints** (their own plans).
+- **Compass rebuild (2026-12-06)**: readiness header + four tabs; only a verified employer's
+  search counts as demand.
+- **Reach (2026-12-07)**: `/employers`, `/recruiters`, the `/talent` directory, sign-up source.
+- **Security audit (2026-12-07)**: `/admin/security`, Postgres rate limiter, per-request CSP
+  nonce, raw auth endpoints disabled. Operating doc: `VPS_SECURITY_CHECKLIST.md`.
+- **Unconfirmed-email follow-ups (2026-12-08)** and **town outreach (2026-12-09)**:
+  `/admin/outreach`, the leaflet, one follow-up per profile.
+- **Recruiter tools (2026-12-13, `RECRUITER_TOOLS_PLAN.md`)**: "any one of" skill groups on a
+  vacancy, a private client, and shortlist links (`/shortlist/<token>`: the people who said
+  yes, shared with the client in one private link, each person told).
+- **Ads**: ten voiced 9:16 video ads and their builder in `docs/social_media/videos/ads/`.
+
+**Switched on in production (read 2026-12-14):** Self Apply, shortlist links, selfie
+verification, Work & projects, the AI Coach, role blueprints, web push, the LLM curriculum
+pipeline. Everything else is on its code default. Check `/admin/settings` before writing copy
+that depends on a flag.
 
 **Waiting on the founder (not code):**
-1. `git push` to deploy the current stack. Migrations 0065–0070 are ALREADY applied to live Neon;
-   the deploy is code-only. The CSP fix that makes the selfie checker load is in there.
-2. `docs/COACH_LAUNCH_CHECKLIST.md`: verify crisis resources → configure an LLM provider with a
-   rand budget → tick the acknowledgement. That switches on BOTH interview practice and the
-   Coach's read.
-3. Flip `feature_flag_seeker_projects` once he has added a project to his own profile.
-4. Human translation review (`docs/TRANSLATION_REVIEW_GUIDE.md`) unblocks the four-languages
-   claim; POPIA Regulator registration + DPIA sign-off remain open.
+1. DPIA addendum for shortlist links. The flag went on (2026-12-14) before it was written.
+2. Sign in to production and confirm the "Share a shortlist" panel on a vacancy with an
+   accepted invitation.
+3. Information Regulator registration + DPIA sign-off (he is the Information Officer).
+4. Human review of the zu / xh / af catalogs (`docs/TRANSLATION_REVIEW_GUIDE.md`). They are
+   AI drafts; consent and legal copy stays on English until reviewed.
+5. The operator items in `docs/VPS_SECURITY_CHECKLIST.md` before the VPS move.
+6. Listen to each ad before it is posted (the voice for ads 01 to 09 was regenerated
+   2026-12-13).
 
-**Three rules a new session breaks most often:** every dropdown/date input is a CUSTOM component
-and there are NO em-dashes anywhere (all three enforced by `lib/ui/house-inputs.test.ts`); plan
-docs use `- [ ]` checkboxes ticked in the same commit; never flip flags or seed against the
-shared Neon DB (it IS production) - use the Docker harness.
+**Rules a new session breaks most often:** every dropdown/date input is a CUSTOM component
+and there are NO em-dashes anywhere (enforced by `lib/ui/house-inputs.test.ts`); plan docs use
+`- [ ]` checkboxes ticked in the same commit; never flip flags or seed against the shared Neon
+DB to TEST something (it IS production), use the Docker harness; a production flag changes
+only on the founder's instruction; never commit a list of vulnerabilities; commit and push
+only when asked.
 
 
 - **Phase 0** (foundations + POPIA spine)  ✅ done 2026-05-21. See `docs/completed/PHASE_0_COMPLETE.md`.
@@ -183,19 +205,17 @@ Outstanding-but-not-blocking from 9.7: `feature_flag_employer_mix_lookup` flip i
 - **Styling:** Tailwind CSS v4 (design tokens in `app/globals.css` via `@theme`). **No Framer Motion**: animation is CSS-only and purposeful (count-up on insights, chevron draw-in, hero reveal).
 - **Icons:** Lucide React.
 - **State:** Server Components + Server Actions; React `useState`/`useTransition` for in-component UI state; TanStack Query reserved for the interactive search surface in Phase 4 only.
-- **Database:** Neon Postgres + Drizzle ORM (`drizzle-orm` 0.45 + `drizzle-kit` 0.31 + `drizzle-zod`).
- - **Hosting path:** Neon (`eu-central-1`) for Phase 2 → migrate to self-hosted Postgres
-    in AWS Cape Town (`af-south-1`) on Docker in Phase 9, so PII never leaves SA
-    jurisdiction. Drizzle is driver-agnostic; the swap is `db/client.ts` only.
-    Schema, queries, seed script don't change.
+- **Database:** Neon Postgres + Drizzle ORM (`drizzle-orm` 0.45 + `drizzle-kit` 0.31). `drizzle-zod` was removed (unused).
+ - **Hosting today:** Neon in `us-east-1`. The founder plans a move to a South African VPS
+    during 2027. Drizzle is driver-agnostic; the swap is `db/client.ts` only.
 - **Auth:** Better Auth 1.6.25 (Drizzle adapter; email + password + email verification + forgot/reset). 2FA enforcement deferred to Phase 7 task 7.2.
-- **Validation:** Zod (single source of truth via `drizzle-zod`).
-- **File storage:** **Supabase Storage** (private bucket, server-side service-role key, signed URLs only) for CVs / certificates / profile photos. We use Supabase Storage standalone  auth is Better Auth, DB is Neon.
-- **Email:** env-driven transport (`lib/email/send.ts`)  Mailtrap for dev/staging via `nodemailer`, Resend SDK for production, console fallback. Wired into Better Auth's verification + password-reset callbacks in Phase 2.
+- **Validation:** Zod v4 (`{ error: "..." }`, not `errorMap`).
+- **File storage:** AWS S3 or any S3-compatible host (private bucket, presigned URLs only), configured on /admin/integrations. `lib/storage/backend.ts` is the one seam. Supabase Storage was removed 2026-08-20.
+- **Email:** generic SMTP through `nodemailer` (`EMAIL_TRANSPORT=smtp|console`, `lib/email/send.ts`). Account email is English only (no stored locale per user).
 - **i18n:** `next-intl` 4.12 (App Router, `app/[locale]/…` routing, ICU message format). Human-translated catalogs; never machine-translate consent / legal copy. Tier-1 locales `en` / `zu` / `xh` / `af`.
 - **Search:** Postgres FTS (`tsvector`) + `pg_trgm`. NO external search engine. Phase 4.
 - **Charts:** Recharts 3.8 (mount-gated client island to dodge SSR sizing).
-- **Rate limiting:** Upstash Redis (auth + search endpoints). Phase 9.
+- **Rate limiting:** `lib/rate-limit` (Postgres store in production, memory in dev and vitest). Call sites use only `enforce` / `peek`.
 - **Fonts:** Fraunces (display, variable, optical sizing) + Hanken Grotesk (body, variable). Both subset latin, `font-display: swap`, served by `next/font`.
 
 ---
