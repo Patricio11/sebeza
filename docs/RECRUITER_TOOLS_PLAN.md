@@ -47,7 +47,7 @@ not express any of the three.
   description, with a line telling the seeker to ask for the name before
   committing to anything. The name stays in the workspace.
 
-### Shortlist links (flag `feature_flag_shortlist_share`, default OFF)
+### Shortlist links (flag `feature_flag_shortlist_share`, default OFF in code; ON in production since 2026-12-14)
 
 - Tables `vacancy_shares` + `vacancy_share_candidates` (migration 0090).
 - Only people whose invitation on THIS vacancy is accepted can be listed.
@@ -109,9 +109,25 @@ not express any of the three.
 
 ## Founder actions
 
-- [ ] Apply migrations 0089 and 0090 to production BEFORE the code deploys.
+- [x] Apply migrations 0089 and 0090 to production BEFORE the code deploys.
+      Applied 2026-12-13, before the merge to `main`.
 - [ ] Information Officer: add shortlist links to the DPIA (a new disclosure
       of public profile data to a named third party, with notice to the
-      person) before switching the flag on.
+      person). This was meant to come before the flag. The flag is now on,
+      so the addendum is overdue, not optional.
 - [ ] Have the zu / xh / af strings reviewed with the other drafts.
-- [ ] Switch on `feature_flag_shortlist_share` on /admin/settings.
+- [x] Switch on `feature_flag_shortlist_share`. Done 2026-12-14 on the
+      founder's instruction, by a direct database update with the usual
+      `setting.update` audit row (the row says it did not come from the
+      settings page). Switch it off on /admin/settings.
+- [ ] Open a production vacancy that has an accepted invitation and confirm
+      the "Share a shortlist" panel shows. Not checked yet: nobody has
+      signed in to production since the flag went on.
+
+## What happened after the build
+
+- 2026-12-13: merged to `main` (commit `8aa847e`) and pushed.
+- 2026-12-13: ad 10, "One link for the shortlist", made from recordings of
+  this feature on the test database
+  (`docs/social_media/videos/ads/ad-10-one-link-shortlist/`).
+- 2026-12-14: flag switched on in production.
