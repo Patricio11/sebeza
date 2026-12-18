@@ -47,7 +47,7 @@ section 9 on the day, section 10 after.
 
 - [x] The GitHub repository is private (confirmed 2026-12-07). Keep it that way.
 - [ ] Generate NEW values for every secret. Never copy the Vercel ones across:
-  - [ ] `BETTER_AUTH_SECRET`: `openssl rand -base64 48` (everyone is signed out once, which is fine).
+  - [ ] `BETTER_AUTH_SECRET`: **do NOT simply replace it.** Besides signing sessions, it encrypts every authenticator-app secret and backup code. A new value leaves every account with two-factor unable to sign in: the code check fails before it compares the code, and the screen says "That code didn't match" (found 2026-12-18 on the admin account). To rotate, keep `BETTER_AUTH_SECRET` at the OLD value and add `BETTER_AUTH_SECRETS=1:<new value from openssl rand -base64 48>` (Better Auth 1.7). New sessions and new enrolments use the new key; existing two-factor secrets still decrypt with the old one. Everyone is signed out once, which is fine.
   - [ ] `CRON_SECRET`: `openssl rand -base64 48`.
   - [ ] `SEBENZA_INVITE_SIGNING_SECRET`: `openssl rand -base64 48` (pending invitation links stop working; resend them).
   - [ ] Database password, SMTP / Resend key, S3 access key: new ones, old ones revoked at the provider.

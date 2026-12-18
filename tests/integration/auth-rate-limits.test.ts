@@ -36,6 +36,16 @@ vi.mock("next/cache", async (importOriginal) => {
   };
 });
 
+vi.mock("next/headers", async (importOriginal) => {
+  // A Server Action always runs inside a request. Outside one, `headers()`
+  // throws, which the second-factor action now (rightly) reports as a
+  // fault on our side and does NOT count as a guess. Give the actions an
+  // empty request so a code sent with no pending sign-in step is refused
+  // by Better Auth itself, the way it is in production.
+  const original = await importOriginal<typeof import("next/headers")>();
+  return { ...original, headers: async () => new Headers() };
+});
+
 import { BUCKETS } from "@/lib/rate-limit/types";
 import { __resetRateLimiterForTests } from "@/lib/rate-limit/memory";
 import { signIn, requestPasswordReset } from "@/lib/auth/actions";

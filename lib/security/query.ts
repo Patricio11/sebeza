@@ -47,7 +47,7 @@ export const EVENT_GROUPS = {
   },
   secondFactor: {
     label: "Second factor",
-    kinds: ["auth.2fa.failed", "auth.2fa.locked"],
+    kinds: ["auth.2fa.failed", "auth.2fa.locked", "auth.2fa.error"],
   },
   access: { label: "Refused access", kinds: ["authz.denied", "cron.unauthorized"] },
   probes: { label: "Scanner probes", kinds: ["probe.scanner"] },
@@ -401,7 +401,7 @@ export async function securityOverview(opts: {
       failedSignIns24h: sum(last24h, ["auth.signin.failed"]),
       failedSignIns7d: sum(last7d, ["auth.signin.failed"]),
       throttled24h: sum(last24h, ["auth.signin.throttled"]),
-      secondFactor24h: sum(last24h, ["auth.2fa.failed", "auth.2fa.locked"]),
+      secondFactor24h: sum(last24h, ["auth.2fa.failed", "auth.2fa.locked", "auth.2fa.error"]),
       secondFactorLocks7d: sum(last7d, ["auth.2fa.locked"]),
       refused24h: sum(last24h, ["authz.denied", "cron.unauthorized"]),
       probes24h: sum(last24h, ["probe.scanner"]),

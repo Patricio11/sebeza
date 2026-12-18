@@ -30,6 +30,7 @@ export const SECURITY_EVENT_KINDS = {
   "auth.2fa.challenge": { label: "Password accepted, second factor pending", severity: "info" },
   "auth.2fa.failed": { label: "Wrong second-factor code", severity: "medium" },
   "auth.2fa.locked": { label: "Second factor locked after repeated failures", severity: "high" },
+  "auth.2fa.error": { label: "Second-factor check broke on the server (not a wrong code)", severity: "high" },
   "auth.admin.signin": { label: "Admin signed in", severity: "info" },
   "authz.denied": { label: "Signed-in user refused a workspace", severity: "medium" },
   "cron.unauthorized": { label: "Unauthorised call to a scheduled job", severity: "medium" },

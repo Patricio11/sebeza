@@ -40,6 +40,7 @@ export interface SecurityDigest {
 
 /** Any occurrence of these is worth an administrator's attention. */
 const NOTABLE: readonly SecurityEventKind[] = [
+  "auth.2fa.error",
   "auth.2fa.locked",
   "auth.2fa.failed",
   "auth.signin.throttled",

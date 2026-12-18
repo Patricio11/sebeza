@@ -29,6 +29,10 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { logAccess } from "@/lib/audit";
 import { recordRequestSecurityEvent } from "@/lib/security/events";
+import {
+  classifySecondFactorError,
+  secondFactorFailureMessage,
+} from "./two-factor-errors";
 
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
@@ -177,10 +181,37 @@ export async function verifyTotp(
     // backslash variants, `://` and CR/LF.
     const next = safeInternalPath(parsed.data.next, roleHome(role));
     return ok({ next });
-  } catch {
-    await enforce("2fa-verify", ipKey);
-    return fail("That code didn't match. Try the next one your app shows.");
+  } catch (e) {
+    return failSecondFactor(e, "totp", ipKey);
   }
+}
+
+/**
+ * One place for a failed second-factor check (2026-12-18). Every refusal
+ * spends the guessing budget exactly as before (wrong code, expired step,
+ * locked account), EXCEPT a fault on our side: retrying that is not
+ * guessing, and it used to lock honest people out. A fault (for example the
+ * stored authenticator secret no longer decrypting) is recorded for
+ * /admin/security with its reason and the person gets a plain "problem on
+ * our side" line: the reason never reaches the sign-in screen.
+ */
+async function failSecondFactor(
+  e: unknown,
+  factor: "totp" | "backup",
+  ipKey: string,
+): Promise<{ ok: false; message: string }> {
+  const failure = classifySecondFactorError(e);
+  if (failure.kind !== "server") {
+    await enforce("2fa-verify", ipKey);
+  } else {
+    console.error(`[2fa] ${factor} check failed on the server: ${failure.reason}`);
+    await recordRequestSecurityEvent({
+      kind: "auth.2fa.error",
+      path: "/verify-2fa",
+      meta: { code: failure.reason, factor },
+    });
+  }
+  return fail(secondFactorFailureMessage(failure, factor));
 }
 
 const backupSchema = z.object({
@@ -237,9 +268,8 @@ export async function verifyBackupCode(
     // backslash variants, `://` and CR/LF.
     const next = safeInternalPath(parsed.data.next, roleHome(role));
     return ok({ next });
-  } catch {
-    await enforce("2fa-verify", ipKey);
-    return fail("Backup code didn't match. Try again or contact support.");
+  } catch (e) {
+    return failSecondFactor(e, "backup", ipKey);
   }
 }
 
