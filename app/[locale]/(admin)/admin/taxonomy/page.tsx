@@ -2,7 +2,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { DashboardMasthead } from "@/components/layout/DashboardMasthead";
 import { verifyAdmin } from "@/lib/auth/dal";
-import { loadTaxonomy } from "@/lib/admin/taxonomy-query";
+import { loadTaxonomy, loadUnlistedWorkTowns } from "@/lib/admin/taxonomy-query";
 import {
   TaxonomyManager,
   type TaxonomyKind,
@@ -30,6 +30,7 @@ export default async function TaxonomyPage({
 
   const t = await getTranslations("adminDash.taxonomy");
   const data = await loadTaxonomy();
+  const unlistedTowns = active === "cities" ? await loadUnlistedWorkTowns() : [];
 
   // Phase 9.15  pending-suggestion count for the queue link badge.
   const pendingRows = await getDb()
@@ -121,6 +122,31 @@ export default async function TaxonomyPage({
           </Link>
         ))}
       </nav>
+
+      {active === "cities" && unlistedTowns.length > 0 && (
+        <section
+          data-testid="unlisted-work-towns"
+          className="mb-6 rounded-[var(--radius-md)] border border-[color:var(--color-accent)] bg-[color:var(--color-accent-tint)] p-4"
+        >
+          <h2 className="font-display text-lg">{t("unlistedTowns.title")}</h2>
+          <p className="mt-1 text-sm text-[color:var(--color-ink-soft)]">
+            {t("unlistedTowns.hint")}
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {unlistedTowns.map((town) => (
+              <li
+                key={town.label}
+                className="rounded-full border border-[color:var(--color-hairline)] bg-[color:var(--color-surface)] px-3 py-1 text-sm"
+              >
+                <span className="font-medium">{town.label}</span>{" "}
+                <span className="tabular text-[color:var(--color-ink-soft)]">
+                  · {t("unlistedTowns.people", { count: town.people })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <TaxonomyManager
         kind={active}

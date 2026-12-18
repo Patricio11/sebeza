@@ -25,7 +25,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { SeekerSignUpForm } from "@/components/feature/auth/SeekerSignUpForm";
-import { getProfessions } from "@/lib/taxonomy/query";
+import { getCityOptions, getProfessions } from "@/lib/taxonomy/query";
 import { loadInviteByToken } from "@/lib/employer/seeker-invitations";
 
 export const metadata = { title: "You've been invited to Sebenza" };
@@ -83,6 +83,7 @@ export default async function InvitedSignUpPage({
     >
       <SeekerSignUpForm
         professions={professions}
+        cityOptions={await getCityOptions()}
         invitationContext={{
           token,
           orgName: invite.orgName,

@@ -14,7 +14,7 @@ import { getSessionUser } from "@/lib/auth/guard";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
-import { getProfessions, getSkills } from "@/lib/taxonomy/query";
+import { getCityOptions, getProfessions, getSkills } from "@/lib/taxonomy/query";
 import { GraduationCap } from "lucide-react";
 import { ProfileBasicsForm } from "@/components/feature/profile/ProfileBasicsForm";
 import { SkillsEditor } from "@/components/feature/profile/SkillsEditor";
@@ -94,6 +94,7 @@ export default async function ProfileEditorPage({
     : [];
   // Phase 9.22  picker-visible employers for the new editor.
   const employerOptions = await listEmployerOptions("");
+  const cityOptions = await getCityOptions();
   // Phase 9.23  most recent verification record for the new panel.
   const verification = await getMyEmploymentVerification();
 
@@ -492,6 +493,7 @@ export default async function ProfileEditorPage({
                 currentRoleCity: me.currentRoleCity,
               }}
               options={employerOptions}
+              cityOptions={cityOptions}
               pendingEmployerName={
                 me.currentEmployerIsPending ? me.currentEmployerName : null
               }

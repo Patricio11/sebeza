@@ -24,7 +24,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { SeekerSignUpForm } from "@/components/feature/auth/SeekerSignUpForm";
-import { getProfessions } from "@/lib/taxonomy/query";
+import { getCityOptions, getProfessions } from "@/lib/taxonomy/query";
 import {
   getPublicVacancyByToken,
   type PublicVacancy,
@@ -59,7 +59,7 @@ export default async function ApplySignUpPage({
         subhead="The link may have been switched off or the vacancy filled. You can still create your free Sebenza profile. It makes you findable for every open role on the platform."
         rightAside={<ApplyDossier vacancy={null} />}
       >
-        <SeekerSignUpForm professions={professions} />
+        <SeekerSignUpForm professions={professions} cityOptions={await getCityOptions()} />
       </AuthShell>
     );
   }
@@ -78,6 +78,7 @@ export default async function ApplySignUpPage({
     >
       <SeekerSignUpForm
         professions={professions}
+        cityOptions={await getCityOptions()}
         applyContext={{
           token,
           vacancyTitle: vacancy.title,

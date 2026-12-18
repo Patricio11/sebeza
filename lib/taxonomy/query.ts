@@ -11,7 +11,8 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
+import { CITY_OPTIONS, type CityOption } from "@/lib/geo/city-options";
 import {
   PROFESSIONS as MOCK_PROFESSIONS,
   SKILLS as MOCK_SKILLS,
@@ -83,5 +84,43 @@ export const getSkills = unstable_cache(
     return MOCK_SKILLS.map((s) => ({ slug: s.slug, label: s.label, category: "technical" }));
   },
   ["taxonomy.skills"],
+  { revalidate: 300, tags: ["taxonomy"] },
+);
+
+/**
+ * 2026-12-19: every town for the "City you work in" picker: the built-in
+ * list plus towns an admin added on /admin/taxonomy (the `cities`
+ * table). The value is the LABEL, the on-disk form. Until this, an
+ * admin-added town reached no picker at all.
+ */
+export const getCityOptions = unstable_cache(
+  async (): Promise<CityOption[]> => {
+    const byKey = new Map<string, CityOption>(
+      CITY_OPTIONS.map((c) => [c.label.trim().toLowerCase(), c]),
+    );
+    try {
+      const db = getDb();
+      const rows = await db
+        .select({
+          label: schema.cities.label,
+          province: schema.provinces.label,
+        })
+        .from(schema.cities)
+        .innerJoin(
+          schema.provinces,
+          eq(schema.provinces.slug, schema.cities.provinceSlug),
+        );
+      for (const r of rows) {
+        const key = r.label.trim().toLowerCase();
+        if (!byKey.has(key)) {
+          byKey.set(key, { value: r.label, label: r.label, description: r.province });
+        }
+      }
+    } catch {
+      // DB unavailable: the built-in list still renders the form.
+    }
+    return [...byKey.values()].sort((a, b) => a.label.localeCompare(b.label, "en"));
+  },
+  ["taxonomy.city-options"],
   { revalidate: 300, tags: ["taxonomy"] },
 );

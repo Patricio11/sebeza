@@ -1,7 +1,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { SeekerSignUpForm } from "@/components/feature/auth/SeekerSignUpForm";
-import { getProfessions } from "@/lib/taxonomy/query";
+import { getCityOptions, getProfessions } from "@/lib/taxonomy/query";
 import { listEmployerOptions } from "@/lib/profile/employment";
 
 export const metadata = { title: "Create a seeker profile" };
@@ -31,6 +31,7 @@ export default async function SeekerSignUpPage({
     >
       <SeekerSignUpForm
         professions={professions}
+        cityOptions={await getCityOptions()}
         employerOptions={employerOptions}
       />
     </AuthShell>

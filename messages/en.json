@@ -1247,7 +1247,12 @@
         "provinces": "Provinces",
         "cities": "Cities"
       },
-      "add": "Add entry"
+      "add": "Add entry",
+      "unlistedTowns": {
+        "title": "Towns people typed that are not in the list",
+        "hint": "Typed under \"My town isn't listed\" on \"City you work in\". Add a town below with its province and everyone who typed it gets the listed name. It appears in the picker within five minutes.",
+        "people": "{count, plural, one {# person} other {# people}}"
+      }
     },
     "auditLog": {
       "title": "Audit log",

@@ -18,6 +18,7 @@
 import { useState, useTransition } from "react";
 import { TextField } from "@/components/ui/FormField";
 import { ComboboxField } from "@/components/ui/ComboboxField";
+import { CITY_OPTIONS, type CityOption } from "@/lib/geo/city-options";
 import { MonthYearPicker } from "@/components/ui/MonthYearPicker";
 import { Button } from "@/components/ui/Button";
 import { updateCurrentEmployment } from "@/lib/profile/employment";
@@ -39,6 +40,8 @@ interface Props {
     currentRoleCity: string | null;
   };
   options: ReadonlyArray<EmployerOption>;
+  /** Towns for "City you work in": the built-in list plus admin-added ones. */
+  cityOptions?: readonly CityOption[];
   /** When the seeker's currently-FK'd org is still pending admin
    *  review, surface the free-text name here so the editor can
    *  display it. The picker doesn't list pending orgs (D3). */
@@ -48,6 +51,7 @@ interface Props {
 export function CurrentEmploymentEditor({
   initial,
   options,
+  cityOptions = CITY_OPTIONS,
   pendingEmployerName,
 }: Props) {
   // Initial combobox value:
@@ -188,12 +192,16 @@ export function CurrentEmploymentEditor({
           maxYear={new Date().getFullYear()}
           minYear={new Date().getFullYear() - 40}
         />
-        <TextField
+        <ComboboxField
           id="role-city-dash"
           label="City you work in"
-          placeholder="e.g. Cape Town, leave blank to use your home city"
           value={roleCity}
-          onChange={(e) => setRoleCity(e.target.value)}
+          onChange={setRoleCity}
+          options={[...cityOptions]}
+          placeholder="Search towns"
+          helpText="Leave blank to use your home city."
+          allowOther
+          otherLabel="My town isn't listed" otherPlaceholder="Type the town you work in"
         />
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">

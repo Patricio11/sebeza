@@ -1053,7 +1053,12 @@
         "provinces": "Izifundazwe",
         "cities": "Amadolobha"
       },
-      "add": "Engeza okufakwayo"
+      "add": "Engeza okufakwayo",
+      "unlistedTowns": {
+        "title": "Amadolobha abantu abawabhalile angekho ohlwini",
+        "hint": "Abhalwe ngaphansi kokuthi \"Idolobha lami alikho ohlwini\" ku-\"Idolobha osebenza kulo\". Engeza idolobha ngezansi nesifundazwe salo, bonke abalibhalile bazothola igama elisohlwini. Livela kusikhethi kungakapheli imizuzu emihlanu.",
+        "people": "{count, plural, one {umuntu o-#} other {abantu abangu-#}}"
+      }
     },
     "auditLog": {
       "title": "Ilogu yokuhlola",

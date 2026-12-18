@@ -1053,7 +1053,12 @@
         "provinces": "Amaphondo",
         "cities": "Izixeko"
       },
-      "add": "Yongeza ingeniso"
+      "add": "Yongeza ingeniso",
+      "unlistedTowns": {
+        "title": "Iidolophu abantu abazibhalileyo ezingekho kuluhlu",
+        "hint": "Zibhalwe phantsi kwe-\"Idolophu yam ayikho kuluhlu\" ku-\"Idolophu osebenza kuyo\". Yongeza idolophu ngezantsi nephondo layo, bonke abayibhalileyo baza kufumana igama elikuluhlu. Ivela kwisikhethi kwimizuzu emihlanu.",
+        "people": "{count, plural, one {umntu o-#} other {abantu aba-#}}"
+      }
     },
     "auditLog": {
       "title": "Ilog yophicotho",

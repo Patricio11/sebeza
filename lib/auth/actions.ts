@@ -572,7 +572,7 @@ export async function signUpSeeker(
         currentRoleStartedAt: v.currentRoleStartedAt ?? null,
         currentRoleCity:
           v.currentRoleCity && v.currentRoleCity.length > 0
-            ? v.currentRoleCity
+            ? canonicalCityLabel(v.currentRoleCity)
             : null,
       });
 

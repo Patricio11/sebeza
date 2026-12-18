@@ -32,6 +32,7 @@ import { getDb } from "@/db/client";
 import { escapeLike } from "@/lib/sql/escape-like";
 import * as schema from "@/db/schema";
 import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { canonicalCityLabel } from "@/lib/geo/canonical";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { verifyRole } from "@/lib/auth/dal";
@@ -258,7 +259,11 @@ export async function updateCurrentEmployment(
       currentEmployerOrgId: resolvedEmployerOrgId,
       currentRoleStartedAt: v.roleStartedAt ?? null,
       currentRoleCity:
-        v.roleCity && v.roleCity.length > 0 ? v.roleCity : null,
+        // A listed town is stored as its label however it arrived
+        // ("cape-town", "cape town"); an unlisted one is kept as typed.
+        v.roleCity && v.roleCity.length > 0
+          ? canonicalCityLabel(v.roleCity)
+          : null,
     })
     .where(eq(schema.profiles.id, profile.id));
 

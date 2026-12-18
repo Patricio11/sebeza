@@ -330,6 +330,17 @@ export async function addCity(
     provinceSlug: parsed.data.provinceSlug,
   });
 
+  // 2026-12-19: people who typed this town under "My town isn't listed"
+  // (any case or spacing) now get the listed label, so the wording is
+  // one town in every count instead of several.
+  const rewritten = await db
+    .update(schema.profiles)
+    .set({ currentRoleCity: parsed.data.label })
+    .where(
+      sql`lower(regexp_replace(btrim(${schema.profiles.currentRoleCity}), '\\s+', ' ', 'g')) = lower(regexp_replace(btrim(${parsed.data.label}), '\\s+', ' ', 'g'))`,
+    )
+    .returning({ id: schema.profiles.id });
+
   await logAccess({
     kind: "taxonomy.add",
     actor: session.id,
@@ -338,6 +349,7 @@ export async function addCity(
       kind: "city",
       label: parsed.data.label,
       province: parsed.data.provinceSlug,
+      workTownProfilesRewritten: rewritten.length,
     },
   });
 

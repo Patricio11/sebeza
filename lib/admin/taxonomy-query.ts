@@ -8,7 +8,8 @@
 import "server-only";
 import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, isNotNull, sql } from "drizzle-orm";
+import { CITY_OPTIONS } from "@/lib/geo/city-options";
 import { verifyAdmin } from "@/lib/auth/dal";
 
 export interface TaxonomyRowDb {
@@ -79,4 +80,52 @@ export async function loadTaxonomy(): Promise<TaxonomyData> {
       provinceLabel: c.provinceLabel ?? undefined,
     })),
   };
+}
+
+export interface UnlistedWorkTown {
+  /** The wording most people used. */
+  label: string;
+  people: number;
+}
+
+/**
+ * 2026-12-19: towns people typed under "My town isn't listed" on the
+ * "City you work in" picker, with how many people typed each. Wording is
+ * compared ignoring case and spacing. Adding the town on this page
+ * rewrites those profiles to the new label (addCity).
+ */
+export async function loadUnlistedWorkTowns(): Promise<UnlistedWorkTown[]> {
+  await verifyAdmin();
+  const db = getDb();
+  const [typed, known] = await Promise.all([
+    db
+      .select({
+        town: schema.profiles.currentRoleCity,
+        people: sql<number>`count(*)::int`,
+      })
+      .from(schema.profiles)
+      .where(isNotNull(schema.profiles.currentRoleCity))
+      .groupBy(schema.profiles.currentRoleCity),
+    db.select({ label: schema.cities.label }).from(schema.cities),
+  ]);
+  const key = (v: string) => v.trim().toLowerCase().replace(/\s+/g, " ");
+  const listed = new Set<string>([
+    ...CITY_OPTIONS.map((c) => key(c.label)),
+    ...known.map((c) => key(c.label)),
+  ]);
+  const groups = new Map<string, { people: number; wordings: Map<string, number> }>();
+  for (const row of typed) {
+    const raw = row.town?.trim();
+    if (!raw || listed.has(key(raw))) continue;
+    const g = groups.get(key(raw)) ?? { people: 0, wordings: new Map() };
+    g.people += row.people;
+    g.wordings.set(raw, (g.wordings.get(raw) ?? 0) + row.people);
+    groups.set(key(raw), g);
+  }
+  return [...groups.values()]
+    .map((g) => ({
+      label: [...g.wordings.entries()].sort((a, b) => b[1] - a[1])[0]![0],
+      people: g.people,
+    }))
+    .sort((a, b) => b.people - a.people || a.label.localeCompare(b.label, "en"));
 }

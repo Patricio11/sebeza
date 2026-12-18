@@ -1055,7 +1055,12 @@
         "provinces": "Provinsies",
         "cities": "Stede"
       },
-      "add": "Voeg inskrywing by"
+      "add": "Voeg inskrywing by",
+      "unlistedTowns": {
+        "title": "Dorpe wat mense getik het wat nie op die lys is nie",
+        "hint": "Getik onder \"My dorp is nie gelys nie\" by \"Stad waar jy werk\". Voeg 'n dorp hieronder by met sy provinsie en almal wat dit getik het, kry die gelyste naam. Dit verskyn binne vyf minute in die kieser.",
+        "people": "{count, plural, one {# persoon} other {# mense}}"
+      }
     },
     "auditLog": {
       "title": "Ouditlog",

@@ -97,6 +97,8 @@ interface Props {
   onOtherSubmit?: (text: string) => void;
   /** Label for the Other footer option. Default: "Other (specify)". */
   otherLabel?: string;
+  /** Placeholder for the free-text box in "Other" mode. */
+  otherPlaceholder?: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -140,6 +142,7 @@ export function ComboboxField({
   allowOther,
   onOtherSubmit,
   otherLabel = "Other (specify)",
+  otherPlaceholder,
 }: Props) {
   const reactId = useId();
   const buttonId = id ?? `combo-${reactId}`;
@@ -319,7 +322,7 @@ export function ComboboxField({
                 e.currentTarget.blur();
               }
             }}
-            placeholder={`Type your ${label.toLowerCase()}`}
+            placeholder={otherPlaceholder ?? `Type your ${label.toLowerCase()}`}
             maxLength={80}
             className="w-full bg-transparent text-sm text-[color:var(--color-ink)] outline-none placeholder:text-[color:var(--color-ink-soft)]"
           />

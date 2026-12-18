@@ -156,7 +156,7 @@ export function TaxonomyManager({ kind, rows, provinces }: Props) {
         </div>
         {!readOnlyKind && !showAdd && (
           <Button type="button" variant="primary" size="sm" onClick={openAdd}>
-            <Plus className="size-4" aria-hidden="true" /> Add {kind.slice(0, -1)}
+            <Plus className="size-4" aria-hidden="true" /> Add {kind === "cities" ? "city" : kind.slice(0, -1)}
           </Button>
         )}
       </div>

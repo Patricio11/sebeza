@@ -13,6 +13,7 @@ import { MonthYearPicker } from "@/components/ui/MonthYearPicker";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ComboboxField } from "@/components/ui/ComboboxField";
+import { CITY_OPTIONS, type CityOption } from "@/lib/geo/city-options";
 import {
   PasswordStrengthMeter,
   scorePassword,
@@ -250,6 +251,8 @@ const initialState: FormState = {
 interface Props {
   /** DB-backed list; falls back to MOCK_PROFESSIONS if absent. */
   professions?: ProfessionOption[];
+  /** Towns for "City you work in": the built-in list plus admin-added ones. */
+  cityOptions?: readonly CityOption[];
   /**
    * Phase 9.22  picker-visible orgs for the employer combobox in step
    * 3. Server-fetched + passed in so the form doesn't need to do a
@@ -310,6 +313,7 @@ type PersistableFormState = Omit<FormState, "password" | "passwordConfirm">;
 
 export function SeekerSignUpForm({
   professions,
+  cityOptions = CITY_OPTIONS,
   invitationContext,
   employerOptions,
   applyContext,
@@ -1177,14 +1181,16 @@ export function SeekerSignUpForm({
                     );
                   })}
                 </SelectField>
-                <TextField
+                <ComboboxField
                   id="role-city"
                   label="City you work in"
-                  placeholder="e.g. Cape Town, leave blank to use your home city"
                   value={state.currentRoleCity}
-                  onChange={(e) =>
-                    setState({ ...state, currentRoleCity: e.target.value })
-                  }
+                  onChange={(v) => setState({ ...state, currentRoleCity: v })}
+                  options={[...cityOptions]}
+                  placeholder="Search towns"
+                  helpText="Leave blank to use your home city."
+                  allowOther
+                  otherLabel="My town isn't listed" otherPlaceholder="Type the town you work in"
                 />
               </div>
             </fieldset>
