@@ -351,7 +351,7 @@ Built-in mechanisms:
 
 When it's time to activate a deferred service, the runbook is already written:
 
-- **AWS Cape Town `af-south-1` migration**  [docs/AWS_MIGRATION_RUNBOOK.md](docs/AWS_MIGRATION_RUNBOOK.md) (~4 hours, zero remaining POPIA work).
+- **Move to the South African VPS**  [docs/VPS_SECURITY_CHECKLIST.md](docs/VPS_SECURITY_CHECKLIST.md): what runs on the server, security, files, deploys, and the cutover day in order. (The older AWS runbooks are superseded.)
 - **KYC / SAQA / email activation**  [docs/completed/PHASE_8_COMPLETE.md](docs/completed/PHASE_8_COMPLETE.md) "Activation" section.
 - **Cron + CRON_SECRET wiring**  schedules in `vercel.json` (20 jobs, staggered 02:00–06:00 UTC). Background in [docs/completed/PHASE_8_COMPLETE.md](docs/completed/PHASE_8_COMPLETE.md).
 - **Per-employer mix lookup activation**  [docs/completed/PHASE_9_7_COMPLETE.md](docs/completed/PHASE_9_7_COMPLETE.md) "Dormant-by-default" section + oversight log protocol.

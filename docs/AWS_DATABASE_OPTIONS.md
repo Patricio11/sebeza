@@ -1,5 +1,7 @@
 # Sebenza on AWS Cape Town  database options
 
+> **SUPERSEDED 2026-12-18.** The decision is one South African VPS running the app, Postgres and the file store; see [VPS_SECURITY_CHECKLIST.md](VPS_SECURITY_CHECKLIST.md). Kept for history only.
+
 > **Region**: `af-south-1` (Cape Town). **Decision point**: when the partnership confirms, you need to choose between two paths to host Sebenza's PostgreSQL in-country.
 >
 > This document compares both end-to-end so the choice is informed, not improvised. **Recommendation at the bottom.**

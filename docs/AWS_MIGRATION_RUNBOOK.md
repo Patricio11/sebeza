@@ -1,5 +1,7 @@
 # AWS Cape Town `af-south-1` migration runbook
 
+> **SUPERSEDED 2026-12-18. Do not follow this runbook.** The move is now to one South African VPS, and the plan, the security list and the cutover day in order are in [VPS_SECURITY_CHECKLIST.md](VPS_SECURITY_CHECKLIST.md). This file is also wrong in places: there is no `MAINTENANCE_MODE` hook in `proxy.ts`, `db/client.ts` needs no edit (`DATABASE_DRIVER=postgres-js` switches the driver), and the database is on Neon in `us-east-1`, not the EU. Kept for history only.
+
 > Triggered when partnership / commercial pilot lands. Until then the
 > system runs on Neon (EU). Everything in this runbook is engineered
 > to be a one-day operation with zero remaining POPIA work to do 
